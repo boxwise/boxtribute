@@ -152,6 +152,9 @@ export function useBeneficiaryRows({
       });
   }, [isSelected, hasCurrentPage, hasNextPage, nextPageExists, page, requestPage, viewKey]);
 
+  // Discards the fetched pages and the total. The pages are requested again by the effects above.
+  const refetch = useCallback(() => setStore(emptyStore(viewKey)), [viewKey]);
+
   if (error) {
     throw error;
   }
@@ -160,6 +163,7 @@ export function useBeneficiaryRows({
     rows: currentStore.pages[page] ?? NO_ROWS,
     totalNumberOfBeneficiaries,
     maxPage,
+    refetch,
     isLoading: !hasCurrentPage,
     isPrefetching: prefetching?.viewKey === viewKey && prefetching.page === page + 1,
   };

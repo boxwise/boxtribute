@@ -117,6 +117,10 @@ export const beneficiaryOptionsMock = (baseId = "2", overrides: Record<string, a
             lastModifiedOn: "2023-11-05T10:00:00Z",
           },
         ],
+        services: [
+          { __typename: "Service", id: "5", name: "Haircut" },
+          { __typename: "Service", id: "6", name: "Laundry" },
+        ],
         freeshopCurrencyName: "Tokens",
         groupIdentifier: "Case number",
         beneficiaryEmailEnabled: false,
