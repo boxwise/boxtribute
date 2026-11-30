@@ -5,6 +5,7 @@ import {
   IconButton,
   Menu,
   MenuButton,
+  MenuItem,
   MenuList,
   useMediaQuery,
 } from "@chakra-ui/react";
@@ -134,7 +135,6 @@ function ExportButton({
       }
       emptyMessage="Please select a beneficiary for export"
       errorMessage="Could not export the beneficiaries. Please try again."
-      asMenuItem
     />
   );
 }
@@ -195,7 +195,9 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           data-testid="beneficiary-actions-menu-button"
         />
         <MenuList zIndex={3}>
-          <ExportButton {...props} />
+          <MenuItem as="div" isDisabled={selectedCount === 0}>
+            <ExportButton {...props} />
+          </MenuItem>
         </MenuList>
       </Menu>
       <MultiSelectActionButton

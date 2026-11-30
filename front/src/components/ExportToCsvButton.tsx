@@ -1,6 +1,6 @@
-import { ReactNode, useRef } from "react";
+import { ReactNode } from "react";
 import { CSVLink } from "react-csv";
-import { Button, MenuItem } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import { DocumentNode, useApolloClient } from "@apollo/client";
 import { RiFileDownloadLine } from "react-icons/ri";
 import { useNotification } from "hooks/useNotification";
@@ -24,8 +24,6 @@ interface IExportToCsvButtonProps {
   errorMessage: string;
   isDisabled?: boolean;
   children?: ReactNode;
-  /** Render the export control as a menu item for keyboard-accessible menu actions. */
-  asMenuItem?: boolean;
 }
 
 const decodeBase64Utf8 = (encoded: string) => {
@@ -42,11 +40,9 @@ function ExportToCsvButton({
   errorMessage,
   isDisabled = false,
   children = "Export CSV",
-  asMenuItem = false,
 }: IExportToCsvButtonProps) {
   const { createToast } = useNotification();
   const client = useApolloClient();
-  const csvLinkRef = useRef<HTMLAnchorElement>(null);
 
   const exportOnServer = async ({ query, variables, field }: IServerSideCsvExport) => {
     try {
@@ -88,43 +84,26 @@ function ExportToCsvButton({
     return true;
   };
 
-  const props = {
-    "data-testid": "export-button",
-    isDisabled,
-    iconSpacing: 2,
-  };
-
-  if (asMenuItem) {
-    return (
-      <>
-        <MenuItem
-          {...props}
-          icon={<RiFileDownloadLine />}
-          onClick={() => {
-            if (checkBeforeExport()) csvLinkRef.current?.click();
-          }}
-        >
-          {children}
-        </MenuItem>
-        {!isDisabled && (
-          <CSVLink
-            ref={csvLinkRef}
-            style={{ display: "none" }}
-            data={data}
-            filename={filename}
-            headers={headers}
-          />
-        )}
-      </>
-    );
-  }
-
   return (
-    <Button {...props} variant="ghost" padding={1} leftIcon={<RiFileDownloadLine />}>
+    <Button
+      key="export"
+      data-testid="export-button"
+      variant="ghost"
+      leftIcon={<RiFileDownloadLine />}
+      iconSpacing={2}
+      padding={1}
+      isDisabled={isDisabled}
+    >
       {isDisabled ? (
         <span>{children}</span>
       ) : (
-        <CSVLink onClick={checkBeforeExport} data={data} filename={filename} headers={headers}>
+        <CSVLink
+          onClick={checkBeforeExport}
+          data={data}
+          filename={filename}
+          headers={headers}
+          key="export-csv"
+        >
           {children}
         </CSVLink>
       )}
