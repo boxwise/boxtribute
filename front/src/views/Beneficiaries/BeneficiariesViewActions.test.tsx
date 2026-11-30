@@ -176,19 +176,17 @@ describe("Visibility and enablement", () => {
     expect(screen.queryByTestId("deactivate-button")).not.toBeInTheDocument();
   });
 
-  it("only offers the tags of the selected beneficiaries for removal", async () => {
+  it("preselects the tags of the selected beneficiaries for removal", async () => {
     const user = userEvent.setup();
     renderBeneficiaries(loadMocks());
     await screen.findByText("Select all 3 beneficiaries");
     await selectBeneficiary(user, "Alma");
 
     await user.click(screen.getByTestId("remove-tags-button"));
-    await user.click(
-      within(await screen.findByTestId("remove-tags-button-container")).getByRole("combobox"),
-    );
-    const container = screen.getByTestId("remove-tags-button-container");
+    const container = await screen.findByTestId("remove-tags-button-container");
     expect(await within(container).findByText("refugee")).toBeInTheDocument();
     expect(within(container).queryByText("newcomer")).not.toBeInTheDocument();
+    expect(screen.getByTestId("remove-tags-button-confirm")).toBeDisabled();
   });
 });
 

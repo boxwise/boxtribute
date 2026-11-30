@@ -94,15 +94,19 @@ function ExportToCsvButton({
       padding={1}
       isDisabled={isDisabled}
     >
-      <CSVLink
-        onClick={checkBeforeExport}
-        data={data}
-        filename={filename}
-        headers={headers}
-        key="export-csv"
-      >
-        {children}
-      </CSVLink>
+      {isDisabled ? (
+        <span>{children}</span>
+      ) : (
+        <CSVLink
+          onClick={checkBeforeExport}
+          data={data}
+          filename={filename}
+          headers={headers}
+          key="export-csv"
+        >
+          {children}
+        </CSVLink>
+      )}
     </Button>
   );
 }

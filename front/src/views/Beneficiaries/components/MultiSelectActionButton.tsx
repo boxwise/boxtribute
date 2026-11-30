@@ -23,6 +23,10 @@ interface IMultiSelectActionButtonProps {
   /** Called with the values of the chosen options. The confirm button is disabled until any is chosen. */
   onConfirm: (values: string[]) => void;
   isDisabled?: boolean;
+  /** Options that are selected when the dropdown is opened */
+  preselectedOptions?: IDropdownOption[];
+  /** If set, the confirmed values are the preselected options that were deselected by the user */
+  removesDeselected?: boolean;
 }
 
 /** A primary action that opens a dropdown with a multi-select field and a confirm button. On narrow
@@ -35,6 +39,8 @@ function MultiSelectActionButton({
   options,
   onConfirm,
   isDisabled = false,
+  preselectedOptions = [],
+  removesDeselected = false,
 }: IMultiSelectActionButtonProps) {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
@@ -45,15 +51,26 @@ function MultiSelectActionButton({
     setChosen([]);
   };
 
+  const handleOpen = () => {
+    setChosen(preselectedOptions);
+    onOpen();
+  };
+
   const handleConfirm = () => {
-    onConfirm(chosen.map((option) => option.value));
+    onConfirm(
+      removesDeselected
+        ? preselectedOptions
+            .filter((option) => !chosen.some((c) => c.value === option.value))
+            .map((option) => option.value)
+        : chosen.map((option) => option.value),
+    );
     handleClose();
   };
 
   return (
     <Popover
       isOpen={isOpen && !isDisabled}
-      onOpen={onOpen}
+      onOpen={handleOpen}
       onClose={handleClose}
       isLazy
       closeOnBlur={false}
@@ -109,7 +126,11 @@ function MultiSelectActionButton({
               <Button
                 colorScheme="blue"
                 borderRadius={4}
-                isDisabled={chosen.length === 0}
+                isDisabled={
+                  removesDeselected
+                    ? chosen.length >= preselectedOptions.length
+                    : chosen.length === 0
+                }
                 onClick={handleConfirm}
                 data-testid={`${testId}-confirm`}
               >

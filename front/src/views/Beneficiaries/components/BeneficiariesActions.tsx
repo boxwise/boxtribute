@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { ReactElement, useMemo, useState } from "react";
 import {
   Button,
   ButtonGroup,
@@ -11,7 +11,13 @@ import {
 } from "@chakra-ui/react";
 import { Column, Row } from "react-table";
 import { BiSolidTagX, BiTag, BiUndo } from "react-icons/bi";
-import { RiTeamLine } from "react-icons/ri";
+import {
+  RiCoinsLine,
+  RiDeleteBin6Line,
+  RiFunctionAddFill,
+  RiTeamLine,
+  RiUserUnfollowLine,
+} from "react-icons/ri";
 import { SlOptions } from "react-icons/sl";
 import { IDropdownOption } from "components/Form/SelectField";
 import GenericExportToCsvButton from "components/ExportToCsvButton";
@@ -115,8 +121,9 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
   const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
   const isDisabled = selectedCount === 0 || actions.actionsAreLoading;
 
-  // Tags of the selected beneficiaries. The tags of the beneficiaries that are not loaded are unknown.
-  const tagsToRemoveOptions = useMemo(() => {
+  // Union of the tags of the selected beneficiaries. The tags of beneficiaries that are not loaded
+  // are unknown, so all tags of the base are offered then.
+  const currentTagOptions = useMemo(() => {
     if (!isSelectionLoaded(isSelectAll, selectedCount)) return tagOptions;
     const selectedTagIds = new Set(
       selectedRows.flatMap((row) => row.original.tags.map((t) => t.id)),
@@ -162,7 +169,7 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           data-testid="beneficiary-actions-menu-button"
         />
         <MenuList zIndex={3}>
-          <MenuItem as="div">
+          <MenuItem as="div" isDisabled={selectedCount === 0}>
             <ExportButton {...props} />
           </MenuItem>
         </MenuList>
@@ -181,7 +188,9 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
         icon={<BiSolidTagX />}
         testId="remove-tags-button"
         placeholder="Type to find tags"
-        options={tagsToRemoveOptions}
+        options={tagOptions}
+        preselectedOptions={currentTagOptions}
+        removesDeselected
         onConfirm={actions.onUnassignTags}
         isDisabled={isDisabled}
       />
@@ -210,6 +219,7 @@ export function BeneficiariesSecondaryActions({
   "tab" | "selectedRows" | "selectedCount" | "isSelectAll" | "actions"
 >) {
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
+  const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
 
   if (tab !== "active" || selectedCount === 0) return null;
 
@@ -219,44 +229,51 @@ export function BeneficiariesSecondaryActions({
   const canDetach =
     isSelectAll || selectedRows.some(({ original }) => original.familyHeadId != null);
 
+  const buttonProps = (testId: string, label: string, icon: ReactElement) => ({
+    variant: "outline" as const,
+    bg: "white",
+    "data-testid": testId,
+    "aria-label": label,
+    leftIcon: isLargerThan768 ? undefined : icon,
+    iconSpacing: 0,
+  });
+
   return (
-    <ButtonGroup ml={4} mb={2} spacing={2} size="sm">
+    <ButtonGroup
+      mb={2}
+      ml={{ base: 0, md: 4 }}
+      flexBasis={{ base: "100%", md: "auto" }}
+      spacing={2}
+      size="sm"
+    >
       <Button
-        variant="outline"
-        bg="white"
+        {...buttonProps("merge-button", "Merge", <RiFunctionAddFill />)}
         isDisabled={!canMerge || actionsAreLoading}
         onClick={actions.onMerge}
-        data-testid="merge-button"
       >
-        Merge
+        {isLargerThan768 && "Merge"}
       </Button>
       <Button
-        variant="outline"
-        bg="white"
+        {...buttonProps("detach-button", "Detach", <RiUserUnfollowLine />)}
         isDisabled={!canDetach || actionsAreLoading}
         onClick={actions.onDetach}
-        data-testid="detach-button"
       >
-        Detach
+        {isLargerThan768 && "Detach"}
       </Button>
       <Button
-        variant="outline"
-        bg="white"
+        {...buttonProps("give-tokens-button", "Give Tokens", <RiCoinsLine />)}
         isDisabled={actionsAreLoading}
         onClick={actions.onGiveTokens}
-        data-testid="give-tokens-button"
       >
-        Give Tokens
+        {isLargerThan768 && "Give Tokens"}
       </Button>
       <Button
-        variant="outline"
-        bg="white"
+        {...buttonProps("deactivate-button", "Deactivate", <RiDeleteBin6Line />)}
         color="red"
         isDisabled={actionsAreLoading}
         onClick={() => setIsDeactivateDialogOpen(true)}
-        data-testid="deactivate-button"
       >
-        Deactivate
+        {isLargerThan768 && "Deactivate"}
       </Button>
       <BeneficiariesStatusDialog
         mode="deactivate"
