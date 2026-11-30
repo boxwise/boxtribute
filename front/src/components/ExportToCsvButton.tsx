@@ -120,13 +120,7 @@ function ExportToCsvButton({
   }
 
   return (
-    <Button
-      {...props}
-      variant="ghost"
-      padding={1}
-      leftIcon={<RiFileDownloadLine />}
-      onClick={checkBeforeExport}
-    >
+    <Button {...props} variant="ghost" padding={1} leftIcon={<RiFileDownloadLine />}>
       {isDisabled ? (
         <span>{children}</span>
       ) : (
