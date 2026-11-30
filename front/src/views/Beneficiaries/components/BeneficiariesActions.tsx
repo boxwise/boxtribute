@@ -5,7 +5,6 @@ import {
   IconButton,
   Menu,
   MenuButton,
-  MenuItem,
   MenuList,
   useMediaQuery,
 } from "@chakra-ui/react";
@@ -14,7 +13,6 @@ import { BiSolidTagX, BiTag, BiUndo } from "react-icons/bi";
 import {
   RiCoinsLine,
   RiDeleteBin6Line,
-  RiFunctionAddFill,
   RiTeamLine,
   RiUserAddLine,
   RiUserUnfollowLine,
@@ -27,7 +25,7 @@ import { EXPORT_BENEFICIARY_ROWS_TO_CSV_QUERY } from "../BeneficiariesView";
 import { BeneficiariesTab } from "../beneficiariesViewUrlState";
 import { useBeneficiariesActions } from "../hooks/useBeneficiariesActions";
 import { BeneficiaryRow } from "./types";
-import { FilterBeneficiaryInput, formatAge } from "./transformers";
+import { FilterBeneficiaryInput } from "./transformers";
 import MultiSelectActionButton from "./MultiSelectActionButton";
 import BeneficiariesStatusDialog from "./BeneficiariesStatusDialog";
 
@@ -52,20 +50,31 @@ interface IBeneficiariesActionsProps {
 const isSelectionLoaded = (isSelectAll: boolean, selectedCount: number) =>
   !isSelectAll || selectedCount <= PAGE_SIZE;
 
+const protectCsvValue = (value: string | null | undefined) =>
+  value?.match(/^[=+\-@]/) ? `'${value}` : (value ?? "");
+
 const exportValue = (row: BeneficiaryRow, id: string) => {
   switch (id) {
-    case "tags":
-      return row.tags.map((tag) => tag.name).join(", ");
+    case "groupIdentifier":
+      return protectCsvValue(row.groupIdentifier);
+    case "firstName":
+      return protectCsvValue(row.firstName);
+    case "lastName":
+      return protectCsvValue(row.lastName);
+    case "gender":
+      return protectCsvValue(row.gender);
     case "age":
-      return formatAge(row.age);
-    case "lastActiveOn":
-    case "createdOn":
-    case "customDateField": {
-      const date = row[id];
-      return date ? date.toISOString().slice(0, 10) : "";
-    }
+      return row.age == null ? "" : Math.floor(row.age / 365.25);
+    case "tags":
+      return protectCsvValue(row.tags.map((tag) => tag.name).join(","));
+    case "comment":
+      return protectCsvValue(row.comment);
+    case "familyId":
+      return row.familyHeadId ?? row.id;
+    case "headOfFamily":
+      return row.familyHeadId == null ? "yes" : "no";
     default:
-      return row[id as keyof BeneficiaryRow] ?? "";
+      return "";
   }
 };
 
@@ -82,7 +91,22 @@ function ExportButton({
 >) {
   const filename = `Beneficiaries_${new Date().toJSON().slice(0, 10)}_${new Date().valueOf()}`;
   const exportedColumns = useMemo(
-    () => columns.map((column) => ({ label: String(column.Header), key: String(column.id) })),
+    () => [
+      {
+        label: String(
+          columns.find((column) => column.id === "groupIdentifier")?.Header ?? "Group identifier",
+        ),
+        key: "groupIdentifier",
+      },
+      { label: "Firstname", key: "firstName" },
+      { label: "Surname", key: "lastName" },
+      { label: "Gender", key: "gender" },
+      { label: "Age", key: "age" },
+      { label: "Tags", key: "tags" },
+      { label: "Comments", key: "comment" },
+      { label: "Boxtribute family ID", key: "familyId" },
+      { label: "Head of family", key: "headOfFamily" },
+    ],
     [columns],
   );
   const data = useMemo(
@@ -110,6 +134,7 @@ function ExportButton({
       }
       emptyMessage="Please select a beneficiary for export"
       errorMessage="Could not export the beneficiaries. Please try again."
+      asMenuItem
     />
   );
 }
@@ -170,9 +195,7 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           data-testid="beneficiary-actions-menu-button"
         />
         <MenuList zIndex={3}>
-          <MenuItem as="div" isDisabled={selectedCount === 0}>
-            <ExportButton {...props} />
-          </MenuItem>
+          <ExportButton {...props} />
         </MenuList>
       </Menu>
       <MultiSelectActionButton
@@ -191,6 +214,7 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
         placeholder="Type to find tags"
         options={tagOptions}
         preselectedOptions={currentTagOptions}
+        key={currentTagOptions.map((option) => option.value).join(",")}
         removesDeselected
         onConfirm={actions.onUnassignTags}
         isDisabled={isDisabled}

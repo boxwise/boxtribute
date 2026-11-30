@@ -131,7 +131,9 @@ function MultiSelectActionButton({
                 borderRadius={4}
                 isDisabled={
                   removesDeselected
-                    ? chosen.length >= preselectedOptions.length
+                    ? preselectedOptions.every((option) =>
+                        chosen.some((selected) => selected.value === option.value),
+                      )
                     : chosen.length === 0
                 }
                 onClick={handleConfirm}

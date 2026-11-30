@@ -77,6 +77,8 @@ export function useBeneficiaryRows({
   useEffect(() => {
     latestViewKey.current = viewKey;
   }, [viewKey]);
+  // Incremented when the fetched pages are discarded; older responses are ignored.
+  const epoch = useRef(0);
   const inFlight = useRef(new Set<string>());
 
   const requestPage = useCallback(
@@ -86,7 +88,8 @@ export function useBeneficiaryRows({
         page: uiPage,
         totalsOnly,
       });
-      const requestId = JSON.stringify([viewKey, variables.options]);
+      const requestEpoch = epoch.current;
+      const requestId = `${requestEpoch}|${viewKey}|${JSON.stringify(variables.options)}`;
       if (inFlight.current.has(requestId)) return;
       inFlight.current.add(requestId);
 
@@ -99,7 +102,7 @@ export function useBeneficiaryRows({
         if (!data?.beneficiaryRows) throw new Error("No beneficiaries data available");
 
         // Ignore stale responses
-        if (latestViewKey.current !== viewKey) return;
+        if (latestViewKey.current !== viewKey || epoch.current !== requestEpoch) return;
 
         const { page: rows, totalNumberOfBeneficiaries } = data.beneficiaryRows;
         const newPages = totalsOnly ? {} : splitIntoUiPages(uiPage, rows);
@@ -109,7 +112,7 @@ export function useBeneficiaryRows({
           pages: { ...(previous.viewKey === viewKey ? previous.pages : {}), ...newPages },
         }));
       } catch (e) {
-        if (latestViewKey.current !== viewKey) return;
+        if (latestViewKey.current !== viewKey || epoch.current !== requestEpoch) return;
         throw e;
       } finally {
         inFlight.current.delete(requestId);
@@ -153,7 +156,10 @@ export function useBeneficiaryRows({
   }, [isSelected, hasCurrentPage, hasNextPage, nextPageExists, page, requestPage, viewKey]);
 
   // Discards the fetched pages and the total. The pages are requested again by the effects above.
-  const refetch = useCallback(() => setStore(emptyStore(viewKey)), [viewKey]);
+  const refetch = useCallback(() => {
+    epoch.current += 1;
+    setStore(emptyStore(viewKey));
+  }, [viewKey]);
 
   if (error) {
     throw error;
