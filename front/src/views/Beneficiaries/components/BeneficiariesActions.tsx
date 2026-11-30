@@ -16,6 +16,7 @@ import {
   RiDeleteBin6Line,
   RiFunctionAddFill,
   RiTeamLine,
+  RiUserAddLine,
   RiUserUnfollowLine,
 } from "react-icons/ri";
 import { SlOptions } from "react-icons/sl";
@@ -244,10 +245,10 @@ export function BeneficiariesSecondaryActions({
       ml={{ base: 0, md: 4 }}
       flexBasis={{ base: "100%", md: "auto" }}
       spacing={2}
-      size="sm"
+      size="md"
     >
       <Button
-        {...buttonProps("merge-button", "Merge", <RiFunctionAddFill />)}
+        {...buttonProps("merge-button", "Merge", <RiUserAddLine />)}
         isDisabled={!canMerge || actionsAreLoading}
         onClick={actions.onMerge}
       >

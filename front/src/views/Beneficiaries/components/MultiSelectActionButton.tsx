@@ -115,7 +115,10 @@ function MultiSelectActionButton({
                         color: colorIsBright(state.data.color) ? "black" : "white",
                         background: state.data.color,
                       }
-                    : {}),
+                    : {
+                        color: "black",
+                        background: "gray.100",
+                      }),
                 }),
               }}
               options={options}
