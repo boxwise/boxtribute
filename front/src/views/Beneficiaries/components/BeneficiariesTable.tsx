@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Box,
   Flex,
@@ -79,6 +80,7 @@ function BeneficiariesTable({
   tagOptions,
   serviceOptions,
 }: IBeneficiariesTableProps) {
+  const navigate = useNavigate();
   const {
     tab,
     pages,
@@ -369,9 +371,22 @@ function BeneficiariesTable({
                     {...row.getRowProps()}
                     key={row.original.id}
                     opacity={tab === "active" && row.original.soonToBeDeactivated ? 0.5 : undefined}
+                    cursor="pointer"
+                    _hover={{ bg: "gray.50" }}
+                    onClick={() =>
+                      navigate(`/bases/${baseId}/beneficiaries/${row.original.id}/edit`)
+                    }
                   >
                     {row.cells.map((cell) => (
-                      <Td key={`${row.original.id}-${cell.column.id}`}>{cell.render("Cell")}</Td>
+                      <Td
+                        key={`${row.original.id}-${cell.column.id}`}
+                        // Selecting a row must not open it
+                        onClick={
+                          cell.column.id === "selection" ? (e) => e.stopPropagation() : undefined
+                        }
+                      >
+                        {cell.render("Cell")}
+                      </Td>
                     ))}
                   </Tr>,
                 ];

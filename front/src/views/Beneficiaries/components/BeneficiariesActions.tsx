@@ -9,6 +9,8 @@ import {
   MenuList,
   useMediaQuery,
 } from "@chakra-ui/react";
+import { AddIcon } from "@chakra-ui/icons";
+import { useNavigate } from "react-router-dom";
 import { Column, Row } from "react-table";
 import { BiSolidTagX, BiTag, BiUndo } from "react-icons/bi";
 import {
@@ -141,8 +143,17 @@ function ExportButton({
 
 /** Actions that are shown next to the filters. They need a selection. */
 export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
-  const { tab, selectedRows, selectedCount, isSelectAll, tagOptions, serviceOptions, actions } =
-    props;
+  const {
+    baseId,
+    tab,
+    selectedRows,
+    selectedCount,
+    isSelectAll,
+    tagOptions,
+    serviceOptions,
+    actions,
+  } = props;
+  const navigate = useNavigate();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
   const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
   const isDisabled = selectedCount === 0 || actions.actionsAreLoading;
@@ -200,6 +211,15 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           </MenuItem>
         </MenuList>
       </Menu>
+      <Button
+        leftIcon={<AddIcon />}
+        iconSpacing={isLargerThan768 ? 2 : 0}
+        aria-label="New person"
+        onClick={() => navigate(`/bases/${baseId}/beneficiaries/create`)}
+        data-testid="new-person-button"
+      >
+        {isLargerThan768 && "New person"}
+      </Button>
       <MultiSelectActionButton
         label="Add Tags"
         icon={<BiTag />}
