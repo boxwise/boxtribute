@@ -176,7 +176,15 @@ function EditBeneficiaryView() {
         return;
       }
       createToast({ type: "success", message: "The services were successfully registered." });
-      await refetch();
+      try {
+        await refetch();
+      } catch {
+        createToast({
+          type: "warning",
+          message:
+            "Services were registered, but the history could not be refreshed. Reload the page to update the history; do not register the services again.",
+        });
+      }
     } catch {
       createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
     }

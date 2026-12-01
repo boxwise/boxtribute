@@ -513,7 +513,7 @@ describe("Tabs of the EditBeneficiaryView", () => {
 
     await user.click(await screen.findByRole("tab", { name: "BALANCE (4)" }));
     expect(screen.getByRole("columnheader", { name: "Tokens Given" })).toBeInTheDocument();
-    expect(screen.getByText(/Current balance:/)).toHaveTextContent("Current balance: 4 tokens.");
+    expect(screen.getByText(/Current balance:/)).toHaveTextContent("Current balance: 4 Tokens.");
     expect(columnValues("balance-table", 1)).toEqual(["Second", "First"]);
     expect(columnValues("balance-table", 3)).toEqual(["Apr 1st, 2026", "Mar 1st, 2026"]);
     expect(screen.getByRole("link", { name: "Give tokens" })).toHaveAttribute(
