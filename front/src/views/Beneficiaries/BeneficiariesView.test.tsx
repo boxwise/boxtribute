@@ -642,6 +642,34 @@ describe("Navigation", () => {
       await screen.findByRole("heading", { name: "/bases/2/beneficiaries/:id/edit" }),
     ).toBeInTheDocument();
   });
+
+  it("does not open the edit view when clicking a row of a deactivated beneficiary", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries({
+      initialUrl: "/bases/2/beneficiaries?tab=deactivated",
+      additionalRoute: "/bases/2/beneficiaries/:id/edit",
+      mocks: [
+        beneficiaryOptionsMock(),
+        beneficiaryRowsMock({
+          options: firstRequestOptions(deactivatedFilters),
+          rows: [beneficiaryRow({ id: "50", firstName: "Dora", lastName: "Dormant" })],
+          totalNumberOfBeneficiaries: 1,
+        }),
+        beneficiaryRowsMock({
+          options: totalsOnlyOptions(activeFilters),
+          rows: [],
+          totalNumberOfBeneficiaries: 12,
+        }),
+      ],
+    });
+    await screen.findByText("Dora");
+
+    await user.click(screen.getByText("Dora"));
+    expect(
+      screen.queryByRole("heading", { name: "/bases/2/beneficiaries/:id/edit" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Dora")).toBeInTheDocument();
+  });
 });
 
 describe("Pagination", () => {

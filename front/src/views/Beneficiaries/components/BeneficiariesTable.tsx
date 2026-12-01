@@ -371,10 +371,13 @@ function BeneficiariesTable({
                     {...row.getRowProps()}
                     key={row.original.id}
                     opacity={tab === "active" && row.original.soonToBeDeactivated ? 0.5 : undefined}
-                    cursor="pointer"
-                    _hover={{ bg: "gray.50" }}
-                    onClick={() =>
-                      navigate(`/bases/${baseId}/beneficiaries/${row.original.id}/edit`)
+                    // Deactivated beneficiaries cannot be edited
+                    cursor={tab === "active" ? "pointer" : undefined}
+                    _hover={tab === "active" ? { bg: "gray.50" } : undefined}
+                    onClick={
+                      tab === "active"
+                        ? () => navigate(`/bases/${baseId}/beneficiaries/${row.original.id}/edit`)
+                        : undefined
                     }
                   >
                     {row.cells.map((cell) => (
