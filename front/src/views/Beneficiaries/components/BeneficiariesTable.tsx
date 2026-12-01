@@ -33,11 +33,14 @@ import { SelectAll } from "components/Table/SelectAll";
 import { SkeletonRows } from "components/Table/SkeletonRows";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
+import { IDropdownOption } from "components/Form/SelectField";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import IndeterminateCheckbox from "views/Boxes/components/Checkbox";
 import { PAGE_SIZE } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow, IBeneficiaryTag } from "./types";
-import { beneficiaryRowsToTableDataTransformer } from "./transformers";
+import { beneficiaryRowsToTableDataTransformer, toFilterBeneficiaryInput } from "./transformers";
+import { BeneficiariesPrimaryActions, BeneficiariesSecondaryActions } from "./BeneficiariesActions";
+import { useBeneficiariesActions } from "../hooks/useBeneficiariesActions";
 import { BeneficiariesFilter } from "./BeneficiariesFilter";
 import { BeneficiaryFilterChips } from "./BeneficiaryFilterChips";
 import { useBeneficiariesViewUrlState } from "../hooks/useBeneficiariesViewUrlState";
@@ -59,6 +62,7 @@ interface IBeneficiariesTableProps {
   columns: Column<BeneficiaryRow>[];
   tags: IBeneficiaryTag[];
   tagOptions: IFilterValue[];
+  serviceOptions: IDropdownOption[];
 }
 
 const TAB_TITLES: Record<BeneficiariesTab, string> = {
@@ -73,6 +77,7 @@ function BeneficiariesTable({
   columns,
   tags,
   tagOptions,
+  serviceOptions,
 }: IBeneficiariesTableProps) {
   const {
     tab,
@@ -143,7 +148,7 @@ function BeneficiariesTable({
 
   // Select-all per tab: all beneficiaries matching the filters of the view are selected, including
   // the ones that are not loaded. The selection checkboxes are disabled while it is active.
-  // NOTE: The IDs of all beneficiaries of the tab will be fetched once actions consume the selection.
+  // The actions fetch the IDs of the beneficiaries if they do not fit on the page.
   const [selectAllTabs, setSelectAllTabs] = useState<Record<BeneficiariesTab, boolean>>({
     active: false,
     deactivated: false,
@@ -210,6 +215,26 @@ function BeneficiariesTable({
     setSelectAllTabs({ active: false, deactivated: false });
     resetSelectedRows();
   }, [resetSelectedRows]);
+
+  // Both tabs are reloaded since the actions move beneficiaries between them and change the totals
+  const { refetch: refetchActive } = rowsOfTabs.active;
+  const { refetch: refetchDeactivated } = rowsOfTabs.deactivated;
+  const handleActionDone = useCallback(() => {
+    resetSelection();
+    refetchActive();
+    refetchDeactivated();
+  }, [resetSelection, refetchActive, refetchDeactivated]);
+
+  const selectionFilters = useMemo(
+    () => toFilterBeneficiaryInput(filters, search, tab === "deactivated"),
+    [filters, search, tab],
+  );
+  const actions = useBeneficiariesActions({
+    baseId,
+    filters: selectionFilters,
+    selection: { isSelectAll, totalCount: selectedCount, selectedRows: selectedFlatRows },
+    onDone: handleActionDone,
+  });
 
   // The selection is reset when the beneficiaries of the view change
   const viewKey = JSON.stringify([baseId, filters, search, sortBy, descending]);
@@ -289,18 +314,27 @@ function BeneficiariesTable({
 
   const tabContent = (
     <Flex direction="column" height="100%" minHeight={0}>
-      <SelectAll
-        testId="selected-beneficiaries-counter"
-        selectedCount={selectedCount}
-        isSelectAll={isSelectAll}
-        isLoading={isLoading || totalNumberOfBeneficiaries === null}
-        totalCount={totalCount}
-        selectedText={`${selectedCount} ${selectedCount === 1 ? "beneficiary" : "beneficiaries"} selected`}
-        selectAllText={`Select all ${totalCount} ${totalCount === 1 ? "beneficiary" : "beneficiaries"}`}
-        clearText="clear all"
-        onSelectAll={() => setSelectAllTabs((previous) => ({ ...previous, [tab]: true }))}
-        onClear={resetSelection}
-      />
+      <Flex alignItems="center" flexWrap="wrap" flex="none">
+        <SelectAll
+          testId="selected-beneficiaries-counter"
+          selectedCount={selectedCount}
+          isSelectAll={isSelectAll}
+          isLoading={isLoading || totalNumberOfBeneficiaries === null}
+          totalCount={totalCount}
+          selectedText={`${selectedCount} ${selectedCount === 1 ? "beneficiary" : "beneficiaries"} selected`}
+          selectAllText={`Select all ${totalCount} ${totalCount === 1 ? "beneficiary" : "beneficiaries"}`}
+          clearText="clear all"
+          onSelectAll={() => setSelectAllTabs((previous) => ({ ...previous, [tab]: true }))}
+          onClear={resetSelection}
+        />
+        <BeneficiariesSecondaryActions
+          tab={tab}
+          selectedRows={selectedFlatRows}
+          selectedCount={selectedCount}
+          isSelectAll={isSelectAll}
+          actions={actions}
+        />
+      </Flex>
       <Box flex="1" minHeight={0} overflow="auto">
         <Table key="beneficiaries-table">
           <FilteringSortingTableHeader
@@ -357,7 +391,22 @@ function BeneficiariesTable({
 
   return (
     <Flex direction="column" height="100%">
-      <Flex flex="none" alignItems="center" flexWrap="wrap">
+      <Flex flex="none" alignItems="center" flexWrap="wrap" columnGap={4}>
+        <Box mb={2}>
+          <BeneficiariesPrimaryActions
+            key={tab}
+            baseId={baseId}
+            tab={tab}
+            selectedRows={selectedFlatRows}
+            selectedCount={selectedCount}
+            isSelectAll={isSelectAll}
+            filters={selectionFilters}
+            columns={columns}
+            tagOptions={tagOptions}
+            serviceOptions={serviceOptions}
+            actions={actions}
+          />
+        </Box>
         <Spacer />
         <HStack spacing={2} mb={2}>
           <ColumnSelector
