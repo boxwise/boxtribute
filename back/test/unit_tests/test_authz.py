@@ -425,7 +425,7 @@ def test_check_user_beta_level():
         "query { base(id: 1) { name } }", current_user=current_user
     )
 
-    # User with level 8 can additionally run beneficiary migrations
+    # User with level 8 can additionally run beneficiary management mutations
     max_beta_level = 8
     current_user._max_beta_level = max_beta_level
     for mutation in MUTATIONS_FOR_BETA_LEVEL[max_beta_level]:
