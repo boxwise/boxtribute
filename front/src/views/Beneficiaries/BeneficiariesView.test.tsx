@@ -619,7 +619,7 @@ describe("Navigation", () => {
     });
     await screen.findByText("Sam");
 
-    await user.click(screen.getByRole("button", { name: "New Person" }));
+    await user.click(screen.getByRole("button", { name: "New person" }));
     expect(
       await screen.findByRole("heading", { name: "/bases/2/beneficiaries/create" }),
     ).toBeInTheDocument();
