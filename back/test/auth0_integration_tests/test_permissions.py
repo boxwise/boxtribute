@@ -254,6 +254,7 @@ def test_request_without_query_payload(dev_client):
     assert response.status_code == 401
 
 
+@pytest.mark.skip("Temporarily disabled due to not having forbidden mutations")
 def test_check_beta_feature_access(auth0_client):
     mutation = "mutation { createQrCode { id } }"
     assert_successful_request(auth0_client, mutation)
