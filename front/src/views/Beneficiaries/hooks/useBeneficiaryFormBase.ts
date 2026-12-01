@@ -46,6 +46,8 @@ export const BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY = graphql(
 export function useBeneficiaryFormBase(baseId: string, excludedFamilyHeadId?: string) {
   const { data, loading, error } = useQuery(BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY, {
     variables: { baseId },
+    // Table actions (merge, detach, (de)activate) change the family heads without updating the cache
+    fetchPolicy: "network-only",
   });
   const base = data?.base;
 

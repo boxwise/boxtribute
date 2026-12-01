@@ -207,6 +207,7 @@ describe("CreateBeneficiaryView", () => {
 const beneficiary = (overrides: Record<string, any> = {}) => ({
   __typename: "Beneficiary",
   id: "5",
+  base: { __typename: "Base", id: "2" },
   firstName: "Zoe",
   lastName: "Adams",
   dateOfBirth: "2000-05-01",
@@ -315,5 +316,26 @@ describe("EditBeneficiaryView", () => {
 
     await screen.findByLabelText(/first name/i);
     expect(screen.getByLabelText("Head of household")).toBeDisabled();
+  });
+
+  it("allows a family member to become an individual household", async () => {
+    renderEdit(
+      beneficiary({
+        familyMembers: [
+          { __typename: "Beneficiary", id: "7" },
+          { __typename: "Beneficiary", id: "6" },
+        ],
+      }),
+    );
+
+    await screen.findByLabelText(/first name/i);
+    expect(screen.getByLabelText("Head of household")).toBeEnabled();
+  });
+
+  it("does not show the form for a beneficiary of another base", async () => {
+    renderEdit(beneficiary({ base: { __typename: "Base", id: "3" } }));
+
+    expect(await screen.findByText(/does not belong to the selected base/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/first name/i)).not.toBeInTheDocument();
   });
 });

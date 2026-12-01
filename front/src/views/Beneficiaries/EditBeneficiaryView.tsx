@@ -28,6 +28,9 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
   query BeneficiaryDetails($id: ID!) {
     beneficiary(id: $id) {
       id
+      base {
+        id
+      }
       firstName
       lastName
       dateOfBirth
@@ -75,7 +78,11 @@ function EditBeneficiaryView() {
     data,
     loading: beneficiaryLoading,
     error: beneficiaryError,
-  } = useQuery(BENEFICIARY_DETAILS_QUERY, { variables: { id } });
+  } = useQuery(BENEFICIARY_DETAILS_QUERY, {
+    variables: { id },
+    // Table actions (tags, family) change the beneficiary without updating this query's cache
+    fetchPolicy: "network-only",
+  });
   const [updateBeneficiary] = useMutation(UPDATE_BENEFICIARY_MUTATION);
   const beneficiary = data?.beneficiary;
 
@@ -113,6 +120,12 @@ function EditBeneficiaryView() {
   }, [beneficiary, familyHeadOptions]);
 
   if (baseLoading || beneficiaryLoading) return <APILoadingIndicator />;
+  // Switching bases keeps the beneficiary id in the URL; never edit a person of another base
+  if (beneficiary && beneficiary.base?.id !== baseId) {
+    return (
+      <AlertWithoutAction alertText="This beneficiary does not belong to the selected base. Please go back to the list of beneficiaries." />
+    );
+  }
   if (baseError || beneficiaryError || !formBase || !beneficiary || !initialValues) {
     return (
       <AlertWithoutAction alertText="Could not fetch the beneficiary data! Please try reloading the page." />
@@ -151,7 +164,9 @@ function EditBeneficiaryView() {
         familyHeadOptions={familyHeadOptions}
         tagOptions={tagOptions}
         initialValues={initialValues}
-        hasFamilyMembers={(beneficiary.familyMembers?.length ?? 0) > 0}
+        hasFamilyMembers={
+          beneficiary.familyHead == null && (beneficiary.familyMembers?.length ?? 0) > 0
+        }
         onSubmit={submit}
       />
     </>
