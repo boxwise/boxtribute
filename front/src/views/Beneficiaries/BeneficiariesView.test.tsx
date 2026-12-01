@@ -86,7 +86,11 @@ function LocationDisplay() {
   return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
-const renderBeneficiaries = ({ initialUrl = "/bases/2/beneficiaries", mocks }) =>
+const renderBeneficiaries = ({
+  initialUrl = "/bases/2/beneficiaries",
+  mocks,
+  additionalRoute = undefined as string | undefined,
+}) =>
   render(
     <ErrorBoundary
       fallback={
@@ -101,6 +105,7 @@ const renderBeneficiaries = ({ initialUrl = "/bases/2/beneficiaries", mocks }) =
     {
       routePath: "/bases/:baseId/beneficiaries",
       initialUrl,
+      additionalRoute,
       mocks,
       cache,
       addTypename: true,
@@ -602,6 +607,68 @@ describe("Selection", () => {
     expect(within(header).queryByRole("checkbox")).not.toBeInTheDocument();
     // Header checkbox + one checkbox per beneficiary
     expect(screen.getAllByRole("checkbox")).toHaveLength(1 + 4);
+  });
+});
+
+describe("Navigation", () => {
+  it("opens the create view with the new person button", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries({
+      mocks: defaultMocks(),
+      additionalRoute: "/bases/2/beneficiaries/create",
+    });
+    await screen.findByText("Sam");
+
+    await user.click(screen.getByRole("button", { name: "New person" }));
+    expect(
+      await screen.findByRole("heading", { name: "/bases/2/beneficiaries/create" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the edit view when clicking a row, but not when selecting it", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries({
+      mocks: defaultMocks(),
+      additionalRoute: "/bases/2/beneficiaries/:id/edit",
+    });
+    await screen.findByText("Sam");
+
+    await user.click(within(rowOf("Sam")).getByRole("checkbox"));
+    expect(screen.getByText("1 beneficiary selected")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /edit/ })).not.toBeInTheDocument();
+
+    await user.click(within(rowOf("Sam")).getByText("Sam"));
+    expect(
+      await screen.findByRole("heading", { name: "/bases/2/beneficiaries/:id/edit" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not open the edit view when clicking a row of a deactivated beneficiary", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries({
+      initialUrl: "/bases/2/beneficiaries?tab=deactivated",
+      additionalRoute: "/bases/2/beneficiaries/:id/edit",
+      mocks: [
+        beneficiaryOptionsMock(),
+        beneficiaryRowsMock({
+          options: firstRequestOptions(deactivatedFilters),
+          rows: [beneficiaryRow({ id: "50", firstName: "Dora", lastName: "Dormant" })],
+          totalNumberOfBeneficiaries: 1,
+        }),
+        beneficiaryRowsMock({
+          options: totalsOnlyOptions(activeFilters),
+          rows: [],
+          totalNumberOfBeneficiaries: 12,
+        }),
+      ],
+    });
+    await screen.findByText("Dora");
+
+    await user.click(screen.getByText("Dora"));
+    expect(
+      screen.queryByRole("heading", { name: "/bases/2/beneficiaries/:id/edit" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Dora")).toBeInTheDocument();
   });
 });
 

@@ -5,6 +5,8 @@ import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPrefere
 import Layout from "components/Layout";
 import Boxes from "views/Boxes/BoxesView";
 import Beneficiaries from "views/Beneficiaries/BeneficiariesView";
+import CreateBeneficiaryView from "views/Beneficiaries/CreateBeneficiaryView";
+import EditBeneficiaryView from "views/Beneficiaries/EditBeneficiaryView";
 import BTBox from "views/Box/BoxView";
 import BoxEditView from "views/BoxEdit/BoxEditView";
 import BoxCreateView from "views/BoxCreate/BoxCreateView";
@@ -187,6 +189,26 @@ function App() {
                       </Suspense>
                     </ErrorBoundary>
                   }
+                  redirectPath={prevLocation}
+                  requiredAbps={["manage_beneficiaries"]}
+                />
+              }
+            />
+            <Route
+              path="create"
+              element={
+                <Protected
+                  component={<CreateBeneficiaryView />}
+                  redirectPath={prevLocation}
+                  requiredAbps={["manage_beneficiaries"]}
+                />
+              }
+            />
+            <Route
+              path=":id/edit"
+              element={
+                <Protected
+                  component={<EditBeneficiaryView />}
                   redirectPath={prevLocation}
                   requiredAbps={["manage_beneficiaries"]}
                 />
