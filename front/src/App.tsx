@@ -200,7 +200,7 @@ function App() {
                 <Protected
                   component={<CreateBeneficiaryView />}
                   redirectPath={prevLocation}
-                  requiredAbps={["manage_beneficiaries"]}
+                  requiredAbps={["create_beneficiaries"]}
                 />
               }
             />
