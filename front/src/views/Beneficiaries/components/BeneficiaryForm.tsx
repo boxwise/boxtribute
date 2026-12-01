@@ -22,6 +22,7 @@ import { NumberField } from "@boxtribute/shared-components";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { MdWarning } from "react-icons/md";
 import { useAtomValue } from "jotai";
 import SelectField, { IDropdownOption } from "components/Form/SelectField";
 import BalanceTab, { ITransaction } from "./BalanceTab";
@@ -138,7 +139,9 @@ function BeneficiaryForm({
           {!!details?.serviceUsages.length && (
             <Tab fontWeight="bold">SERVICES ({details.serviceUsages.length})</Tab>
           )}
-          <Tab fontWeight="bold">PRIVACY DECLARATION</Tab>
+          <Tab fontWeight="bold">
+            {!(details?.isSigned ?? false) && <MdWarning />}PRIVACY DECLARATION
+          </Tab>
         </TabList>
         <TabPanels>
           <TabPanel px={0}>

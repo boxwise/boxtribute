@@ -61,12 +61,12 @@ function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBal
       >
         Give tokens
       </Button>
-      <Text color="gray.500" mb={4}>
+      <Text fontSize="xl" color="gray.500" mb={4}>
         Current balance:{" "}
         <Text as="span" color="red.500" fontWeight="bold">
           {balance}
         </Text>{" "}
-        tokens.
+        {currencyName}.
       </Text>
       <SortableTable
         testId="balance-table"
