@@ -134,7 +134,7 @@ def test_usergroup_cross_organisation_permissions(
     # Test cases P1.1.1, P1.2.1, P1.3.1, P1.4.1, P1.5.1, P1.6.1,
     # P2.1.1, P2.2.1, P2.3.1, P2.4.1
     query = f"""query {{ organisation(id: {opposite_organisation_id}) {{
-                id bases {{ id beneficiaries {{ totalCount }} }} }} }}"""
+                id bases {{ id familyHeads {{ id }} }} }} }}"""
     response = assert_forbidden_request(
         dev_client,
         query,
@@ -147,7 +147,7 @@ def test_usergroup_cross_organisation_permissions(
         # same organisation they belong to. No beneficiary data returned for this base
         assert organisation["id"] == opposite_organisation_id
         bases = organisation["bases"]
-        assert {"id": expected_forbidden_base_ids[0], "beneficiaries": None} in bases
+        assert {"id": expected_forbidden_base_ids[0], "familyHeads": None} in bases
         assert len(bases) == len(expected_forbidden_base_ids) + len(
             expected_accessible_base_ids
         )
@@ -155,11 +155,11 @@ def test_usergroup_cross_organisation_permissions(
         assert organisation == {
             "id": opposite_organisation_id,
             "bases": [
-                {"id": i, "beneficiaries": None} for i in expected_forbidden_base_ids
+                {"id": i, "familyHeads": None} for i in expected_forbidden_base_ids
             ],
         }
     for base_id in expected_forbidden_base_ids:
-        query = f"query {{ base(id: {base_id}) {{ beneficiaries {{ totalCount }} }} }}"
+        query = f"query {{ base(id: {base_id}) {{ familyHeads {{ id }} }} }}"
         assert_forbidden_request(dev_client, query)
 
     # Verify that user does not have create permission to perform mutation for creating
