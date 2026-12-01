@@ -95,6 +95,8 @@ export const BeneficiaryFormSchema = z
     comment: optionalText,
     notRegistered: z.boolean(),
     isVolunteer: z.boolean(),
+    /** Signature that was drawn in the form, in the format of jquery.signature.js */
+    signature: z.string().nullish(),
   })
   .superRefine((values, ctx) => {
     if (!values.isHead && !values.familyHead) {
@@ -129,11 +131,13 @@ export const EMPTY_BENEFICIARY_FORM_VALUES: IBeneficiaryFormInput = {
   comment: "",
   notRegistered: false,
   isVolunteer: false,
+  signature: null,
 };
 
 /** Flags of the base that determine the optional fields of the form */
 export interface IBeneficiaryFormBase {
   organisationName: string;
+  freeshopCurrencyName?: string | null;
   groupIdentifier: string;
   trackingRegisteredBeneficiariesEnabled: boolean;
   beneficiariesAsVolunteersEnabled: boolean;
@@ -173,6 +177,8 @@ export const toBeneficiaryInput = (
     dateOfBirth: values.dateOfBirth || null,
     languages: values.languages.map((language) => language.value as Language),
     comment: values.comment || null,
+    // A blank signature is not sent
+    ...(values.signature && { signature: values.signature }),
     ...(base.trackingRegisteredBeneficiariesEnabled && { registered: !values.notRegistered }),
     ...(base.beneficiariesAsVolunteersEnabled && { isVolunteer: values.isVolunteer }),
     ...(base.beneficiaryEmailEnabled && { email: text(values.email) }),

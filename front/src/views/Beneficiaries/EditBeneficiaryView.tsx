@@ -8,6 +8,7 @@ import APILoadingIndicator from "components/APILoadingIndicator";
 import { AlertWithoutAction } from "components/Alerts";
 import { useNotification } from "hooks/useNotification";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
 import {
   GENERIC_ERROR_MESSAGE,
   UPDATE_BENEFICIARY_MUTATION,
@@ -48,8 +49,24 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
       }
       familyMembers {
         id
+        firstName
+        lastName
+        age
+        gender
+        groupIdentifier
+        tags {
+          id
+          name
+          color
+        }
+        comment
+        lastModifiedOn
+        familyHead {
+          id
+        }
       }
       isVolunteer
+      signed
       registered
       email
       phoneNumber
@@ -57,6 +74,32 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
       customTextField2
       customNumberField
       customDateField
+      signature
+      dateOfSignature
+      tokens
+      transactions {
+        id
+        tokens
+        count
+        description
+        createdOn
+        createdBy {
+          name
+        }
+        product {
+          name
+          gender
+        }
+      }
+      serviceUsages {
+        service {
+          name
+        }
+        usedOn
+        registeredBy {
+          name
+        }
+      }
     }
   }
 `);
@@ -73,17 +116,20 @@ function EditBeneficiaryView() {
     formBase,
     familyHeadOptions,
     tagOptions,
+    serviceOptions,
   } = useBeneficiaryFormBase(baseId, id);
   const {
     data,
     loading: beneficiaryLoading,
     error: beneficiaryError,
+    refetch,
   } = useQuery(BENEFICIARY_DETAILS_QUERY, {
     variables: { id },
     // Table actions (tags, family) change the beneficiary without updating this query's cache
     fetchPolicy: "network-only",
   });
   const [updateBeneficiary] = useMutation(UPDATE_BENEFICIARY_MUTATION);
+  const [registerServices] = useMutation(REGISTER_SERVICES_FOR_BENEFICIARIES);
   const beneficiary = data?.beneficiary;
 
   const initialValues: IBeneficiaryFormInput | undefined = useMemo(() => {
@@ -118,6 +164,31 @@ function EditBeneficiaryView() {
       isVolunteer: beneficiary.isVolunteer,
     };
   }, [beneficiary, familyHeadOptions]);
+
+  const onRegisterServices = async (serviceIds: string[]) => {
+    try {
+      const { data: result } = await registerServices({
+        variables: { ids: [Number(id)], serviceIds: serviceIds.map(Number) },
+      });
+      const typename = result?.registerServicesForBeneficiaries?.__typename;
+      if (typename !== "BeneficiariesServicesOperationResult") {
+        createToast({ type: "error", message: getBeneficiaryErrorMessage(typename) });
+        return;
+      }
+      createToast({ type: "success", message: "The services were successfully registered." });
+      try {
+        await refetch();
+      } catch {
+        createToast({
+          type: "warning",
+          message:
+            "Services were registered, but the history could not be refreshed. Reload the page to update the history; do not register the services again.",
+        });
+      }
+    } catch {
+      createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
+    }
+  };
 
   if (baseLoading || beneficiaryLoading) return <APILoadingIndicator />;
   // Switching bases keeps the beneficiary id in the URL; never edit a person of another base
@@ -159,6 +230,7 @@ function EditBeneficiaryView() {
         Edit Beneficiary
       </Heading>
       <BeneficiaryForm
+        key={id}
         mode="edit"
         base={formBase}
         familyHeadOptions={familyHeadOptions}
@@ -167,6 +239,18 @@ function EditBeneficiaryView() {
         hasFamilyMembers={
           beneficiary.familyHead == null && (beneficiary.familyMembers?.length ?? 0) > 0
         }
+        details={{
+          beneficiaryId: id,
+          familyMembers: beneficiary.familyMembers ?? [],
+          tokens: beneficiary.tokens ?? 0,
+          transactions: beneficiary.transactions ?? [],
+          serviceUsages: beneficiary.serviceUsages ?? [],
+          serviceOptions,
+          onRegisterServices: (serviceIds) => void onRegisterServices(serviceIds),
+          isSigned: beneficiary.signed,
+          signature: beneficiary.signature,
+          dateOfSignature: beneficiary.dateOfSignature,
+        }}
         onSubmit={submit}
       />
     </>

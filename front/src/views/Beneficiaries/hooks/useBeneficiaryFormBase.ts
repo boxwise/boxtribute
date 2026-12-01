@@ -16,6 +16,11 @@ export const BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY = graphql(
           name
         }
         groupIdentifier
+        freeshopCurrencyName
+        services {
+          id
+          name
+        }
         trackingRegisteredBeneficiariesEnabled
         beneficiariesAsVolunteersEnabled
         beneficiaryEmailEnabled
@@ -67,6 +72,10 @@ export function useBeneficiaryFormBase(baseId: string, excludedFamilyHeadId?: st
     [base?.familyHeads, excludedFamilyHeadId],
   );
   const tagOptions: IDropdownOption[] = useMemo(() => base?.tags ?? [], [base?.tags]);
+  const serviceOptions: IDropdownOption[] = useMemo(
+    () => (base?.services ?? []).map(({ id, name }) => ({ value: id, label: name })),
+    [base?.services],
+  );
 
-  return { loading, error, formBase, familyHeadOptions, tagOptions };
+  return { loading, error, formBase, familyHeadOptions, tagOptions, serviceOptions };
 }
