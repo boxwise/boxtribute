@@ -81,6 +81,8 @@ function MultiSelectActionButton({
           iconSpacing={isLargerThan768 ? 2 : 0}
           isDisabled={isDisabled}
           aria-label={label}
+          color="white"
+          bg="blue.500"
           data-testid={testId}
         >
           {isLargerThan768 && label}

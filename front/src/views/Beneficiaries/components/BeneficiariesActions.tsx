@@ -176,6 +176,8 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           iconSpacing={isLargerThan768 ? 2 : 0}
           aria-label="Activate"
           isDisabled={isDisabled}
+          color="white"
+          bg="blue.500"
           onClick={() => setIsActivateDialogOpen(true)}
           data-testid="activate-button"
         >
@@ -215,10 +217,12 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
         leftIcon={<AddIcon />}
         iconSpacing={isLargerThan768 ? 2 : 0}
         aria-label="New person"
+        color="white"
+        bg="blue.500"
         onClick={() => navigate(`/bases/${baseId}/beneficiaries/create`)}
         data-testid="new-person-button"
       >
-        {isLargerThan768 && "New person"}
+        {isLargerThan768 && "New Person"}
       </Button>
       <MultiSelectActionButton
         label="Add Tags"
