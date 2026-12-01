@@ -1,3 +1,4 @@
+import { format, parseISO } from "date-fns";
 import {
   BeneficiariesForBeneficiariesViewQuery,
   BeneficiariesForBeneficiariesViewVariables,
@@ -63,6 +64,13 @@ export const prepareQueryVariables = (
 
 const collator = new Intl.Collator(undefined, { sensitivity: "accent" });
 const compareText = (a: string, b: string) => collator.compare(a, b);
+
+/** E.g. "Dec 1st, 2026". Accepts dates and datetimes as returned by the API. */
+export const formatDisplayDate = (value: string | null | undefined): string => {
+  if (!value) return "";
+  const date = parseISO(value);
+  return Number.isNaN(date.getTime()) ? "" : format(date, "MMM do, yyyy");
+};
 
 /** Ages are given in days. */
 export const formatAge = (days: number | null | undefined): string => {

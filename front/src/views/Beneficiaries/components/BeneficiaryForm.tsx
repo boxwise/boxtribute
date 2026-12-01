@@ -19,10 +19,16 @@ import {
 } from "@chakra-ui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NumberField } from "@boxtribute/shared-components";
-import { useForm, useWatch } from "react-hook-form";
+import { useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import SelectField, { IDropdownOption } from "components/Form/SelectField";
+import BalanceTab, { ITransaction } from "./BalanceTab";
+import FamilyMembersTab, { IFamilyMember } from "./FamilyMembersTab";
+import PrivacyDeclarationTab from "./PrivacyDeclarationTab";
+import PurchasesTab from "./PurchasesTab";
+import ServicesTab, { IServiceUsage } from "./ServicesTab";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import {
   BeneficiaryFormSchema,
@@ -53,6 +59,20 @@ function FormField({ label, error, isRequired = false, children }: ITextFieldPro
 
 const inputStyle = { border: "2px", borderColor: "black", borderRadius: 0 } as const;
 
+/** Data of an existing beneficiary that is displayed in additional tabs */
+export interface IBeneficiaryFormDetails {
+  beneficiaryId: string;
+  familyMembers: IFamilyMember[];
+  tokens: number;
+  transactions: ITransaction[];
+  serviceUsages: IServiceUsage[];
+  serviceOptions: IDropdownOption[];
+  onRegisterServices: (serviceIds: string[]) => void;
+  isSigned: boolean;
+  signature?: string | null;
+  dateOfSignature?: string | null;
+}
+
 export interface IBeneficiaryFormProps {
   mode: "create" | "edit";
   base: IBeneficiaryFormBase;
@@ -61,6 +81,8 @@ export interface IBeneficiaryFormProps {
   initialValues: IBeneficiaryFormInput;
   /** Family heads with members must not become family members */
   hasFamilyMembers?: boolean;
+  /** Not available when creating a beneficiary */
+  details?: IBeneficiaryFormDetails;
   onSubmit: (values: IBeneficiaryFormData) => Promise<void>;
   onSubmitAndAddAnother?: (values: IBeneficiaryFormData) => Promise<void>;
 }
@@ -72,6 +94,7 @@ function BeneficiaryForm({
   tagOptions,
   initialValues,
   hasFamilyMembers = false,
+  details,
   onSubmit,
   onSubmitAndAddAnother,
 }: IBeneficiaryFormProps) {
@@ -87,14 +110,35 @@ function BeneficiaryForm({
     resolver: zodResolver(BeneficiaryFormSchema),
     defaultValues: initialValues,
   });
+  const [tabIndex, setTabIndex] = useState(0);
   const isHead = useWatch({ control, name: "isHead" });
+  const [firstName, lastName] = useWatch({ control, name: ["firstName", "lastName"] });
+  // Errors are displayed in the profile tab
+  const submit = (handler: (values: IBeneficiaryFormData) => Promise<void>) =>
+    handleSubmit(handler, () => setTabIndex(0));
+  const purchases = (details?.transactions ?? []).filter(
+    (transaction) => !!transaction.count && !!transaction.product,
+  );
+  const credits = (details?.transactions ?? []).filter(
+    (transaction) => (transaction.tokens ?? 0) > 0,
+  );
+  const currencyName = base.freeshopCurrencyName || "Tokens";
   const error = (name: keyof IBeneficiaryFormInput) => errors[name]?.message?.toString();
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Tabs>
-        <TabList>
+    <form onSubmit={submit(onSubmit)} noValidate>
+      <Tabs index={tabIndex} onChange={setTabIndex} isLazy lazyBehavior="keepMounted">
+        <TabList overflowX="auto" overflowY="hidden">
           <Tab fontWeight="bold">PROFILE</Tab>
+          {!!details?.familyMembers.length && (
+            <Tab fontWeight="bold">FAMILY MEMBERS ({details.familyMembers.length})</Tab>
+          )}
+          {credits.length > 0 && <Tab fontWeight="bold">BALANCE ({details?.tokens ?? 0})</Tab>}
+          {purchases.length > 0 && <Tab fontWeight="bold">PURCHASES ({purchases.length})</Tab>}
+          {!!details?.serviceUsages.length && (
+            <Tab fontWeight="bold">SERVICES ({details.serviceUsages.length})</Tab>
+          )}
+          <Tab fontWeight="bold">PRIVACY DECLARATION</Tab>
         </TabList>
         <TabPanels>
           <TabPanel px={0}>
@@ -259,6 +303,61 @@ function BeneficiaryForm({
               </SimpleGrid>
             </Box>
           </TabPanel>
+          {!!details?.familyMembers.length && (
+            <TabPanel px={0}>
+              <FamilyMembersTab
+                baseId={baseId}
+                groupIdentifierLabel={base.groupIdentifier}
+                familyMembers={details.familyMembers}
+              />
+            </TabPanel>
+          )}
+          {credits.length > 0 && details && (
+            <TabPanel px={0}>
+              <BalanceTab
+                beneficiaryId={details.beneficiaryId}
+                currencyName={currencyName}
+                balance={details.tokens}
+                transactions={credits}
+              />
+            </TabPanel>
+          )}
+          {purchases.length > 0 && details && (
+            <TabPanel px={0}>
+              <PurchasesTab
+                beneficiaryId={details.beneficiaryId}
+                currencyName={currencyName}
+                purchases={purchases}
+              />
+            </TabPanel>
+          )}
+          {!!details?.serviceUsages.length && (
+            <TabPanel px={0}>
+              <ServicesTab
+                serviceOptions={details.serviceOptions}
+                serviceUsages={details.serviceUsages}
+                onRegisterServices={details.onRegisterServices}
+              />
+            </TabPanel>
+          )}
+          <TabPanel px={0}>
+            <Controller
+              control={control}
+              name="signature"
+              render={({ field }) => (
+                <PrivacyDeclarationTab
+                  organisationName={base.organisationName}
+                  firstName={firstName}
+                  lastName={lastName}
+                  isSigned={details?.isSigned ?? false}
+                  signedSignature={details?.signature}
+                  dateOfSignature={details?.dateOfSignature}
+                  signature={field.value ?? null}
+                  onSignatureChange={field.onChange}
+                />
+              )}
+            />
+          </TabPanel>
         </TabPanels>
       </Tabs>
 
@@ -282,7 +381,7 @@ function BeneficiaryForm({
             bg="blue.200"
             color="black"
             flex={{ md: 1 }}
-            onClick={handleSubmit(onSubmitAndAddAnother)}
+            onClick={submit(onSubmitAndAddAnother)}
           >
             Save &amp; Add Another Beneficiary
           </Button>

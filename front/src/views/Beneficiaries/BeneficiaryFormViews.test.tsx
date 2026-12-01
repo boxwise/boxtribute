@@ -1,6 +1,6 @@
 import { it, describe, expect, vi, beforeEach } from "vitest";
 import { userEvent } from "@testing-library/user-event";
-import { screen, render, waitFor } from "tests/test-utils";
+import { screen, render, waitFor, within, fireEvent } from "tests/test-utils";
 import { mockedCreateToast } from "tests/setupTests";
 import { selectOptionInSelectField } from "tests/helpers";
 import { cache } from "queries/cache";
@@ -8,6 +8,7 @@ import { selectedBaseAtom, organisationAtom } from "stores/globalPreferenceStore
 import { base2 } from "mocks/bases";
 import { organisation2 } from "mocks/organisations";
 import { BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY } from "./hooks/useBeneficiaryFormBase";
+import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
 import { CREATE_BENEFICIARY_MUTATION, UPDATE_BENEFICIARY_MUTATION } from "./beneficiaryMutations";
 import CreateBeneficiaryView from "./CreateBeneficiaryView";
 import EditBeneficiaryView, { BENEFICIARY_DETAILS_QUERY } from "./EditBeneficiaryView";
@@ -33,6 +34,8 @@ const baseMock = {
         id: "2",
         organisation: { __typename: "Organisation", id: "1", name: "Boxcare" },
         groupIdentifier: "Case number",
+        freeshopCurrencyName: "Tokens",
+        services: [{ __typename: "Service", id: "3", name: "Haircut" }],
         trackingRegisteredBeneficiariesEnabled: true,
         beneficiariesAsVolunteersEnabled: true,
         beneficiaryEmailEnabled: true,
@@ -219,6 +222,7 @@ const beneficiary = (overrides: Record<string, any> = {}) => ({
   familyHead: { __typename: "Beneficiary", id: "7" },
   familyMembers: [],
   isVolunteer: false,
+  signed: false,
   registered: false,
   email: "zoe@example.org",
   phoneNumber: null,
@@ -226,6 +230,11 @@ const beneficiary = (overrides: Record<string, any> = {}) => ({
   customTextField2: null,
   customNumberField: null,
   customDateField: null,
+  signature: null,
+  dateOfSignature: null,
+  tokens: 0,
+  transactions: [],
+  serviceUsages: [],
   ...overrides,
 });
 
@@ -337,5 +346,425 @@ describe("EditBeneficiaryView", () => {
 
     expect(await screen.findByText(/does not belong to the selected base/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/first name/i)).not.toBeInTheDocument();
+  });
+});
+
+const familyMember = (overrides: Record<string, any> = {}) => ({
+  __typename: "Beneficiary",
+  id: "6",
+  firstName: "Max",
+  lastName: "Adams",
+  age: 3000,
+  gender: "Male",
+  groupIdentifier: "1001",
+  tags: [{ __typename: "Tag", id: "20", name: "refugee", color: "#f37167" }],
+  comment: "Kid",
+  lastModifiedOn: "2026-01-02T10:00:00Z",
+  familyHead: { __typename: "Beneficiary", id: "5" },
+  ...overrides,
+});
+
+const transaction = (overrides: Record<string, any> = {}) => ({
+  __typename: "Transaction",
+  id: "1",
+  tokens: 10,
+  count: 0,
+  description: "Welcome",
+  createdOn: "2026-03-01T10:00:00Z",
+  createdBy: { __typename: "User", name: "Ada" },
+  product: null,
+  ...overrides,
+});
+
+const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+const columnValues = (testId: string, column: number) =>
+  within(screen.getByTestId(testId))
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[column].textContent);
+
+describe("Tabs of the EditBeneficiaryView", () => {
+  it("only offers the profile and the privacy declaration without further data", async () => {
+    renderEdit(beneficiary());
+
+    await screen.findByLabelText(/first name/i);
+    expect(tabNames()).toEqual(["PROFILE", "PRIVACY DECLARATION"]);
+  });
+
+  it("offers the tabs with data between the profile and the privacy declaration", async () => {
+    renderEdit(
+      beneficiary({
+        familyMembers: [familyMember(), familyMember({ id: "7" })],
+        tokens: 7,
+        transactions: [
+          transaction(),
+          transaction({
+            id: "2",
+            tokens: -3,
+            count: 1,
+            createdOn: "2026-03-02T10:00:00Z",
+            product: { __typename: "Product", name: "Shirt", gender: "Men" },
+          }),
+        ],
+        serviceUsages: [
+          {
+            __typename: "ServiceUsage",
+            service: { __typename: "Service", name: "Haircut" },
+            usedOn: "2026-03-03T10:00:00Z",
+            registeredBy: { __typename: "User", name: "Bob" },
+          },
+        ],
+      }),
+    );
+
+    await screen.findByLabelText(/first name/i);
+    expect(tabNames()).toEqual([
+      "PROFILE",
+      "FAMILY MEMBERS (2)",
+      "BALANCE (7)",
+      "PURCHASES (1)",
+      "SERVICES (1)",
+      "PRIVACY DECLARATION",
+    ]);
+  });
+
+  it("hides the balance tab if the beneficiary never received tokens", async () => {
+    renderEdit(
+      beneficiary({
+        tokens: -3,
+        transactions: [
+          transaction({
+            tokens: -3,
+            count: 1,
+            product: { __typename: "Product", name: "Shirt", gender: "none" },
+          }),
+        ],
+      }),
+    );
+
+    await screen.findByLabelText(/first name/i);
+    expect(tabNames()).toEqual(["PROFILE", "PURCHASES (1)", "PRIVACY DECLARATION"]);
+  });
+
+  it("sorts the family members by last modification and opens them on click", async () => {
+    const user = userEvent.setup();
+    render(<EditBeneficiaryView />, {
+      routePath: "/bases/:baseId/beneficiaries/:id/edit",
+      initialUrl: "/bases/2/beneficiaries/5/edit",
+      mocks: [
+        baseMock,
+        {
+          request: { query: BENEFICIARY_DETAILS_QUERY, variables: { id: "5" } },
+          result: {
+            data: {
+              beneficiary: beneficiary({
+                familyHead: null,
+                familyMembers: [
+                  familyMember({
+                    id: "6",
+                    firstName: "Old",
+                    lastModifiedOn: "2025-01-01T10:00:00Z",
+                  }),
+                  familyMember({ id: "7", firstName: "New", age: 100 }),
+                ],
+              }),
+            },
+          },
+        },
+      ],
+      cache,
+      addTypename: true,
+      jotaiAtoms,
+    });
+
+    await user.click(await screen.findByRole("tab", { name: "FAMILY MEMBERS (2)" }));
+    expect(columnValues("family-members-table", 1)).toEqual(["New", "Old"]);
+    expect(columnValues("family-members-table", 3)).toEqual(["3 mo", "8 yrs"]);
+    expect(columnValues("family-members-table", 7)).toEqual(["Jan 2nd, 2026", "Jan 1st, 2025"]);
+
+    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    expect(columnValues("family-members-table", 1)).toEqual(["New", "Old"]);
+    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    expect(columnValues("family-members-table", 1)).toEqual(["Old", "New"]);
+  });
+
+  it("lists the credits on the balance tab, newest first", async () => {
+    const user = userEvent.setup();
+    renderEdit(
+      beneficiary({
+        tokens: 4,
+        transactions: [
+          transaction({ id: "1", tokens: 1, description: "First" }),
+          transaction({
+            id: "2",
+            tokens: 3,
+            description: "Second",
+            createdOn: "2026-04-01T10:00:00Z",
+          }),
+          transaction({
+            id: "3",
+            tokens: -2,
+            count: 1,
+            product: { __typename: "Product", name: "Hat", gender: "none" },
+          }),
+        ],
+      }),
+    );
+
+    await user.click(await screen.findByRole("tab", { name: "BALANCE (4)" }));
+    expect(screen.getByRole("columnheader", { name: "Tokens Given" })).toBeInTheDocument();
+    expect(screen.getByText(/Current balance:/)).toHaveTextContent("Current balance: 4 tokens.");
+    expect(columnValues("balance-table", 1)).toEqual(["Second", "First"]);
+    expect(columnValues("balance-table", 3)).toEqual(["Apr 1st, 2026", "Mar 1st, 2026"]);
+    expect(screen.getByRole("link", { name: "Give tokens" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\?action=give&ids=5$/),
+    );
+  });
+
+  it("lists the purchases with the gender of the product unless it is none", async () => {
+    const user = userEvent.setup();
+    renderEdit(
+      beneficiary({
+        transactions: [
+          transaction({
+            id: "2",
+            tokens: -3,
+            count: 2,
+            product: { __typename: "Product", name: "Shirt", gender: "Men" },
+          }),
+          transaction({
+            id: "3",
+            tokens: -1,
+            count: 1,
+            createdOn: "2026-02-01T10:00:00Z",
+            product: { __typename: "Product", name: "Hat", gender: "none" },
+          }),
+          transaction({
+            id: "4",
+            tokens: 0,
+            count: 0,
+            product: { __typename: "Product", name: "Free", gender: "none" },
+          }),
+        ],
+      }),
+    );
+
+    await user.click(await screen.findByRole("tab", { name: "PURCHASES (2)" }));
+    expect(columnValues("purchases-table", 0)).toEqual(["Shirt Men", "Hat"]);
+    expect(columnValues("purchases-table", 1)).toEqual(["2", "1"]);
+    expect(columnValues("purchases-table", 2)).toEqual(["3", "1"]);
+    expect(screen.getByRole("link", { name: "New Purchase" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\?action=check_out&people_id=5$/),
+    );
+  });
+
+  it("registers services for the beneficiary and reloads the usages", async () => {
+    const user = userEvent.setup();
+    const usage = {
+      __typename: "ServiceUsage",
+      service: { __typename: "Service", name: "Haircut" },
+      usedOn: "2026-03-03T10:00:00Z",
+      registeredBy: { __typename: "User", name: "Bob" },
+    };
+    renderEdit(beneficiary({ serviceUsages: [usage] }), [
+      {
+        request: {
+          query: REGISTER_SERVICES_FOR_BENEFICIARIES,
+          variables: { ids: [5], serviceIds: [3] },
+        },
+        result: {
+          data: {
+            registerServicesForBeneficiaries: {
+              __typename: "BeneficiariesServicesOperationResult",
+              updatedBeneficiaries: [{ __typename: "Beneficiary", id: "5" }],
+              invalidBeneficiaryIds: [],
+              serviceErrorInfo: null,
+            },
+          },
+        },
+      },
+      {
+        request: { query: BENEFICIARY_DETAILS_QUERY, variables: { id: "5" } },
+        result: {
+          data: {
+            beneficiary: beneficiary({
+              serviceUsages: [
+                usage,
+                { ...usage, usedOn: "2026-04-03T10:00:00Z", registeredBy: null },
+              ],
+            }),
+          },
+        },
+      },
+    ]);
+
+    await user.click(await screen.findByRole("tab", { name: "SERVICES (1)" }));
+    expect(columnValues("services-table", 0)).toEqual(["Haircut"]);
+    await user.click(screen.getByTestId("use-services-button"));
+    await user.click(await screen.findByText("Type to find services"));
+    await user.click(await screen.findByRole("option", { name: "Haircut" }));
+    await user.click(screen.getByTestId("use-services-button-confirm"));
+
+    expect(await screen.findByRole("tab", { name: "SERVICES (2)" })).toBeInTheDocument();
+    expect(columnValues("services-table", 1)).toEqual(["Apr 3rd, 2026", "Mar 3rd, 2026"]);
+  });
+});
+
+describe("Privacy declaration tab", () => {
+  const mockCanvas = () => {
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+    })) as any;
+  };
+  // jsdom pointer events do not support coordinates, mouse events with the pointer event type do
+  const draw = (canvas: HTMLElement) => {
+    const pointerEvent = (type: string, clientX: number, clientY: number) =>
+      fireEvent(canvas, new MouseEvent(type, { bubbles: true, clientX, clientY }));
+    pointerEvent("pointerdown", 10, 20);
+    pointerEvent("pointermove", 30, 40);
+    pointerEvent("pointerup", 30, 40);
+  };
+
+  it("fills in the names of the organisation and the beneficiary", async () => {
+    const user = userEvent.setup();
+    renderEdit(beneficiary());
+
+    await user.click(await screen.findByRole("tab", { name: "PRIVACY DECLARATION" }));
+    const declaration = screen.getByTestId("privacy-declaration");
+    expect(declaration).toHaveTextContent("I, Zoe Adams, agree");
+    expect(declaration).toHaveTextContent("Boxcare does not share your personal information");
+    expect(screen.getByRole("option", { name: "English" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "PROFILE" }));
+    await user.clear(screen.getByLabelText(/first name/i));
+    await user.clear(screen.getByLabelText(/surname/i));
+    await user.click(screen.getByRole("tab", { name: "PRIVACY DECLARATION" }));
+    expect(screen.getByTestId("privacy-declaration")).toHaveTextContent("I, ***, agree");
+  });
+
+  it("shows the stored signature of a signed beneficiary without clear button", async () => {
+    mockCanvas();
+    const user = userEvent.setup();
+    renderEdit(
+      beneficiary({
+        signed: true,
+        signature: JSON.stringify({
+          lines: [
+            [
+              [1, 2],
+              [3, 4],
+            ],
+          ],
+        }),
+        dateOfSignature: "2026-12-01",
+      }),
+    );
+
+    await user.click(await screen.findByRole("tab", { name: "PRIVACY DECLARATION" }));
+    expect(screen.getByText("Signed on: Dec 1st, 2026")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Signature" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  });
+
+  it("sends the drawn signature with the update", async () => {
+    mockCanvas();
+    const user = userEvent.setup();
+    renderEdit(beneficiary(), [
+      {
+        request: { query: UPDATE_BENEFICIARY_MUTATION },
+        variableMatcher: (variables) =>
+          variables.updateInput.signature ===
+          JSON.stringify({
+            lines: [
+              [
+                [10, 20],
+                [30, 40],
+              ],
+            ],
+          }),
+        result: { data: { updateBeneficiary: { __typename: "Beneficiary", id: "5" } } },
+      },
+    ]);
+
+    await user.click(await screen.findByRole("tab", { name: "PRIVACY DECLARATION" }));
+    draw(screen.getByRole("img", { name: "Signature pad" }));
+    await user.click(screen.getByRole("button", { name: /^save$/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: "/bases/2/beneficiaries" }),
+    ).toBeInTheDocument();
+  });
+
+  it("uses the entered name and sends the signature when creating a beneficiary", async () => {
+    mockCanvas();
+    const user = userEvent.setup();
+    renderCreate([
+      {
+        request: { query: CREATE_BENEFICIARY_MUTATION },
+        variableMatcher: (variables) =>
+          variables.creationInput.firstName === "Ann" &&
+          variables.creationInput.signature ===
+            JSON.stringify({
+              lines: [
+                [
+                  [10, 20],
+                  [30, 40],
+                ],
+              ],
+            }),
+        result: { data: { createBeneficiary: { __typename: "Beneficiary", id: "99" } } },
+      },
+    ]);
+
+    await user.click(await screen.findByLabelText("Head of household"));
+    await user.type(screen.getByLabelText(/first name/i), "Ann");
+    await user.type(screen.getByLabelText(/surname/i), "Lee");
+    await user.type(screen.getByLabelText(/case number/i), "123");
+    await user.click(screen.getByRole("tab", { name: "PRIVACY DECLARATION" }));
+    expect(screen.getByTestId("privacy-declaration")).toHaveTextContent("I, Ann Lee, agree");
+    draw(screen.getByRole("img", { name: "Signature pad" }));
+    await user.click(screen.getByRole("button", { name: /^save$/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: "/bases/2/beneficiaries" }),
+    ).toBeInTheDocument();
+  });
+
+  it("returns to the profile tab if the form is invalid", async () => {
+    mockCanvas();
+    const user = userEvent.setup();
+    renderCreate([]);
+
+    await user.click(await screen.findByRole("tab", { name: "PRIVACY DECLARATION" }));
+    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(await screen.findAllByText("This field is required.")).not.toHaveLength(0);
+    expect(screen.getByRole("tab", { name: "PROFILE" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("does not send a cleared signature", async () => {
+    mockCanvas();
+    const user = userEvent.setup();
+    renderEdit(beneficiary(), [
+      {
+        request: { query: UPDATE_BENEFICIARY_MUTATION },
+        variableMatcher: (variables) => !("signature" in variables.updateInput),
+        result: { data: { updateBeneficiary: { __typename: "Beneficiary", id: "5" } } },
+      },
+    ]);
+
+    await user.click(await screen.findByRole("tab", { name: "PRIVACY DECLARATION" }));
+    draw(screen.getByRole("img", { name: "Signature pad" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: /^save$/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: "/bases/2/beneficiaries" }),
+    ).toBeInTheDocument();
   });
 });
