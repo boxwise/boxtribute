@@ -134,7 +134,11 @@ function BeneficiaryForm({
           {!!details?.familyMembers.length && (
             <Tab fontWeight="bold">FAMILY MEMBERS ({details.familyMembers.length})</Tab>
           )}
-          {credits.length > 0 && <Tab fontWeight="bold">BALANCE ({details?.tokens ?? 0})</Tab>}
+          {credits.length > 0 && (
+            <Tab fontWeight="bold">
+              {currencyName.toUpperCase()} ({details?.tokens ?? 0})
+            </Tab>
+          )}
           {purchases.length > 0 && <Tab fontWeight="bold">PURCHASES ({purchases.length})</Tab>}
           {!!details?.serviceUsages.length && (
             <Tab fontWeight="bold">SERVICES ({details.serviceUsages.length})</Tab>
