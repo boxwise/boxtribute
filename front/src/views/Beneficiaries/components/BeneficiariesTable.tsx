@@ -383,6 +383,9 @@ function BeneficiariesTable({
                     {row.cells.map((cell) => (
                       <Td
                         key={`${row.original.id}-${cell.column.id}`}
+                        // Separates families and individuals from each other
+                        borderTop={row.original.familyHeadId == null ? "2px solid" : undefined}
+                        borderTopColor="gray.300"
                         // Selecting a row must not open it
                         onClick={
                           cell.column.id === "selection" ? (e) => e.stopPropagation() : undefined

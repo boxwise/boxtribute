@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client";
-import { Heading } from "@chakra-ui/react";
+import { Heading, Text } from "@chakra-ui/react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import { graphql } from "../../../../graphql/graphql";
 import APILoadingIndicator from "components/APILoadingIndicator";
 import { AlertWithoutAction } from "components/Alerts";
+import { MobileBreadcrumbButton } from "components/BreadcrumbNavigation";
 import { useNotification } from "hooks/useNotification";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
@@ -35,6 +36,7 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
       firstName
       lastName
       dateOfBirth
+      age
       comment
       groupIdentifier
       gender
@@ -224,10 +226,31 @@ function EditBeneficiaryView() {
     }
   };
 
+  // Ages are given in days
+  const titleDetails = [
+    beneficiary.familyHead == null ? "Head of Household" : null,
+    beneficiary.age == null ? null : Math.floor(beneficiary.age / 365.25),
+    beneficiary.gender,
+  ]
+    .filter((part) => part != null && part !== "")
+    .join(", ");
+
   return (
     <>
-      <Heading fontWeight="bold" mb={4} as="h2">
-        Edit Beneficiary
+      <MobileBreadcrumbButton
+        label="Back to Manage Beneficiaries"
+        linkPath={`/bases/${baseId}/beneficiaries`}
+      />
+      <Heading mb={4} as="h2">
+        <Text as="span" fontWeight="bold">
+          {beneficiary.firstName} {beneficiary.lastName}
+        </Text>
+        {titleDetails && (
+          <Text as="span" fontWeight="normal">
+            {" "}
+            ({titleDetails})
+          </Text>
+        )}
       </Heading>
       <BeneficiaryForm
         key={id}
