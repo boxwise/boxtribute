@@ -181,7 +181,7 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           onClick={() => setIsActivateDialogOpen(true)}
           data-testid="activate-button"
         >
-          {isLargerThan768 && "Activate"}
+          {isLargerThan768 && "Reactivate"}
         </Button>
         <BeneficiariesStatusDialog
           mode="activate"

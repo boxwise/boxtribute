@@ -153,7 +153,7 @@ describe("Visibility and enablement", () => {
     expect(screen.getByTestId("detach-button")).toBeEnabled();
   });
 
-  it("only offers Activate on the deactivated tab", async () => {
+  it("only offers Reactivate on the deactivated tab", async () => {
     const user = userEvent.setup();
     renderBeneficiaries([
       ...loadMocks(),
