@@ -35,6 +35,9 @@ vi.mock("@auth0/auth0-react");
 // https://jestjs.io/docs/mock-function-api/#typescript-usage
 const mockedUseAuth0 = vi.mocked(useAuth0);
 
+// The tests wait up to 10-15s for async data, so the default 5s test timeout makes them flaky on slow CI machines
+vi.setConfig({ testTimeout: 30000 });
+
 beforeEach(() => {
   mockAuthenticatedUser(mockedUseAuth0, "dev_volunteer@boxcare.org");
   void cache.reset();
