@@ -1,13 +1,14 @@
-import { ReactElement, useState } from "react";
+import { ReactElement, useRef, useState } from "react";
 import {
   Box,
   Button,
+  HStack,
   Popover,
   PopoverBody,
   PopoverContent,
   PopoverTrigger,
-  VStack,
   useDisclosure,
+  useOutsideClick,
   useMediaQuery,
 } from "@chakra-ui/react";
 import { Select } from "chakra-react-select";
@@ -51,6 +52,17 @@ function MultiSelectActionButton({
     setChosen([]);
   };
 
+  // The popover content is only mounted while open, so the ref is empty otherwise
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  useOutsideClick({
+    ref: containerRef,
+    enabled: isOpen,
+    handler: (event) => {
+      if (!triggerRef.current?.contains(event.target as Node)) handleClose();
+    },
+  });
+
   const handleOpen = () => {
     setChosen(preselectedOptions);
     onOpen();
@@ -77,6 +89,7 @@ function MultiSelectActionButton({
     >
       <PopoverTrigger>
         <Button
+          ref={triggerRef}
           leftIcon={icon}
           iconSpacing={isLargerThan768 ? 2 : 0}
           isDisabled={isDisabled}
@@ -88,46 +101,48 @@ function MultiSelectActionButton({
           {isLargerThan768 && label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent zIndex={3} width="xs">
+      <PopoverContent ref={containerRef} zIndex={3} width="sm">
         <PopoverBody>
-          <VStack spacing={3} align="stretch" data-testid={`${testId}-container`}>
-            <Select<IDropdownOption, true>
-              placeholder={placeholder}
-              isSearchable
-              isMulti
-              closeMenuOnSelect={false}
-              hideSelectedOptions={false}
-              tagVariant="outline"
-              tagColorScheme="black"
-              focusBorderColor="blue.500"
-              components={{ Option: CustomOption }}
-              chakraStyles={{
-                control: (provided) => ({ ...provided, border: "2px", borderRadius: "0" }),
-                option: (provided) => ({
-                  ...provided,
-                  color: "black",
-                  background: "white",
-                  _hover: { background: "gray.100" },
-                  _active: { background: "gray.100" },
-                }),
-                multiValue: (provided, state) => ({
-                  ...provided,
-                  ...(state.data?.color
-                    ? {
-                        color: colorIsBright(state.data.color) ? "black" : "white",
-                        background: state.data.color,
-                      }
-                    : {
-                        color: "black",
-                        background: "gray.100",
-                      }),
-                }),
-              }}
-              options={options}
-              value={chosen}
-              onChange={(selected) => setChosen([...selected])}
-            />
-            <Box alignSelf="end">
+          <HStack spacing={3} align="start" data-testid={`${testId}-container`}>
+            <Box flex={1} minW={0}>
+              <Select<IDropdownOption, true>
+                placeholder={placeholder}
+                isSearchable
+                isMulti
+                closeMenuOnSelect={false}
+                hideSelectedOptions={false}
+                tagVariant="outline"
+                tagColorScheme="black"
+                focusBorderColor="blue.500"
+                components={{ Option: CustomOption }}
+                chakraStyles={{
+                  control: (provided) => ({ ...provided, border: "2px", borderRadius: "0" }),
+                  option: (provided) => ({
+                    ...provided,
+                    color: "black",
+                    background: "white",
+                    _hover: { background: "gray.100" },
+                    _active: { background: "gray.100" },
+                  }),
+                  multiValue: (provided, state) => ({
+                    ...provided,
+                    ...(state.data?.color
+                      ? {
+                          color: colorIsBright(state.data.color) ? "black" : "white",
+                          background: state.data.color,
+                        }
+                      : {
+                          color: "black",
+                          background: "gray.100",
+                        }),
+                  }),
+                }}
+                options={options}
+                value={chosen}
+                onChange={(selected) => setChosen([...selected])}
+              />
+            </Box>
+            <Box>
               <Button
                 colorScheme="blue"
                 borderRadius={4}
@@ -144,7 +159,7 @@ function MultiSelectActionButton({
                 Confirm
               </Button>
             </Box>
-          </VStack>
+          </HStack>
         </PopoverBody>
       </PopoverContent>
     </Popover>
