@@ -259,7 +259,8 @@ def test_beneficiary_mutations(
                     languages: [{language}],
                     isVolunteer: false,
                     tagIds: [{tag_id}],
-                    registered: true
+                    registered: true,
+                    gender: null
                 }} ) {{
                 ...on Beneficiary {{ id }}
             }}
@@ -541,6 +542,12 @@ def test_beneficiary_mutations(
         },
         {
             "changes": "SIGNATURE_DATE",
+            "record_id": int(beneficiary_id),
+            "from_int": None,
+            "to_int": None,
+        },
+        {
+            "changes": f'gender changed from "{gender.value}" to "";',
             "record_id": int(beneficiary_id),
             "from_int": None,
             "to_int": None,

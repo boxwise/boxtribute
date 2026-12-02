@@ -200,7 +200,7 @@ def update_beneficiary(
     user_id,
     beneficiary,
     id,
-    gender=None,
+    gender=UNSET,
     languages=None,
     family_head_id=UNSET,
     registered=None,
@@ -218,7 +218,7 @@ def update_beneficiary(
     Insert timestamp for modification and return the beneficiary.
     """
     # Handle any items with keys not matching the Model fields
-    if gender is not None:
+    if gender is not UNSET:
         beneficiary.gender = gender
 
     if registered is not None:
