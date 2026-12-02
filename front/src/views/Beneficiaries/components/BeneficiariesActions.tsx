@@ -176,8 +176,8 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
           iconSpacing={isLargerThan768 ? 2 : 0}
           aria-label="Activate"
           isDisabled={isDisabled}
-          color="white"
-          bg="blue.500"
+          variant="outline"
+          bg="white"
           onClick={() => setIsActivateDialogOpen(true)}
           data-testid="activate-button"
         >
