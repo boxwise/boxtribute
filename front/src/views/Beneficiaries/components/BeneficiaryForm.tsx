@@ -113,7 +113,11 @@ function BeneficiaryForm({
   });
   const [tabIndex, setTabIndex] = useState(0);
   const isHead = useWatch({ control, name: "isHead" });
-  const [firstName, lastName] = useWatch({ control, name: ["firstName", "lastName"] });
+  const [firstName, lastName, groupIdentifier] = useWatch({
+    control,
+    name: ["firstName", "lastName", "groupIdentifier"],
+  });
+  const showsFamilyHead = mode === "edit" && isHead;
   // Errors are displayed in the profile tab
   const submit = (handler: (values: IBeneficiaryFormData) => Promise<void>) =>
     handleSubmit(handler, () => setTabIndex(0));
@@ -123,6 +127,15 @@ function BeneficiaryForm({
   const credits = (details?.transactions ?? []).filter(
     (transaction) => (transaction.tokens ?? 0) > 0,
   );
+  // The privacy declaration is the last tab
+  const privacyTabIndex =
+    1 +
+    (details?.familyMembers.length ? 1 : 0) +
+    (credits.length > 0 ? 1 : 0) +
+    (purchases.length > 0 ? 1 : 0) +
+    (details?.serviceUsages.length ? 1 : 0);
+  const showsActions =
+    tabIndex === 0 || (tabIndex === privacyTabIndex && !(details?.isSigned ?? false));
   const currencyName = base.freeshopCurrencyName || "Tokens";
   const error = (name: keyof IBeneficiaryFormInput) => errors[name]?.message?.toString();
 
@@ -173,7 +186,11 @@ function BeneficiaryForm({
                 <SelectField
                   fieldId="familyHead"
                   fieldLabel="Family Group"
-                  placeholder="Select..."
+                  placeholder={
+                    showsFamilyHead
+                      ? `${groupIdentifier} ${firstName} ${lastName}`.trim()
+                      : "Select..."
+                  }
                   options={familyHeadOptions}
                   errors={errors}
                   control={control}
@@ -368,41 +385,43 @@ function BeneficiaryForm({
         </TabPanels>
       </Tabs>
 
-      <Stack direction={{ base: "column", md: "row" }} spacing={4} mt={8}>
-        <Button
-          type="submit"
-          isLoading={isSubmitting}
-          borderRadius={0}
-          colorScheme="blue"
-          bg="blue.500"
-          flex={{ md: 1 }}
-        >
-          Save
-        </Button>
-        {onSubmitAndAddAnother && (
+      {showsActions && (
+        <Stack direction={{ base: "column", md: "row" }} spacing={4} mt={8}>
           <Button
-            type="button"
+            type="submit"
             isLoading={isSubmitting}
             borderRadius={0}
             colorScheme="blue"
-            bg="blue.200"
-            color="black"
+            bg="blue.500"
             flex={{ md: 1 }}
-            onClick={submit(onSubmitAndAddAnother)}
           >
-            Save &amp; Add Another Beneficiary
+            Save
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          borderRadius={0}
-          flex={{ md: 1 }}
-          onClick={() => navigate(`/bases/${baseId}/beneficiaries`)}
-        >
-          Cancel
-        </Button>
-      </Stack>
+          {onSubmitAndAddAnother && (
+            <Button
+              type="button"
+              isLoading={isSubmitting}
+              borderRadius={0}
+              colorScheme="blue"
+              bg="blue.200"
+              color="black"
+              flex={{ md: 1 }}
+              onClick={submit(onSubmitAndAddAnother)}
+            >
+              Save &amp; Add Another Beneficiary
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            borderRadius={0}
+            flex={{ md: 1 }}
+            onClick={() => navigate(`/bases/${baseId}/beneficiaries`)}
+          >
+            Cancel
+          </Button>
+        </Stack>
+      )}
     </form>
   );
 }

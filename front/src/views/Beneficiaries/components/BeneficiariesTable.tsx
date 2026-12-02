@@ -361,7 +361,7 @@ function BeneficiariesTable({
                 const { groupHeader } = row.original;
                 return [
                   groupHeader && (
-                    <Tr key={`group-${row.original.id}`} bg="gray.100" data-testid="group-header">
+                    <Tr key={`group-${row.original.id}`} bg="gray.50" data-testid="group-header">
                       <Td colSpan={row.cells.length} fontWeight="bold">
                         {groupHeader.name} ({groupHeader.count})
                       </Td>
@@ -383,6 +383,9 @@ function BeneficiariesTable({
                     {row.cells.map((cell) => (
                       <Td
                         key={`${row.original.id}-${cell.column.id}`}
+                        // Separates families and individuals from each other
+                        borderTop={row.original.familyHeadId == null ? "2px solid" : undefined}
+                        borderTopColor="gray.300"
                         // Selecting a row must not open it
                         onClick={
                           cell.column.id === "selection" ? (e) => e.stopPropagation() : undefined

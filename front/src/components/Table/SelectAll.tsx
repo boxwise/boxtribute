@@ -31,7 +31,13 @@ export function SelectAll({
   testId,
 }: ISelectAllProps) {
   return (
-    <Flex alignItems="center" mb={2} flex="none" data-testid={testId}>
+    <Flex
+      direction={{ base: "column", md: "row" }}
+      alignItems={{ base: "flex-start", md: "center" }}
+      mb={2}
+      flex="none"
+      data-testid={testId}
+    >
       {selectedCount > 0 && (
         <HStack spacing={5} bg="blue.100" px={4} py={2}>
           <Text as="span" fontWeight="bold" color="black">
@@ -43,7 +49,7 @@ export function SelectAll({
         </HStack>
       )}
       {selectedCount > 0 && !isSelectAll && (
-        <Box as="span" color="gray.400" ml={4}>
+        <Box as="span" color="gray.400" ml={4} display={{ base: "none", md: "inline" }}>
           |
         </Box>
       )}
@@ -54,7 +60,8 @@ export function SelectAll({
       ) : (
         !isSelectAll && (
           <Text
-            mx={4}
+            ml={{ base: 0, md: 4 }}
+            mr={4}
             py={2}
             cursor={totalCount === 0 ? "default" : "pointer"}
             color={totalCount === 0 ? "gray.400" : "black"}
