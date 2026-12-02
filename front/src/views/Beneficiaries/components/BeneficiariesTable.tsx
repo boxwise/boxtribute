@@ -361,7 +361,7 @@ function BeneficiariesTable({
                 const { groupHeader } = row.original;
                 return [
                   groupHeader && (
-                    <Tr key={`group-${row.original.id}`} bg="gray.100" data-testid="group-header">
+                    <Tr key={`group-${row.original.id}`} bg="gray.50" data-testid="group-header">
                       <Td colSpan={row.cells.length} fontWeight="bold">
                         {groupHeader.name} ({groupHeader.count})
                       </Td>
