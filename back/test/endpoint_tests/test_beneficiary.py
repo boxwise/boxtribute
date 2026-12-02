@@ -1140,6 +1140,10 @@ def test_update_beneficiary_signature(client):
         "__typename": "BeneficiaryAlreadySignedError"
     }
 
+    assert _update_beneficiary(client, 2, firstName='"Tim"') == {
+        "__typename": "DeletedBeneficiaryError"
+    }
+
 
 def test_update_beneficiary_fields_and_tags(client):
     response = _update_beneficiary(
