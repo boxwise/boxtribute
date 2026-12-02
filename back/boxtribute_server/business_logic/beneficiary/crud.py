@@ -7,7 +7,7 @@ from peewee import JOIN, SQL, chunked, fn
 
 from ...authz import authorized_bases_filter
 from ...db import db
-from ...enums import BeneficiarySortField, HumanGender, TaggableObjectType
+from ...enums import BeneficiarySortField, TaggableObjectType
 from ...errors import DeletedBase, ResourceDoesNotExist
 from ...exceptions import InvalidBeneficiaryImport
 from ...graph_ql.filtering import derive_beneficiary_filter
@@ -107,7 +107,7 @@ def create_beneficiary(
         base=base_id,
         group_identifier=group_identifier,
         date_of_birth=date_of_birth,
-        gender=gender or HumanGender.Diverse,  # stored as "" on DB level
+        gender=gender,  # conversion in HumanGenderField
         is_volunteer=bool(is_volunteer),
         not_registered=registered is not None and not registered,
         signed=signature is not None,  # set depending on signature
