@@ -320,7 +320,6 @@ export function BeneficiariesSecondaryActions({
       </Button>
       <Button
         {...buttonProps("deactivate-button", "Deactivate", <RiDeleteBin6Line />)}
-        color="red"
         isDisabled={actionsAreLoading}
         onClick={() => setIsDeactivateDialogOpen(true)}
       >

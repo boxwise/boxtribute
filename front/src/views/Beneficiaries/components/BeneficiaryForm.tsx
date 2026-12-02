@@ -84,6 +84,8 @@ export interface IBeneficiaryFormProps {
   hasFamilyMembers?: boolean;
   /** Not available when creating a beneficiary */
   details?: IBeneficiaryFormDetails;
+  /** Shows the privacy declaration tab initially */
+  openPrivacyTab?: boolean;
   onSubmit: (values: IBeneficiaryFormData) => Promise<void>;
   onSubmitAndAddAnother?: (values: IBeneficiaryFormData) => Promise<void>;
 }
@@ -96,6 +98,7 @@ function BeneficiaryForm({
   initialValues,
   hasFamilyMembers = false,
   details,
+  openPrivacyTab = false,
   onSubmit,
   onSubmitAndAddAnother,
 }: IBeneficiaryFormProps) {
@@ -111,7 +114,6 @@ function BeneficiaryForm({
     resolver: zodResolver(BeneficiaryFormSchema),
     defaultValues: initialValues,
   });
-  const [tabIndex, setTabIndex] = useState(0);
   const isHead = useWatch({ control, name: "isHead" });
   const [firstName, lastName, groupIdentifier] = useWatch({
     control,
@@ -134,6 +136,7 @@ function BeneficiaryForm({
     (credits.length > 0 ? 1 : 0) +
     (purchases.length > 0 ? 1 : 0) +
     (details?.serviceUsages.length ? 1 : 0);
+  const [tabIndex, setTabIndex] = useState(openPrivacyTab ? privacyTabIndex : 0);
   const showsActions =
     tabIndex === 0 || (tabIndex === privacyTabIndex && !(details?.isSigned ?? false));
   const currencyName = base.freeshopCurrencyName || "Tokens";
