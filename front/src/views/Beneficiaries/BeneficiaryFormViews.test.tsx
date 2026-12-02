@@ -96,7 +96,7 @@ const requiredCreationInput = {
   gender: null,
   dateOfBirth: null,
   languages: [],
-  comment: null,
+  comment: "",
   registered: true,
   isVolunteer: false,
   email: null,

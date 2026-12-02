@@ -233,7 +233,7 @@ def update_beneficiary(
     # email, phone_number, custom fields if specified via GraphQL input. Only the
     # (nullable) date of birth and comment can be set to None
     for field, value in data.items():
-        if value is None and field not in ("date_of_birth", "comment"):
+        if value is None and field not in ("date_of_birth"):
             continue
         if field == "custom_date_field":
             value = datetime.combine(value, time.min)

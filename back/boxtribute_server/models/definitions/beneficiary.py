@@ -43,7 +43,7 @@ class Beneficiary(Model):
         on_update="CASCADE",
         object_id_name="base_id",
     )
-    comment = TextField(column_name="comments", null=True)
+    comment = TextField(column_name="comments")
     group_identifier = CharField(
         column_name="container", constraints=[SQL("DEFAULT ''")], index=True
     )

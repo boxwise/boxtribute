@@ -176,7 +176,7 @@ export const toBeneficiaryInput = (
     gender: (values.gender?.value as HumanGender | undefined) ?? null,
     dateOfBirth: values.dateOfBirth || null,
     languages: values.languages.map((language) => language.value as Language),
-    comment: values.comment || null,
+    comment: values.comment || "",
     // A blank signature is not sent
     ...(values.signature && { signature: values.signature }),
     ...(base.trackingRegisteredBeneficiariesEnabled && { registered: !values.notRegistered }),
