@@ -408,6 +408,7 @@ MUTATIONS_FOR_BETA_LEVEL[8] = MUTATIONS_FOR_BETA_LEVEL[7] + (
     "registerServicesForBeneficiaries",
     "mergeBeneficiariesIntoFamily",
     "detachBeneficiariesFromFamily",
+    "adjustCreditForBeneficiaries",
 )
 
 # ### BETA-LEVEL 98 ###
