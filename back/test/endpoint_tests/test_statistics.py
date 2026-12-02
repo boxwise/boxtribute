@@ -9,7 +9,6 @@ from boxtribute_server.business_logic.statistics.crud import (
 from boxtribute_server.enums import (
     BeneficiaryReachType,
     BoxState,
-    HumanGender,
     ProductGender,
     TargetType,
 )
@@ -95,7 +94,7 @@ def test_query_beneficiary_reach(
             "beneficiary": [
                 {
                     "age": age,
-                    "gender": (b.get("gender") or HumanGender.Diverse).name,
+                    "gender": None if b.get("gender") is None else b["gender"].name,
                     "id": b["id"],
                     "tagIds": tag_ids,
                 }

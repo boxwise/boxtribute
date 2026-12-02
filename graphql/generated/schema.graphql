@@ -222,7 +222,7 @@ type BeneficiaryDimensionInfo {
   id: Int!
   age: Int
   tagIds: [Int!]
-  gender: HumanGender!
+  gender: HumanGender
 }
 
 type CreatedBoxesData implements DataCube {

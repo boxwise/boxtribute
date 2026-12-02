@@ -931,7 +931,7 @@ def validate_imported_beneficiaries(input_data, imported_entries):
             input_value = input_element[field]
             imported_value = getattr(imported_entry, field)
             if field == "gender":
-                if input_value is None and imported_value != HumanGender.Diverse:
+                if input_value != imported_value:
                     invalid_fields[i].append(
                         {field: [input_value, imported_value.name]}
                     )
