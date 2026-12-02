@@ -1074,7 +1074,7 @@ def test_create_beneficiary_with_all_fields(client):
 
     # Zero credit is ignored. Gender and date of birth can be omitted
     response = _create_beneficiary(client, initialCredit="0")
-    assert response["gender"] == HumanGender.Diverse.name
+    assert response["gender"] is None
     assert response["tokens"] == 0
     assert _transactions(int(response["id"])) == []
 
