@@ -215,7 +215,6 @@ def update_beneficiary(
     When a beneficiary that has not been part of a family joins one, their credit is
     transferred to the new family head.
     The caller must ensure that the update is valid.
-    Insert timestamp for modification and return the beneficiary.
     """
     # Handle any items with keys not matching the Model fields
     if gender is not UNSET:
@@ -231,7 +230,7 @@ def update_beneficiary(
 
     # Set first_name, last_name, group_identifier, date_of_birth, comment, is_volunteer,
     # email, phone_number, custom fields if specified via GraphQL input. Only the
-    # (nullable) date of birth and comment can be set to None
+    # (nullable) date of birth can be set to None
     for field, value in data.items():
         if value is None and field not in ("date_of_birth"):
             continue
