@@ -155,7 +155,6 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
   } = props;
   const navigate = useNavigate();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
-  const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
   const isDisabled = selectedCount === 0 || actions.actionsAreLoading;
 
   // Union of the tags of the selected beneficiaries. The tags of beneficiaries that are not loaded
@@ -168,35 +167,7 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
     return tagOptions.filter((option) => selectedTagIds.has(option.value));
   }, [isSelectAll, selectedCount, selectedRows, tagOptions]);
 
-  if (tab === "deactivated") {
-    return (
-      <>
-        <Button
-          leftIcon={<BiUndo />}
-          iconSpacing={isLargerThan768 ? 2 : 0}
-          aria-label="Activate"
-          isDisabled={isDisabled}
-          color="white"
-          bg="blue.500"
-          onClick={() => setIsActivateDialogOpen(true)}
-          data-testid="activate-button"
-        >
-          {isLargerThan768 && "Reactivate"}
-        </Button>
-        <BeneficiariesStatusDialog
-          mode="activate"
-          isOpen={isActivateDialogOpen}
-          isLoading={actions.actionsAreLoading}
-          selectedCount={selectedCount}
-          onClose={() => setIsActivateDialogOpen(false)}
-          onConfirm={() => {
-            setIsActivateDialogOpen(false);
-            actions.onReactivate();
-          }}
-        />
-      </>
-    );
-  }
+  if (tab === "deactivated") return;
 
   return (
     <ButtonGroup>
@@ -270,15 +241,10 @@ export function BeneficiariesSecondaryActions({
   "tab" | "selectedRows" | "selectedCount" | "isSelectAll" | "actions"
 >) {
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
+  const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
 
-  if (tab !== "active" || selectedCount === 0) return null;
-
-  const { actionsAreLoading } = actions;
-  const canMerge = isSelectAll || selectedCount >= 2;
-  // A family member has a family head, in contrast to family heads and individuals
-  const canDetach =
-    isSelectAll || selectedRows.some(({ original }) => original.familyHeadId != null);
+  if (selectedCount === 0) return null;
 
   const buttonProps = (testId: string, label: string, icon: ReactElement) => ({
     variant: "outline" as const,
@@ -288,6 +254,45 @@ export function BeneficiariesSecondaryActions({
     leftIcon: isLargerThan768 ? undefined : icon,
     iconSpacing: 0,
   });
+
+  const { actionsAreLoading } = actions;
+  if (tab === "deactivated") {
+    return (
+      <>
+        <ButtonGroup
+          mb={2}
+          ml={{ base: 0, md: 4 }}
+          flexBasis={{ base: "100%", md: "auto" }}
+          spacing={2}
+          size="md"
+        >
+          <Button
+            {...buttonProps("activate-button", "Reactivate", <BiUndo />)}
+            isDisabled={actionsAreLoading}
+            onClick={() => setIsActivateDialogOpen(true)}
+          >
+            {isLargerThan768 && "Reactivate"}
+          </Button>
+        </ButtonGroup>
+        <BeneficiariesStatusDialog
+          mode="activate"
+          isOpen={isActivateDialogOpen}
+          isLoading={actionsAreLoading}
+          selectedCount={selectedCount}
+          onClose={() => setIsActivateDialogOpen(false)}
+          onConfirm={() => {
+            setIsActivateDialogOpen(false);
+            actions.onReactivate();
+          }}
+        />
+      </>
+    );
+  }
+
+  const canMerge = isSelectAll || selectedCount >= 2;
+  // A family member has a family head, in contrast to family heads and individuals
+  const canDetach =
+    isSelectAll || selectedRows.some(({ original }) => original.familyHeadId != null);
 
   return (
     <ButtonGroup

@@ -169,7 +169,7 @@ describe("Visibility and enablement", () => {
 
     expect(screen.queryByTestId("assign-tags-button")).not.toBeInTheDocument();
     expect(screen.queryByTestId("beneficiary-actions-menu-button")).not.toBeInTheDocument();
-    expect(screen.getByTestId("activate-button")).toBeDisabled();
+    expect(screen.queryByTestId("activate-button")).not.toBeInTheDocument();
     await selectBeneficiary(user, "Dora");
     expect(screen.getByTestId("activate-button")).toBeEnabled();
     expect(screen.queryByTestId("merge-button")).not.toBeInTheDocument();
