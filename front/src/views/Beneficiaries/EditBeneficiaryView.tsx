@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { Heading, Text } from "@chakra-ui/react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import { graphql } from "../../../../graphql/graphql";
 import APILoadingIndicator from "components/APILoadingIndicator";
@@ -112,6 +112,8 @@ function EditBeneficiaryView() {
   const { createToast } = useNotification();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const id = useParams<{ id: string }>().id!;
+  const openPrivacyTab = (useLocation().state as { openPrivacyTab?: boolean } | null)
+    ?.openPrivacyTab;
   const {
     loading: baseLoading,
     error: baseError,
@@ -274,6 +276,7 @@ function EditBeneficiaryView() {
           signature: beneficiary.signature,
           dateOfSignature: beneficiary.dateOfSignature,
         }}
+        openPrivacyTab={openPrivacyTab}
         onSubmit={submit}
       />
     </>

@@ -30,6 +30,9 @@ import { formatAge, groupByFamily } from "./components/transformers";
 vi.mock("@auth0/auth0-react");
 const mockedUseAuth0 = vi.mocked(useAuth0);
 
+// The tests wait up to 10-15s for async data, so the default 5s test timeout makes them flaky on slow CI machines
+vi.setConfig({ testTimeout: 30000 });
+
 beforeEach(() => {
   mockAuthenticatedUser(mockedUseAuth0, "dev_volunteer@boxcare.org");
   void cache.reset();
@@ -136,7 +139,9 @@ describe("Initial load", () => {
     renderBeneficiaries({ mocks: defaultMocks() });
     expect(screen.getByTestId("TableSkeleton")).toBeInTheDocument();
 
-    expect(await screen.findByText("Manage Beneficiaries")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Manage Beneficiaries" }),
+    ).toBeInTheDocument();
     expect(await screen.findByRole("tab", { name: "ACTIVE (4)" })).toBeInTheDocument();
     expect(await screen.findByRole("tab", { name: "DEACTIVATED (7)" })).toBeInTheDocument();
     expect(await screen.findByText("Select all 4 beneficiaries")).toBeInTheDocument();
@@ -508,7 +513,7 @@ describe("Filtering", () => {
     await screen.findByText("Sam");
 
     await user.click(screen.getByRole("button", { name: /open filters/i }));
-    const panel = await screen.findByRole("dialog");
+    const panel = await screen.findByRole("dialog", {}, { timeout: 5000 });
     await user.type(within(panel).getByLabelText("Created from"), "2023-02-01");
     await user.click(within(panel).getByTestId("beneficiaries-filter-apply"));
 

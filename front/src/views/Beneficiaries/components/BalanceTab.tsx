@@ -59,7 +59,7 @@ function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBal
         borderRadius={0}
         mb={4}
       >
-        Give tokens
+        Give {currencyName}
       </Button>
       <Text fontSize="xl" color="gray.500" mb={4}>
         Current balance:{" "}

@@ -21,6 +21,7 @@ function BeneficiariesStatusDialog({
 }: IBeneficiariesStatusDialogProps) {
   const count = `${selectedCount} ${selectedCount === 1 ? "beneficiary" : "beneficiaries"}`;
   const isDeactivate = mode === "deactivate";
+  const verb = isDeactivate ? "Deactivate" : "Reactivate";
 
   const body = isDeactivate ? (
     <VStack align="start" spacing={4}>
@@ -34,18 +35,18 @@ function BeneficiariesStatusDialog({
     </VStack>
   ) : (
     <chakra.span>
-      Do you want to re-activate {count}? Note that you can&apos;t activate family members without
+      Do you want to reactivate {count}? Note that you can&apos;t reactivate family members without
       an active family head.
     </chakra.span>
   );
 
   return (
     <AreYouSureDialog
-      title={isDeactivate ? "Deactivate Beneficiaries" : "Activate Beneficiaries"}
+      title={`${verb} Beneficiaries`}
       body={body}
       leftButtonText="Nevermind"
       leftButtonProps={{ colorScheme: "gray" }}
-      rightButtonText={isDeactivate ? "Yes, Deactivate" : "Yes, Activate"}
+      rightButtonText={`Yes, ${verb}`}
       rightButtonProps={{ colorScheme: isDeactivate ? "red" : "blue" }}
       isLoading={isLoading}
       isOpen={isOpen}
