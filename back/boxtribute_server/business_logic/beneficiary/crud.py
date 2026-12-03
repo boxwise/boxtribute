@@ -7,7 +7,7 @@ from peewee import JOIN, SQL, chunked, fn
 
 from ...authz import authorized_bases_filter
 from ...db import db
-from ...enums import BeneficiarySortField, HumanGender, TaggableObjectType
+from ...enums import BeneficiarySortField, TaggableObjectType
 from ...errors import DeletedBase, ResourceDoesNotExist
 from ...exceptions import InvalidBeneficiaryImport
 from ...graph_ql.filtering import derive_beneficiary_filter
@@ -107,7 +107,7 @@ def create_beneficiary(
         base=base_id,
         group_identifier=group_identifier,
         date_of_birth=date_of_birth,
-        gender=gender or HumanGender.Diverse,  # stored as "" on DB level
+        gender=gender,  # conversion in HumanGenderField
         is_volunteer=bool(is_volunteer),
         not_registered=registered is not None and not registered,
         signed=signature is not None,  # set depending on signature
@@ -200,7 +200,7 @@ def update_beneficiary(
     user_id,
     beneficiary,
     id,
-    gender=None,
+    gender=UNSET,
     languages=None,
     family_head_id=UNSET,
     registered=None,
@@ -215,10 +215,9 @@ def update_beneficiary(
     When a beneficiary that has not been part of a family joins one, their credit is
     transferred to the new family head.
     The caller must ensure that the update is valid.
-    Insert timestamp for modification and return the beneficiary.
     """
     # Handle any items with keys not matching the Model fields
-    if gender is not None:
+    if gender is not UNSET:
         beneficiary.gender = gender
 
     if registered is not None:
@@ -231,9 +230,9 @@ def update_beneficiary(
 
     # Set first_name, last_name, group_identifier, date_of_birth, comment, is_volunteer,
     # email, phone_number, custom fields if specified via GraphQL input. Only the
-    # (nullable) date of birth and comment can be set to None
+    # (nullable) date of birth can be set to None
     for field, value in data.items():
-        if value is None and field not in ("date_of_birth", "comment"):
+        if value is None and field not in ("date_of_birth"):
             continue
         if field == "custom_date_field":
             value = datetime.combine(value, time.min)
@@ -931,7 +930,7 @@ def validate_imported_beneficiaries(input_data, imported_entries):
             input_value = input_element[field]
             imported_value = getattr(imported_entry, field)
             if field == "gender":
-                if input_value is None and imported_value != HumanGender.Diverse:
+                if input_value != imported_value:
                     invalid_fields[i].append(
                         {field: [input_value, imported_value.name]}
                     )

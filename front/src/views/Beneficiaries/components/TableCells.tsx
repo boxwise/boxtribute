@@ -1,17 +1,39 @@
 import { CellProps } from "react-table";
 import { chakra, Tooltip } from "@chakra-ui/react";
 import { MdWarning } from "react-icons/md";
+import { useAtomValue } from "jotai";
+import { useNavigate } from "react-router-dom";
+import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useBeneficiariesViewUrlState } from "../hooks/useBeneficiariesViewUrlState";
 import { BeneficiaryRow } from "./types";
 import { formatAge } from "./transformers";
 
 export function SurnameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
+  const navigate = useNavigate();
+  const baseId = useAtomValue(selectedBaseIdAtom);
+  const { tab } = useBeneficiariesViewUrlState();
   return (
     <chakra.span display="inline-flex" alignItems="center" gap={1}>
       {!row.original.signed && (
         <Tooltip label="Not signed">
-          <span>
+          <chakra.button
+            type="button"
+            display="inline-flex"
+            cursor={tab === "active" ? "pointer" : undefined}
+            // Deactivated beneficiaries cannot be edited
+            onClick={
+              tab === "active"
+                ? (event) => {
+                    event.stopPropagation();
+                    navigate(`/bases/${baseId}/beneficiaries/${row.original.id}/edit`, {
+                      state: { openPrivacyTab: true },
+                    });
+                  }
+                : undefined
+            }
+          >
             <MdWarning aria-label="Not signed" color="#DD6B20" size="1em" />
-          </span>
+          </chakra.button>
         </Tooltip>
       )}
       <chakra.span fontWeight={row.original.isFamilyHead ? "bold" : "normal"}>{value}</chakra.span>

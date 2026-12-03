@@ -154,7 +154,7 @@ def test_beneficiary_query(
             {"id": str(another_relative_beneficiary["id"])},
         ],
         "languages": [],
-        "gender": HumanGender.Diverse.name,
+        "gender": None,
         "age": None,
         "dateOfBirth": None,
     }
@@ -259,13 +259,18 @@ def test_beneficiary_mutations(
                     languages: [{language}],
                     isVolunteer: false,
                     tagIds: [{tag_id}],
-                    registered: true
+                    registered: true,
+                    gender: null
                 }} ) {{
-                ...on Beneficiary {{ id }}
+                ...on Beneficiary {{ id gender }}
             }}
         }}"""
     updated_beneficiary = assert_successful_request(client, mutation)
-    assert updated_beneficiary == {"id": beneficiary_id}
+    assert updated_beneficiary == {"id": beneficiary_id, "gender": None}
+
+    query = f"query {{ beneficiary(id: {beneficiary_id}) {{ gender }} }}"
+    updated_beneficiary = assert_successful_request(client, query)
+    assert updated_beneficiary == {"gender": None}
 
     new_first_name = "Foo"
     new_dob = date(2001, 1, 1)
@@ -407,7 +412,7 @@ def test_beneficiary_mutations(
                 "lastName": "",
                 "groupIdentifier": group_id,
                 "dateOfBirth": None,
-                "gender": HumanGender.Diverse.name,
+                "gender": None,
                 "comment": "",
                 "isVolunteer": False,
                 "registered": True,
@@ -469,7 +474,7 @@ def test_beneficiary_mutations(
             first_name=first_name,
             last_name="",
             comment="",
-            gender=HumanGender.Diverse,
+            gender=None,
             # These values are simulated to be off for some reason
             group_identifier="X",
             base=0,
@@ -546,6 +551,12 @@ def test_beneficiary_mutations(
             "to_int": None,
         },
         {
+            "changes": f'gender changed from "{gender.value}" to "";',
+            "record_id": int(beneficiary_id),
+            "from_int": None,
+            "to_int": None,
+        },
+        {
             "changes": "approvalsigned",
             "record_id": int(beneficiary_id),
             "from_int": 0,
@@ -576,7 +587,7 @@ def test_beneficiary_mutations(
             "to_int": None,
         },
         {
-            "changes": f'gender changed from "{gender.value}" to "{new_gender.value}";',
+            "changes": f'gender changed from "" to "{new_gender.value}";',
             "record_id": int(beneficiary_id),
             "from_int": None,
             "to_int": None,
@@ -674,7 +685,7 @@ def _format(parameter):
         [[{"signed": "false"}], 5],
         [[{"genders": "[Male]"}], 2],
         [[{"genders": "[Female]"}], 1],
-        [[{"genders": "[Diverse]"}], 2],
+        [[{"genders": "[Diverse]"}], 1],
         [[{"genders": "[Male,Female]"}], 3],
         [[{"tagIds": "[1]"}], 2],
         [[{"tagIds": "[3]"}], 1],
@@ -1063,7 +1074,7 @@ def test_create_beneficiary_with_all_fields(client):
 
     # Zero credit is ignored. Gender and date of birth can be omitted
     response = _create_beneficiary(client, initialCredit="0")
-    assert response["gender"] == HumanGender.Diverse.name
+    assert response["gender"] is None
     assert response["tokens"] == 0
     assert _transactions(int(response["id"])) == []
 
@@ -1127,6 +1138,10 @@ def test_update_beneficiary_signature(client):
     assert response["signed"]
     assert _update_beneficiary(client, 3, signature='"me"') == {
         "__typename": "BeneficiaryAlreadySignedError"
+    }
+
+    assert _update_beneficiary(client, 2, firstName='"Tim"') == {
+        "__typename": "DeletedBeneficiaryError"
     }
 
 

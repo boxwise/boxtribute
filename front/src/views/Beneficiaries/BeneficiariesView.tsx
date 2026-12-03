@@ -19,6 +19,7 @@ import {
 } from "./components/TableCells";
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
+import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
 
 export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
   fragment BeneficiaryRowFields on BeneficiaryRow @_unmask {
@@ -60,6 +61,12 @@ export const BENEFICIARIES_FOR_BENEFICIARIESVIEW_QUERY = graphql(
   [BENEFICIARY_ROW_FIELDS_FRAGMENT],
 );
 
+export const EXPORT_BENEFICIARY_ROWS_TO_CSV_QUERY = graphql(`
+  query ExportBeneficiaryRowsToCsv($baseId: Int!, $filters: FilterBeneficiaryInput) {
+    exportBeneficiaryRowsToCsv(baseId: $baseId, filters: $filters)
+  }
+`);
+
 export const OPTIONS_FOR_BENEFICIARIESVIEW_QUERY = graphql(
   `
     query OptionsForBeneficiariesView($baseId: ID!) {
@@ -67,6 +74,10 @@ export const OPTIONS_FOR_BENEFICIARIESVIEW_QUERY = graphql(
         id
         tags(resourceType: Beneficiary) {
           ...TagBasicFields
+        }
+        services {
+          id
+          name
         }
         freeshopCurrencyName
         groupIdentifier
@@ -193,9 +204,14 @@ function Beneficiaries() {
 
   const tags = useMemo(() => base?.tags ?? [], [base?.tags]);
   const tagOptions = useMemo(() => tagToDropdownOptionsTransformer(tags), [tags]);
+  const serviceOptions = useMemo(
+    () => (base?.services ?? []).map(({ id, name }) => ({ label: name, value: id })),
+    [base?.services],
+  );
 
   return (
     <>
+      <BreadcrumbNavigation items={[{ label: "Manage Beneficiaries" }]} />
       <Heading fontWeight="bold" mb={4} as="h2">
         Manage Beneficiaries
       </Heading>
@@ -206,6 +222,7 @@ function Beneficiaries() {
         columns={columns}
         tags={tags}
         tagOptions={tagOptions}
+        serviceOptions={serviceOptions}
       />
     </>
   );

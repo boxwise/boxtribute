@@ -10,6 +10,7 @@ from ...enums import TagType
 from ...errors import (
     BeneficiaryAlreadySigned,
     DeactivatedFamilyHead,
+    DeletedBeneficiary,
     DeletedService,
     DeletedTag,
     EmptyName,
@@ -128,6 +129,9 @@ def validate_beneficiary_input(
     are updated, pass the `beneficiary`.
     Return the first error that was found, or None.
     """
+    if beneficiary is not None and beneficiary.deleted_on is not None:
+        return DeletedBeneficiary(id=beneficiary.id)
+
     for field in ("first_name", "last_name"):
         # Fields that are not specified (or None in the update input) are ignored
         if isinstance(data.get(field), str) and data[field] == "":

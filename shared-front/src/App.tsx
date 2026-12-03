@@ -53,7 +53,11 @@ function App() {
   const boxesOrItems: BoxesOrItemsCount =
     routerSearchParams.get(STOCK_URL_PARAMS.boxesOrItems) === "ic" ? "itemsCount" : "boxesCount";
 
-  const { data, loading, error } = useQuery(RESOLVE_LINK, { variables: { code } });
+  const { data, loading, error } = useQuery(RESOLVE_LINK, {
+    variables: { code: code ?? "" },
+    // Don't send the request without a code since the server requires a non-null value
+    skip: !code,
+  });
 
   const allCategories = useMemo<ICategoryOption[]>(
     () =>
@@ -107,6 +111,10 @@ function App() {
       window.location.search = `view=${data?.resolveLink?.view.toLowerCase()}&${urlParams}&code=${code}`;
     }
   }, [data, view, code]);
+
+  if (!code) {
+    return <ErrorPage>The link must contain a code in the URL.</ErrorPage>;
+  }
 
   if (error) {
     return <ErrorPage>{matchErrorMessage(error.message)}</ErrorPage>;
