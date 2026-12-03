@@ -240,7 +240,10 @@ def create_history_entries(*, old_resource, new_resource, fields, change_date):
         entry.ip = None
         entry.change_date = change_date
 
-        if issubclass(field_class, EnumCharField):
+        if model.__name__ == "Beneficiary" and field_name == "gender":
+            old_value = "" if old_value is None else old_value.value
+            new_value = "" if new_value is None else new_value.value
+        elif issubclass(field_class, EnumCharField):
             old_value = old_value.value
             new_value = new_value.value
 

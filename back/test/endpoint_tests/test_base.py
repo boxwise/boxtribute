@@ -20,12 +20,18 @@ def test_bases_query(
                     deletedOn
                     instockBoxesCount
                     instockItemsCount
-                    beneficiaries { elements { id } }
+                    familyHeads(filterInput: { deactivated: false }) { id }
                 }
             }"""
 
     bases = assert_successful_request(client, query)
-    assert len(bases[0]["beneficiaries"].pop("elements")) == len(default_beneficiaries)
+    assert len(bases[0].pop("familyHeads")) == len(
+        [
+            b
+            for b in default_beneficiaries
+            if b.get("family_head") is None and b.get("deleted_on") is None
+        ]
+    )
     assert bases == [
         {
             "id": str(default_base["id"]),
@@ -35,7 +41,6 @@ def test_bases_query(
             "deletedOn": None,
             "instockBoxesCount": len(base1_instock_boxes),
             "instockItemsCount": sum(b["number_of_items"] for b in base1_instock_boxes),
-            "beneficiaries": {},
         }
     ]
 
