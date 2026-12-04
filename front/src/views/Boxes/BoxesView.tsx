@@ -409,6 +409,13 @@ function Boxes() {
         Manage Boxes
       </Heading>
       <BoxesTable
+        key={JSON.stringify([
+          baseId,
+          urlState.filters,
+          urlState.search,
+          urlState.sortBy,
+          urlState.descending,
+        ])}
         baseId={baseId}
         urlState={urlState}
         tableConfig={tableConfig}

@@ -72,7 +72,11 @@ export function useBoxRows({
 
   const [store, setStore] = useState<IBoxRowsStore>(() => emptyStore(viewKey));
   const [error, setError] = useState<Error | null>(null);
-  const [prefetching, setPrefetching] = useState<{ viewKey: string; page: number } | null>(null);
+  const [failedPrefetch, setFailedPrefetch] = useState<{
+    viewKey: string;
+    page: number;
+    cycle: object;
+  } | null>(null);
   const [isRefetching, setIsRefetching] = useState(false);
   // Incremented when a prefetch failed, to request the page again if it is the current one meanwhile
   const [prefetchFailures, setPrefetchFailures] = useState(0);
@@ -132,6 +136,15 @@ export function useBoxRows({
   const maxPage = getMaxPage(currentStore.totals?.totalNumberOfBoxes);
   const hasNextPage = page + 1 in currentStore.pages;
   const nextPageExists = currentStore.totals !== null && page + 1 <= maxPage;
+  const prefetchCycle = useMemo(
+    () => ({ client, hasCurrentPage, hasNextPage, nextPageExists, page, viewKey }),
+    [client, hasCurrentPage, hasNextPage, nextPageExists, page, viewKey],
+  );
+  const prefetchFailed =
+    failedPrefetch?.viewKey === viewKey &&
+    failedPrefetch.page === page + 1 &&
+    failedPrefetch.cycle === prefetchCycle;
+  const isPrefetching = hasCurrentPage && !hasNextPage && nextPageExists && !prefetchFailed;
 
   // Fetch the current page if it is not available yet
   useEffect(() => {
@@ -141,22 +154,31 @@ export function useBoxRows({
 
   // Prefetch the next page once the current one is shown
   useEffect(() => {
-    if (!hasCurrentPage || hasNextPage || !nextPageExists) return;
+    if (!hasCurrentPage || hasNextPage || !nextPageExists || prefetchFailed) return;
     const next = { viewKey, page: page + 1 };
-    setPrefetching(next);
+    const requestEpoch = epoch.current;
     requestPage(next.page)
-      .catch(() => setPrefetchFailures((count) => count + 1))
-      .finally(() => {
-        setPrefetching((current) =>
-          current?.viewKey === next.viewKey && current.page === next.page ? null : current,
-        );
+      .catch(() => {
+        if (epoch.current !== requestEpoch || latestViewKey.current !== viewKey) return;
+        setFailedPrefetch({ ...next, cycle: prefetchCycle });
+        setPrefetchFailures((count) => count + 1);
       });
-  }, [hasCurrentPage, hasNextPage, nextPageExists, page, requestPage, viewKey]);
+  }, [
+    hasCurrentPage,
+    hasNextPage,
+    nextPageExists,
+    page,
+    prefetchCycle,
+    prefetchFailed,
+    requestPage,
+    viewKey,
+  ]);
 
   /** Reloads the current page and discards all other fetched pages. The current rows stay
    * available meanwhile. Errors are swallowed, the existing rows are kept then. */
   const refetch = useCallback(async () => {
     epoch.current += 1;
+    setFailedPrefetch(null);
     setIsRefetching(true);
     try {
       await requestPage(page, { isForced: true });
@@ -176,7 +198,7 @@ export function useBoxRows({
     totals: currentStore.totals,
     maxPage,
     isLoading: !hasCurrentPage,
-    isPrefetching: prefetching?.viewKey === viewKey && prefetching.page === page + 1,
+    isPrefetching,
     isRefetching,
     refetch,
   };

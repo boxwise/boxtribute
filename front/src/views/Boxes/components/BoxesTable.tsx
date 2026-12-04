@@ -72,22 +72,6 @@ interface IBoxesTableProps {
 function BoxesTable({
   baseId,
   urlState,
-  ...props
-}: IBoxesTableProps) {
-  const viewKey = JSON.stringify([
-    baseId,
-    urlState.filters,
-    urlState.search,
-    urlState.sortBy,
-    urlState.descending,
-  ]);
-
-  return <BoxesTableContent key={viewKey} baseId={baseId} urlState={urlState} {...props} />;
-}
-
-function BoxesTableContent({
-  baseId,
-  urlState,
   tableConfig,
   actionOptionsData,
   columns,
@@ -181,6 +165,7 @@ function BoxesTableContent({
     usePagination,
     useRowSelect,
     (hooks) => {
+      hooks.visibleColumnsDeps.push((deps) => [...deps, isSelectAll]);
       hooks.visibleColumns.push((col) => [
         {
           id: "selection",
@@ -191,10 +176,7 @@ function BoxesTableContent({
             />
           ),
           Cell: ({ row }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...row.getToggleRowSelectedProps()}
-              disabled={isSelectAll}
-            />
+            <IndeterminateCheckbox {...row.getToggleRowSelectedProps()} disabled={isSelectAll} />
           ),
         },
         ...col,

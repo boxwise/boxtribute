@@ -98,13 +98,13 @@ export default function useShareableLink({
     [baseId, copyLinkToClipboard, createShareableLinkMutation, createToast, searchParams, view],
   );
 
+  const alertType: "warning" | "info" | undefined =
+    submittedGlobalParams && searchParams.toString() !== submittedGlobalParams ? "warning" : "info";
+
   return {
     shareableLink,
     shareableLinkURL,
-    alertType:
-      submittedGlobalParams && searchParams.toString() !== submittedGlobalParams
-        ? "warning"
-        : "info",
+    alertType,
     isLinkSharingEnabled,
     copyLinkToClipboard,
     handleShareLinkClick,
