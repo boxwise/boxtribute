@@ -203,6 +203,7 @@ export function useBeneficiariesActions({
       }
       return data.beneficiaryIds.ids;
     } catch (error) {
+      console.error(error);
       createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
       return null;
     }
@@ -223,6 +224,7 @@ export function useBeneficiariesActions({
         try {
           result = await mutate(ids);
         } catch (error) {
+          console.error(error);
           createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
           return;
         }

@@ -187,7 +187,6 @@ function ProductsTable({
               onClose={filterDisclosure.onClose}
             >
               <ProductsFilter
-                isOpen={filterDisclosure.isOpen}
                 onClose={filterDisclosure.onClose}
                 columnFilters={filters}
                 onApplyFilters={handleApplyFilters}

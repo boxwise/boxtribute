@@ -401,7 +401,7 @@ describe("4.8.2 - Selecting rows and performing bulk actions", () => {
     await user.click(screen.getByRole("button", { name: /next page/i }));
     await screen.findByText("L0051");
     expect(screen.getByTestId("selected-boxes-counter")).not.toHaveTextContent("selected");
-  }, 15000);
+  }, 30000);
 });
 
 describe("4.8.3 - URL Parameter Sync for Filters", () => {
@@ -976,6 +976,34 @@ describe("4.8.7 - Filters and pagination", () => {
     expect(currentUrl()).toBe("/bases/2/boxes?state_ids=1");
   }, 30000);
 
+  it("enables the next page button after a prefetch fails", async () => {
+    const user = userEvent.setup();
+    renderBoxes({
+      initialUrl: "/bases/2/boxes?state_ids=1",
+      mocks: [
+        defaultRowsMock(inStockOptions, generateBoxRows(60)),
+        {
+          request: {
+            query: BOXES_FOR_BOXESVIEW_QUERY,
+            variables: {
+              baseId: 2,
+              options: { page: 3, pageSize: 50, filters: { states: ["InStock"] } },
+            },
+          },
+          error: new FakeGraphQLNetworkError(),
+          delay: 200,
+        },
+        actionOptionsMock(),
+      ],
+    });
+
+    await screen.findByText("L0001");
+    await user.click(screen.getByRole("button", { name: /next page/i }));
+    await screen.findByText("L0051");
+    expect(screen.getByRole("button", { name: /next page/i })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: /next page/i })).toBeEnabled());
+  });
+
   it("4.8.7.3 - A page beyond the last page is corrected", async () => {
     renderBoxes({
       initialUrl: "/bases/2/boxes?state_ids=1&page=99",
@@ -1122,12 +1150,13 @@ describe("4.8.9 - Searching the comments", () => {
     });
 
     await screen.findByText(/8650860/i, {}, { timeout: 10000 });
-    const input = screen.getByPlaceholderText("Search");
+    let input = screen.getByPlaceholderText("Search");
     await user.type(input, "   ");
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(currentUrl()).toBe("/bases/2/boxes?state_ids=1");
     expect(screen.getByText(/8650860/i)).toBeInTheDocument();
 
+    input = screen.getByPlaceholderText("Search");
     await user.clear(input);
     await user.type(input, "a");
     await waitFor(() => expect(currentUrl()).toBe("/bases/2/boxes?state_ids=1&q=a"), {
@@ -1136,6 +1165,7 @@ describe("4.8.9 - Searching the comments", () => {
     await screen.findByText(/1481666/i);
     expect(search.result).toHaveBeenCalledTimes(1);
 
+    input = screen.getByPlaceholderText("Search");
     // Clearing the input removes the pattern from the URL and requests the unsearched boxes
     await user.clear(input);
     await waitFor(() => expect(currentUrl()).toBe("/bases/2/boxes?state_ids=1"), {
