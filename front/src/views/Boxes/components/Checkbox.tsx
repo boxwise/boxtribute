@@ -3,6 +3,7 @@ import React, { useEffect, forwardRef } from "react";
 // TODO rename
 interface IProps {
   indeterminate?: boolean;
+  checked?: boolean;
   name?: string;
   disabled?: boolean;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;

@@ -1,110 +1,106 @@
 import {
-  Column,
-  useTable,
-  useFilters,
-  useGlobalFilter,
-  useSortBy,
-  useRowSelect,
-  CellProps,
-} from "react-table";
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import { Table, Tr, Tbody, Td, Spacer, Flex, HStack, Box } from "@chakra-ui/react";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
-import { FilteringSortingTableHeader } from "components/Table/TableHeader";
-import ColumnSelector from "components/Table/ColumnSelector";
+import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
+import ColumnSelector from "components/Table/v8/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { TagRow } from "./transformers";
 import IndeterminateCheckbox from "views/Boxes/components/Checkbox";
 import { TagsActions } from "views/Tags/TagsOverview/components/TagsActions";
 import { useTagsActions } from "views/Tags/hooks/useTagsActions";
+import { useMemo } from "react";
 
 type TagsTableProps = {
   tableConfig: IUseTableConfigReturnType;
   tableData: TagRow[];
-  columns: Column<TagRow>[];
+  columns: ColumnDef<TagRow, any>[];
   onRowClick: (tagId: string) => void;
 };
 
-export function TagsTable({ tableConfig, tableData, columns, onRowClick }: TagsTableProps) {
-  const {
-    headerGroups,
-    prepareRow,
-    allColumns,
-    state: { globalFilter },
-    rows,
-    setGlobalFilter,
-    selectedFlatRows,
-  } = useTable(
-    {
-      columns,
-      data: tableData,
-      initialState: {
-        hiddenColumns: tableConfig.getHiddenColumns(),
-        sortBy: tableConfig.getSortBy(),
-        filters: tableConfig.getColumnFilters(),
-        ...(tableConfig.getGlobalFilter()
-          ? { globalFilter: tableConfig.getGlobalFilter() }
-          : undefined),
-      },
-    },
-    useFilters,
-    useGlobalFilter,
-    useSortBy,
-    useRowSelect,
-    (hooks) => {
-      hooks.visibleColumns.push((col) => [
-        {
-          id: "selection",
-          Header: ({ getToggleAllRowsSelectedProps }: CellProps<any, any>) => (
-            <IndeterminateCheckbox {...getToggleAllRowsSelectedProps()} />
-          ),
-          Cell: ({ row }: CellProps<any, any>) => (
-            <IndeterminateCheckbox {...row.getToggleRowSelectedProps()} />
-          ),
-        },
-        ...col,
-      ]);
-    },
-  );
+const selectionColumn: ColumnDef<TagRow, any> = {
+  id: "selection",
+  enableSorting: false,
+  enableColumnFilter: false,
+  enableHiding: false,
+  header: ({ table }) => (
+    <IndeterminateCheckbox
+      checked={table.getIsAllRowsSelected()}
+      indeterminate={table.getIsSomeRowsSelected()}
+      onChange={table.getToggleAllRowsSelectedHandler()}
+    />
+  ),
+  cell: ({ row }) => (
+    <IndeterminateCheckbox
+      checked={row.getIsSelected()}
+      indeterminate={row.getIsSomeSelected()}
+      onChange={row.getToggleSelectedHandler()}
+    />
+  ),
+};
 
-  const { onDeleteTags, actionsAreLoading } = useTagsActions(selectedFlatRows);
+export function TagsTable({ tableConfig, tableData, columns, onRowClick }: TagsTableProps) {
+  const columnsWithSelection = useMemo(() => [selectionColumn, ...columns], [columns]);
+
+  const table = useReactTable({
+    columns: columnsWithSelection,
+    data: tableData,
+    getRowId: (row) => row.id,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    globalFilterFn: "includesString",
+    // v7 sorted ascending first on every column
+    defaultColumn: { sortDescFirst: false, sortUndefined: false },
+    initialState: {
+      columnVisibility: Object.fromEntries(
+        (tableConfig.getHiddenColumns() ?? []).map((columnId) => [columnId, false]),
+      ),
+      sorting: tableConfig.getSortBy().map(({ id, desc }) => ({ id, desc: !!desc })),
+      columnFilters: tableConfig.getColumnFilters(),
+      globalFilter: tableConfig.getGlobalFilter(),
+    },
+  });
+
+  const selectedRows = table.getSelectedRowModel().flatRows;
+  const { onDeleteTags, actionsAreLoading } = useTagsActions(selectedRows);
 
   return (
     <Flex direction="column" height="100%">
       <Flex alignItems="center" flexWrap="wrap" key="columnSelector" flex="none">
         <TagsActions
-          selectedTags={selectedFlatRows}
+          selectedTags={selectedRows}
           onDeleteTags={onDeleteTags}
           actionsAreLoading={actionsAreLoading}
         />
         <Spacer />
         <HStack spacing={2} mb={2}>
           <ColumnSelector
-            availableColumns={allColumns.filter((column) => column.id !== "selection")}
+            availableColumns={table.getAllLeafColumns().filter((column) => column.getCanHide())}
           />
-          <GlobalFilter globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} />
+          <GlobalFilter
+            globalFilter={table.getState().globalFilter}
+            setGlobalFilter={table.setGlobalFilter}
+          />
         </HStack>
       </Flex>
       <Box overflowX="auto">
         <Table key="tags-table">
-          <FilteringSortingTableHeader headerGroups={headerGroups} hideColumnFilters={true} />
+          <FilteringSortingTableHeader table={table} hideColumnFilters={true} />
           <Tbody>
-            {rows.map((row) => {
-              prepareRow(row);
-              return (
-                <Tr
-                  {...row.getRowProps()}
-                  key={row.original.id}
-                  onClick={() => onRowClick(row.original.id)}
-                  cursor="pointer"
-                >
-                  {row.cells.map((cell) => (
-                    <Td {...cell.getCellProps()} key={`${row.values.id}-${cell.column.id}`}>
-                      {cell.render("Cell")}
-                    </Td>
-                  ))}
-                </Tr>
-              );
-            })}
+            {table.getRowModel().rows.map((row) => (
+              <Tr key={row.id} onClick={() => onRowClick(row.original.id)} cursor="pointer">
+                {row.getVisibleCells().map((cell) => (
+                  <Td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</Td>
+                ))}
+              </Tr>
+            ))}
           </Tbody>
         </Table>
       </Box>

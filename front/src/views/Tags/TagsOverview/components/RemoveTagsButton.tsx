@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { Button } from "@chakra-ui/react";
 import { BiTrash } from "react-icons/bi";
 
