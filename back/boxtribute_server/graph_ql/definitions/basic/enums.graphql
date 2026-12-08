@@ -86,6 +86,8 @@ enum Language {
   ln
   so
   prs
+  it
+  tr
 }
 
 enum TransferAgreementState {

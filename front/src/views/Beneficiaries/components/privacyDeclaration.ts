@@ -25,6 +25,29 @@ I, **{BENEFICIARY_FULL_NAME}**, agree that my personal information is stored and
 
 I also agree that my family's personal information is stored and processed as described above.
 `,
+  it:`## Informazioni sulla privacy policy
+
+{ORGANIZATION_NAME} desidera informarti che stiamo proteggendo le tue informazioni private, con riferimento alle nuove politiche sulla privacy che si applicano ai paesi dell'UE / SEE.
+
+Per i beneficiari che usufruiscono dei servizi di {ORGANIZATION_NAME} (fornitura vestiti / scarpe / altro), vengono conservate le seguenti informazioni:
+
+- Nome
+- Età (data di nascita)
+- Nazionalità (se comunicata)
+- Numero di telefono (se comunicato)
+- Indirizzo email (se comunicato)
+- Genere
+
+Queste informazioni vengono fornite durante un colloquio con i rappresentanti di {ORGANIZATION_NAME}. Abbiamo bisogno di queste informazioni per assicurarci che tu possa usufruire dei servizi forniti dall'organizzazione e per assicurarci di avere attrezzature sufficienti per i nostri beneficiari.
+
+{ORGANIZATION_NAME} non condivide le tue informazioni personali con altre parti.
+
+Per accedere ai servizi menzionati forniti da {ORGANIZATION_NAME}, devi accettare che possiamo elaborare e conservare queste informazioni su di te.
+
+Io sottoscritto, **{BENEFICIARY_FULL_NAME}**, accetto che le mie informazioni personali siano archiviate ed elaborate come descritto nella Privacy Policy di {ORGANIZATION_NAME}.
+
+Accetto inoltre che le informazioni personali della mia famiglia (ove fornite) siano archiviate ed elaborate come descritto sopra.
+`,
   fr: `## Informations sur les nouvelles règles de confidentialité
 {ORGANIZATION_NAME} souhaite vous réaffirmer que nous protégeons vos données privées, conformément nouvelles règles de confidentialité applicables aux pays de UE/EEA.
 
@@ -141,6 +164,7 @@ Sidoo kale waxaan aqbalayaa in macluumaadka shaqsiga ah ee qoyskeyga lagu qoro l
 
 export const PRIVACY_DECLARATION_LANGUAGE_NAMES: Partial<Record<Language, string>> = {
   en: "English",
+  it: "Italian",
   fr: "Français",
   ar: "العربية",
   fa: "فارسی",
