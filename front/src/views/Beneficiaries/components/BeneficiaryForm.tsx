@@ -127,7 +127,7 @@ function BeneficiaryForm({
     (transaction) => !!transaction.count && !!transaction.product,
   );
   const credits = (details?.transactions ?? []).filter(
-    (transaction) => (transaction.tokens ?? 0) > 0,
+    (transaction) => (transaction.product === null)
   );
   // The privacy declaration is the last tab
   const privacyTabIndex =
