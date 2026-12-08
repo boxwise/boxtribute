@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, ChangeEventHandler } from "react";
-import { useAsyncDebounce } from "react-table";
+import { useCallback, useEffect, useRef, useState, ChangeEventHandler } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import {
   Input,
@@ -28,10 +27,18 @@ export function GlobalFilter({
   const lastEmittedValue = useRef(globalFilter ?? "");
   const { isOpen, onToggle } = useDisclosure();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
-  const onChange = useAsyncDebounce((val: string) => {
-    lastEmittedValue.current = val;
-    setGlobalFilter(val || undefined);
-  }, 400);
+  const setGlobalFilterRef = useRef(setGlobalFilter);
+  setGlobalFilterRef.current = setGlobalFilter;
+  const debounceTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const onChange = useCallback((val: string) => {
+    clearTimeout(debounceTimeout.current);
+    debounceTimeout.current = setTimeout(() => {
+      lastEmittedValue.current = val;
+      setGlobalFilterRef.current(val || undefined);
+    }, 400);
+  }, []);
+
+  useEffect(() => () => clearTimeout(debounceTimeout.current), []);
 
   useEffect(() => {
     if (syncWithGlobalFilter && (globalFilter ?? "").trim() !== lastEmittedValue.current.trim()) {

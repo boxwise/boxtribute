@@ -12,6 +12,10 @@ import {
 import { BsFillCheckCircleFill } from "react-icons/bs";
 
 export function DateCell({ value }: CellProps<any>) {
+  return <DateText value={value} />;
+}
+
+export function DateText({ value }: { value: unknown }) {
   return (
     <chakra.span>
       {isDate(value) &&
