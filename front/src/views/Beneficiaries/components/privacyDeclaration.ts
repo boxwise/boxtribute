@@ -1,4 +1,4 @@
-import { Language } from "./beneficiaryForm";
+import { Language } from "./beneficiaryFormUtils";
 
 // Templates for Francais, العربية (Arabic), فارسی (Farsi), Somali and Italian will be added
 export const PRIVACY_DECLARATION_TEMPLATES: Partial<Record<Language, string>> = {

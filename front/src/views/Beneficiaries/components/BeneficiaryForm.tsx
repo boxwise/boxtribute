@@ -39,7 +39,7 @@ import {
   IBeneficiaryFormInput,
   LANGUAGE_OPTIONS,
   todayAsDateString,
-} from "./beneficiaryForm";
+} from "./beneficiaryFormUtils";
 
 interface ITextFieldProps {
   label: string;
