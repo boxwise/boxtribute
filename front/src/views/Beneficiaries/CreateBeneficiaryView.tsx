@@ -19,7 +19,7 @@ import {
   EMPTY_BENEFICIARY_FORM_VALUES,
   IBeneficiaryFormData,
   toBeneficiaryCreationInput,
-} from "./components/beneficiaryForm";
+} from "./components/beneficiaryFormUtils";
 import { useBeneficiaryFormBase } from "./hooks/useBeneficiaryFormBase";
 
 function CreateBeneficiaryView() {
