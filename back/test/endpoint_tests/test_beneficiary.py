@@ -702,6 +702,7 @@ def _format(parameter):
         [[{"pattern": '"uk"'}], 1],
         [[{"ageRanges": "[{min: 0, max: 7}, {min: 30, max: 40}]"}], 2],
         [[{"ageRanges": "[{min: 0, max: 30}]"}], 0],
+        [[{"ageRanges": "[]"}], 5],
         [[{"createdFrom": '"2022-01-01"'}, {"deactivated": "false"}], 2],
         [[{"deactivated": "false"}, {"registered": "false"}], 1],
         [[{"deactivated": "true"}, {"pattern": '"no"'}], 1],
