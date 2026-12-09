@@ -25,7 +25,7 @@ I, **{BENEFICIARY_FULL_NAME}**, agree that my personal information is stored and
 
 I also agree that my family's personal information is stored and processed as described above.
 `,
-  it:`## Informazioni sulla privacy policy
+  it: `## Informazioni sulla privacy policy
 
 {ORGANIZATION_NAME} desidera informarti che stiamo proteggendo le tue informazioni private, con riferimento alle nuove politiche sulla privacy che si applicano ai paesi dell'UE / SEE.
 
