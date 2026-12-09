@@ -1610,6 +1610,28 @@ def test_export_beneficiary_rows_to_csv(client):
     rows_inactive = _decode_csv(assert_successful_request(client, query))
     assert len(rows_inactive) != len(rows)
 
+    Base.update(
+        beneficiary_phone_enabled=False,
+        beneficiary_email_enabled=False,
+        beneficiary_custom_text_field_1_enabled=False,
+        beneficiary_custom_text_field_2_enabled=False,
+        beneficiary_custom_number_field_enabled=False,
+        beneficiary_custom_date_field_enabled=False,
+    ).where(Base.id == 1).execute()
+    query = "query { exportBeneficiaryRowsToCsv(baseId: 1) }"
+    rows = _decode_csv(assert_successful_request(client, query))
+    assert list(rows[0].keys()) == [
+        "Refugee ID",
+        "Firstname",
+        "Surname",
+        "Gender",
+        "Age",
+        "Tags",
+        "Comments",
+        "Boxtribute family ID",
+        "Head of family",
+    ]
+
 
 def test_beneficiary_ids(client):
     query = "query { beneficiaryIds(baseId: 1) { ...on BeneficiaryIds { ids } } }"
