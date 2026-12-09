@@ -23,7 +23,7 @@ import {
   IBeneficiaryFormInput,
   LANGUAGE_NAMES,
   toBeneficiaryUpdateInput,
-} from "./components/beneficiaryForm";
+} from "./components/beneficiaryFormUtils";
 import { useBeneficiaryFormBase } from "./hooks/useBeneficiaryFormBase";
 
 export const BENEFICIARY_DETAILS_QUERY = graphql(`
