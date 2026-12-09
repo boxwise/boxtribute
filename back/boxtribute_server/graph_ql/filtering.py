@@ -63,7 +63,8 @@ def derive_beneficiary_filter(filter_input, selection=None):
     age_ranges = filter_input.get("age_ranges")
     if age_ranges is not None:
         valid_age_conditions = [
-            r["min"] <= compute_age(Beneficiary.date_of_birth) <= r["max"]
+            (r["min"] <= compute_age(Beneficiary.date_of_birth))
+            & (compute_age(Beneficiary.date_of_birth) <= r["max"])
             for r in age_ranges
             if r["min"] <= r["max"] and r["min"] >= 0
         ]
