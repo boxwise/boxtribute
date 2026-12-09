@@ -1,4 +1,6 @@
+import operator
 from datetime import timedelta
+from functools import reduce
 
 from ..enums import ProductTypeFilter, TaggableObjectType
 from ..models.definitions.base import Base
@@ -6,6 +8,7 @@ from ..models.definitions.beneficiary import Beneficiary
 from ..models.definitions.box import Box
 from ..models.definitions.product import Product
 from ..models.definitions.tags_relation import TagsRelation
+from ..models.utils import compute_age
 
 
 def derive_beneficiary_filter(filter_input, selection=None):
@@ -57,6 +60,18 @@ def derive_beneficiary_filter(filter_input, selection=None):
             )
         )
 
+    age_ranges = filter_input.get("age_ranges")
+    if age_ranges is not None:
+        conditions.append(
+            reduce(
+                operator.or_,
+                (
+                    r["min"] <= compute_age(Beneficiary.date_of_birth) <= r["max"]
+                    for r in age_ranges
+                    if r["min"] <= r["max"] and r["min"] >= 0
+                ),
+            )
+        )
     is_volunteer = filter_input.get("is_volunteer")
     if is_volunteer is not None:
         conditions.append(

@@ -571,10 +571,17 @@ input FilterBeneficiaryInput {
   registered: Boolean
   signed: Boolean
   deactivated: Boolean
+  ageRanges: [Range!]
   """
   Filter for all beneficiaries where pattern is (case-insensitive) part of first name, last name, comment, email, phone number, additional text fields, or where pattern matches the group identifier
   """
   pattern: String
+}
+
+" Range with lower and upper boundary (inclusive). Min must not be greater than max. "
+input Range {
+  min: Int!
+  max: Int!
 }
 
 input BeneficiaryRowOptions {
