@@ -28,6 +28,7 @@ from ...models.utils import (
     HISTORY_CREATION_MESSAGE,
     HISTORY_DELETION_MESSAGE,
     HISTORY_RECOVER_MESSAGE,
+    compute_age,
     compute_age_in_days,
     save_creation_to_history,
     save_update_to_history,
@@ -703,7 +704,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
     )
     age = fn.IF(
         Beneficiary.date_of_birth > 0,
-        fn.TIMESTAMPDIFF(SQL("YEAR"), Beneficiary.date_of_birth, fn.CURDATE()),
+        compute_age(Beneficiary.date_of_birth),
         None,
     ).alias("age")
     raw_beneficiaries = (
