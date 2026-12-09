@@ -94,6 +94,7 @@ function BeneficiariesTable({
     createdFrom,
     createdTo,
     quickFilters,
+    ageRanges,
     setTab,
     setFilters,
     setSearch,
@@ -102,8 +103,16 @@ function BeneficiariesTable({
   } = urlState;
 
   const filters: IBeneficiaryFilters = useMemo(
-    () => ({ genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters }),
-    [genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters],
+    () => ({
+      genders,
+      tagIds,
+      excludedTagIds,
+      createdFrom,
+      createdTo,
+      quickFilters,
+      ageRanges,
+    }),
+    [genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters, ageRanges],
   );
 
   const viewOfTab = (deactivated: boolean) => ({
@@ -293,6 +302,7 @@ function BeneficiariesTable({
         createdFrom: "",
         createdTo: "",
         quickFilters: [],
+        ageRanges: [],
       }),
     [setFilters],
   );
