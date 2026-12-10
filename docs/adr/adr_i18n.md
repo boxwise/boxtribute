@@ -31,11 +31,14 @@ It needs to be distinguished between changes of dropapp, v2, and/or external ser
 
 In dropapp translation of text has been adopted in some cases inside a table for translation. The issue with this approach is that for every translation a query is required to get the text.
 
-Translations exist for French and Dutch, along with the default English.
+Translations exist for French and Dutch, along with the default English. There's also a translation UI for god users.
 
 Using a browser-translation tool would remove the need to perform any implementation efforts on this end.
 
 User settings are currently configured via dropapp, hence we'd have to consider an extension such that users can set their preferred language.
+
+**Notes**
+- in several places, a translation is being overriden by `$translate['cms_form_submit'] = ...`
 
 ### Auth0
 
@@ -128,6 +131,7 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Set up workflow such that newly added text is auto-extracted (warn about missing translation)
 - Ensure that translation files are shipped with the deployed FE bundle
 - OPTIONAL (extra 20h): integrate TMS (cloud-repo and/or cloud-CI integration)
+    - https://docs.weblate.org/en/latest/formats/i18next.html
 
 **Prepare codebase** (50h)
 - Find all text components in FE code, and wrap them such that they can be extracted and replaced
@@ -142,6 +146,21 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Translations are entered into the translation storage
 - Effective translation updates require a production deploy
 - The app should be reviewed in different languages to catch e.g. alignment or overflow glitches
+
+### Integration diagrams
+
+```mermaid
+flowchart LR
+    fe[v2 FE t() strings]
+    json[i18next JSON]
+    dr[dropapp translate()]
+    db[Database]
+    fe-->json: extract
+    json-->fe: reads
+    db-->dr: reads
+    db-->json: export
+    json-->db: import
+```
 
 ## Open questions
 
