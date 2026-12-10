@@ -10,13 +10,7 @@ import { useTableConfig } from "hooks/useTableConfig";
 import { tagToDropdownOptionsTransformer } from "utils/transformers";
 import { TagsCell } from "views/Boxes/components/TableCells";
 import { BeneficiaryRow } from "./components/types";
-import {
-  AgeCell,
-  BeneficiaryDateCell,
-  FirstNameCell,
-  GenderCell,
-  SurnameCell,
-} from "./components/TableCells";
+import { AgeCell, BeneficiaryDateCell, FirstNameCell, SurnameCell } from "./components/TableCells";
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
 import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
@@ -128,7 +122,7 @@ function Beneficiaries() {
     () => [
       { Header: "Surname", accessor: "lastName", id: "lastName", Cell: SurnameCell },
       { Header: "First name", accessor: "firstName", id: "firstName", Cell: FirstNameCell },
-      { Header: "Gender", accessor: "gender", id: "gender", Cell: GenderCell },
+      { Header: "Gender", accessor: "gender", id: "gender" },
       { Header: "Age", accessor: "age", id: "age", Cell: AgeCell },
       {
         Header: base?.groupIdentifier ?? "Group",

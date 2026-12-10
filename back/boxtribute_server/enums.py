@@ -87,6 +87,8 @@ class Language(enum.IntEnum):
     ln = enum.auto()
     so = enum.auto()
     prs = enum.auto()
+    it = enum.auto()
+    tr = enum.auto()
 
 
 class HumanGender(enum.Enum):

@@ -9,6 +9,7 @@ import pytest
 from auth import mock_user_for_request
 from boxtribute_server.business_logic.beneficiary.crud import transfer_balances
 from boxtribute_server.enums import HumanGender, Language, TaggableObjectType
+from boxtribute_server.models.definitions.base import Base
 from boxtribute_server.models.definitions.beneficiary import Beneficiary
 from boxtribute_server.models.definitions.history import DbChangeHistory
 from boxtribute_server.models.definitions.services_relation import ServicesRelation
@@ -699,6 +700,9 @@ def _format(parameter):
         [[{"pattern": '"491"'}], 1],
         [[{"pattern": '"web.com"'}], 1],
         [[{"pattern": '"uk"'}], 1],
+        [[{"ageRanges": "[{min: 0, max: 7}, {min: 30, max: 40}]"}], 2],
+        [[{"ageRanges": "[{min: 0, max: 30}]"}], 0],
+        [[{"ageRanges": "[]"}], 5],
         [[{"createdFrom": '"2022-01-01"'}, {"deactivated": "false"}], 2],
         [[{"deactivated": "false"}, {"registered": "false"}], 1],
         [[{"deactivated": "true"}, {"pattern": '"no"'}], 1],
@@ -1545,26 +1549,38 @@ def _decode_csv(response):
 
 
 def test_export_beneficiary_rows_to_csv(client):
+    Base.update(
+        beneficiary_phone_enabled=True,
+        beneficiary_custom_text_field_2_enabled=True,
+        beneficiary_custom_date_field_enabled=True,
+        beneficiary_custom_text_field_2_name="Clothing size",
+        beneficiary_custom_date_field_name="Registration date",
+    ).where(Base.id == 1).execute()
     Beneficiary.update(first_name="=cmd", comment="@x").where(
         Beneficiary.id == 6
     ).execute()
+    Beneficiary.update(custom_date_field=date(2025, 12, 15)).where(
+        Beneficiary.id == 1
+    ).execute()
     query = "query { exportBeneficiaryRowsToCsv(baseId: 1) }"
     rows = _decode_csv(assert_successful_request(client, query))
-    assert (
-        list(rows[0].keys())
-        == [
-            "Group identifier",
-            "Firstname",
-            "Surname",
-            "Gender",
-            "Age",
-            "Tags",
-            "Comments",
-            "Boxtribute family ID",
-            "Head of family",
-        ]
-        or "Firstname" in rows[0]
-    )
+    assert list(rows[0].keys()) == [
+        "Refugee ID",
+        "Firstname",
+        "Surname",
+        "Gender",
+        "Age",
+        "Tags",
+        "Comments",
+        "Boxtribute family ID",
+        "Head of family",
+        "Email",
+        "Phone",
+        "Nationality",
+        "Clothing size",
+        "Number of children",
+        "Registration date",
+    ]
     by_id = {r["Boxtribute family ID"] + r["Firstname"]: r for r in rows}
     # Deactivated beneficiary 2 is excluded by default filters? Only check active
     row1 = by_id["1Every"]
@@ -1575,6 +1591,12 @@ def test_export_beneficiary_rows_to_csv(client):
     )  # noqa
     assert row1["Head of family"] == "yes"
     assert row1["Tags"] != ""
+    assert row1["Email"] == "every.body@web.com"
+    assert row1["Phone"] == ""
+    assert row1["Nationality"] == "UK"
+    assert row1["Clothing size"] == ""
+    assert row1["Number of children"] == "3"
+    assert row1["Registration date"] == "2025-12-15 00:00:00"
     row5 = by_id["1Some"]
     assert row5["Head of family"] == "no"
     assert row5["Age"] == ""
@@ -1587,6 +1609,28 @@ def test_export_beneficiary_rows_to_csv(client):
             filters: { deactivated: true }) }"""
     rows_inactive = _decode_csv(assert_successful_request(client, query))
     assert len(rows_inactive) != len(rows)
+
+    Base.update(
+        beneficiary_phone_enabled=False,
+        beneficiary_email_enabled=False,
+        beneficiary_custom_text_field_1_enabled=False,
+        beneficiary_custom_text_field_2_enabled=False,
+        beneficiary_custom_number_field_enabled=False,
+        beneficiary_custom_date_field_enabled=False,
+    ).where(Base.id == 1).execute()
+    query = "query { exportBeneficiaryRowsToCsv(baseId: 1) }"
+    rows = _decode_csv(assert_successful_request(client, query))
+    assert list(rows[0].keys()) == [
+        "Refugee ID",
+        "Firstname",
+        "Surname",
+        "Gender",
+        "Age",
+        "Tags",
+        "Comments",
+        "Boxtribute family ID",
+        "Head of family",
+    ]
 
 
 def test_beneficiary_ids(client):

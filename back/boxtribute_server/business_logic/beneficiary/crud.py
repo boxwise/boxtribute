@@ -28,6 +28,7 @@ from ...models.utils import (
     HISTORY_CREATION_MESSAGE,
     HISTORY_DELETION_MESSAGE,
     HISTORY_RECOVER_MESSAGE,
+    compute_age,
     compute_age_in_days,
     save_creation_to_history,
     save_update_to_history,
@@ -703,7 +704,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
     )
     age = fn.IF(
         Beneficiary.date_of_birth > 0,
-        fn.TIMESTAMPDIFF(SQL("YEAR"), Beneficiary.date_of_birth, fn.CURDATE()),
+        compute_age(Beneficiary.date_of_birth),
         None,
     ).alias("age")
     raw_beneficiaries = (
@@ -717,6 +718,12 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             Beneficiary.family_head,
             Beneficiary.comment,
             tag_ids,
+            Beneficiary.email,
+            Beneficiary.phone_number,
+            Beneficiary.custom_text_field_1,
+            Beneficiary.custom_text_field_2,
+            Beneficiary.custom_number_field,
+            Beneficiary.custom_date_field,
         )
         .where(Beneficiary.id << selected_ids)
         .order_by(Beneficiary.id)
@@ -737,6 +744,27 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
         "Boxtribute family ID",
         "Head of family",
     ]
+    optional_fields = {}
+    if base.beneficiary_email_enabled:
+        optional_fields["Email"] = "email"
+    if base.beneficiary_phone_enabled:
+        optional_fields["Phone"] = "phone_number"
+    if base.beneficiary_custom_text_field_1_enabled:
+        optional_fields[base.beneficiary_custom_text_field_1_name] = (
+            "custom_text_field_1"
+        )
+    if base.beneficiary_custom_text_field_2_enabled:
+        optional_fields[base.beneficiary_custom_text_field_2_name] = (
+            "custom_text_field_2"
+        )
+    if base.beneficiary_custom_number_field_enabled:
+        optional_fields[base.beneficiary_custom_number_field_name] = (
+            "custom_number_field"
+        )
+    if base.beneficiary_custom_date_field_enabled:
+        optional_fields[base.beneficiary_custom_date_field_name] = "custom_date_field"
+    fieldnames.extend(optional_fields.keys())
+
     protect = _protect_against_formula_injection
     rows = (
         {
@@ -756,6 +784,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             "Boxtribute family ID": b["family_head"] or b["id"],
             "Head of family": "no" if b["family_head"] else "yes",
         }
+        | {k: protect(b[v]) for k, v in optional_fields.items()}
         for b in raw_beneficiaries
     )
     return rows_to_csv_base64(fieldnames, rows)

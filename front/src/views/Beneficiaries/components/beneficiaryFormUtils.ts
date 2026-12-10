@@ -21,16 +21,18 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   ln: "Lingala",
   so: "Somali",
   prs: "Dari",
+  it: "Italian",
+  tr: "Turkish",
 };
 
 export const LANGUAGE_OPTIONS: IDropdownOption[] = Object.entries(LANGUAGE_NAMES).map(
   ([value, label]) => ({ value, label }),
 );
 
-// Beneficiaries with another gender (Diverse) are shown without selection
 export const GENDER_OPTIONS: IDropdownOption[] = [
   { value: "Male", label: "Male" },
   { value: "Female", label: "Female" },
+  { value: "Diverse", label: "Diverse" },
 ];
 
 const REQUIRED_MESSAGE = "This field is required.";

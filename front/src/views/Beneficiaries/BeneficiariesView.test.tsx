@@ -232,9 +232,9 @@ describe("Row display", () => {
     expect(screen.getByText("Alma")).not.toHaveStyle(BOLD);
     expect(screen.getByText("Mia")).toHaveStyle(BOLD);
 
-    // Diverse is not shown; ages below 730 days are shown in months
+    // ages below 730 days are shown in months
     const almaRow = rowOf("Alma");
-    expect(within(almaRow).queryByText("Diverse")).not.toBeInTheDocument();
+    expect(within(almaRow).getByText("Diverse")).toBeInTheDocument();
     expect(within(almaRow).getByText("13 mo")).toBeInTheDocument();
     const zoeRow = rowOf("Zoe");
     expect(within(zoeRow).getByText("2 yrs")).toBeInTheDocument();

@@ -271,7 +271,7 @@ describe("EditBeneficiaryView", () => {
               groupIdentifier: "1001",
               familyHeadId: 7,
               tagIds: [20],
-              gender: null,
+              gender: "Diverse",
               dateOfBirth: "2000-05-01",
               languages: ["en", "ar"],
               comment: "Note",

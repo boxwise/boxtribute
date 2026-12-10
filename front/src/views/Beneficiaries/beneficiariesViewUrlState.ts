@@ -6,6 +6,7 @@ import {
   parseIds,
   parsePage,
 } from "views/Boxes/boxesViewUrlState";
+import { AGE_RANGES } from "@boxtribute/shared-components/statviz/utils/dashboardFilters";
 
 export { clampPage, getMaxPage, normalizeSearch };
 
@@ -14,6 +15,9 @@ export const TABS: BeneficiariesTab[] = ["active", "deactivated"];
 
 export const GENDERS = ["Male", "Female", "Diverse"] as const;
 export type BeneficiaryGender = (typeof GENDERS)[number];
+
+/** Labels of the age range checkboxes, e.g. `0-7` or `66+`. See `AGE_RANGES`. */
+export const AGE_RANGE_LABELS = AGE_RANGES.map((range) => range.label);
 
 /** The "Quick filters" translate to the `signed`, `registered` and `isVolunteer` fields of the
  * `FilterBeneficiaryInput`. */
@@ -74,6 +78,8 @@ export interface IBeneficiaryFilters {
   /** `YYYY-MM-DD` or empty */
   createdTo: string;
   quickFilters: QuickFilter[];
+  /** Labels of the selected age ranges, see `AGE_RANGE_LABELS` */
+  ageRanges: string[];
 }
 
 export interface IBeneficiariesViewState extends IBeneficiaryFilters {
@@ -97,6 +103,7 @@ const EXCLUDED_TAG_IDS_PARAM = "no_tag_ids";
 const CREATED_FROM_PARAM = "created_from";
 const CREATED_TO_PARAM = "created_to";
 const QUICK_FILTERS_PARAM = "quick_filters";
+const AGE_RANGES_PARAM = "age_ranges";
 const SORT_BY_PARAM = "sort_by";
 const DESCENDING_PARAM = "descending";
 const SEARCH_PARAM = "q";
@@ -120,6 +127,7 @@ export function getDefaultBeneficiariesViewState(): IBeneficiariesViewState {
     createdFrom: "",
     createdTo: "",
     quickFilters: [],
+    ageRanges: [],
     search: "",
     sortBy: DEFAULT_SORT_BY,
     descending: false,
@@ -149,6 +157,7 @@ export function parseBeneficiariesViewSearchParams(
     createdFrom: isValidDateString(createdFrom) ? createdFrom : "",
     createdTo: isValidDateString(createdTo) ? createdTo : "",
     quickFilters: parseList(searchParams.get(QUICK_FILTERS_PARAM), QUICK_FILTERS),
+    ageRanges: parseList(searchParams.get(AGE_RANGES_PARAM), AGE_RANGE_LABELS),
     search: normalizeSearch(searchParams.get(SEARCH_PARAM)),
     sortBy,
     descending: searchParams.get(DESCENDING_PARAM) === "true",
@@ -175,6 +184,7 @@ export function serializeBeneficiariesViewState(
     CREATED_FROM_PARAM,
     CREATED_TO_PARAM,
     QUICK_FILTERS_PARAM,
+    AGE_RANGES_PARAM,
     SORT_BY_PARAM,
     DESCENDING_PARAM,
     SEARCH_PARAM,
@@ -192,6 +202,7 @@ export function serializeBeneficiariesViewState(
   if (isValidDateString(state.createdFrom)) params.set(CREATED_FROM_PARAM, state.createdFrom);
   if (isValidDateString(state.createdTo)) params.set(CREATED_TO_PARAM, state.createdTo);
   if (state.quickFilters.length) params.set(QUICK_FILTERS_PARAM, state.quickFilters.join(","));
+  if (state.ageRanges.length) params.set(AGE_RANGES_PARAM, state.ageRanges.join(","));
   const search = normalizeSearch(state.search);
   if (search) params.set(SEARCH_PARAM, search);
   if (state.sortBy !== DEFAULT_SORT_BY || state.descending) {
@@ -220,6 +231,7 @@ export function countActiveFilters(filters: IBeneficiaryFilters): number {
     filters.excludedTagIds.length +
     (filters.createdFrom ? 1 : 0) +
     (filters.createdTo ? 1 : 0) +
-    filters.quickFilters.length
+    filters.quickFilters.length +
+    filters.ageRanges.length
   );
 }

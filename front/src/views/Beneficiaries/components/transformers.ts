@@ -9,12 +9,16 @@ import {
   SORT_BY_TO_BENEFICIARY_SORT_FIELD,
   normalizeSearch,
 } from "../beneficiariesViewUrlState";
+import { AGE_RANGES } from "@boxtribute/shared-components/statviz/utils/dashboardFilters";
 import { getServerPagination } from "views/Boxes/components/transformers";
 import { isValidDateString } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow, IBeneficiaryTag } from "./types";
 
 type BeneficiaryRowOptions = NonNullable<BeneficiariesForBeneficiariesViewVariables["options"]>;
 export type FilterBeneficiaryInput = NonNullable<BeneficiaryRowOptions["filters"]>;
+
+/** Upper bound of the open-ended age range (e.g. `66+`) */
+const MAX_AGE = 150;
 
 /** Maps the filters of the beneficiaries view to the `FilterBeneficiaryInput`. Unselected quick
  * filters and empty filters are omitted (`null`/undefined means "do not filter"). */
@@ -33,6 +37,10 @@ export const toFilterBeneficiaryInput = (
   if (filters.quickFilters.includes("noSignature")) input.signed = false;
   if (filters.quickFilters.includes("notRegistered")) input.registered = false;
   if (filters.quickFilters.includes("volunteers")) input.isVolunteer = true;
+  const ageRanges = AGE_RANGES.filter((range) => filters.ageRanges.includes(range.label)).map(
+    (range) => ({ min: range.min, max: range.max === Infinity ? MAX_AGE : range.max }),
+  );
+  if (ageRanges.length) input.ageRanges = ageRanges;
   if (normalizeSearch(search)) input.pattern = search;
 
   return input;
