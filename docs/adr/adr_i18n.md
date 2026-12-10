@@ -151,9 +151,9 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 
 ```mermaid
 flowchart LR
-    fe[v2 FE t() strings]
+    fe[v2 FE t-strings]
     json[i18next JSON]
-    dr[dropapp translate()]
+    dr[dropapp translate]
     db[Database]
     fe-->json: extract
     json-->fe: reads
