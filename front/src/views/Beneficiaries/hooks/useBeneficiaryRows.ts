@@ -69,7 +69,11 @@ export function useBeneficiaryRows({
 
   const [store, setStore] = useState<IBeneficiaryRowsStore>(() => emptyStore(viewKey));
   const [error, setError] = useState<Error | null>(null);
-  const [prefetching, setPrefetching] = useState<{ viewKey: string; page: number } | null>(null);
+  const [failedPrefetch, setFailedPrefetch] = useState<{
+    viewKey: string;
+    page: number;
+    cycle: object;
+  } | null>(null);
   // Incremented when a prefetch failed, to request the page again if it is the current one meanwhile
   const [prefetchFailures, setPrefetchFailures] = useState(0);
 
@@ -111,9 +115,6 @@ export function useBeneficiaryRows({
           totalNumberOfBeneficiaries: totalNumberOfBeneficiaries ?? 0,
           pages: { ...(previous.viewKey === viewKey ? previous.pages : {}), ...newPages },
         }));
-      } catch (e) {
-        if (latestViewKey.current !== viewKey || epoch.current !== requestEpoch) return;
-        throw e;
       } finally {
         inFlight.current.delete(requestId);
       }
@@ -127,37 +128,65 @@ export function useBeneficiaryRows({
   const maxPage = getMaxPage(totalNumberOfBeneficiaries);
   const hasNextPage = page + 1 in currentStore.pages;
   const nextPageExists = totalNumberOfBeneficiaries !== null && page + 1 <= maxPage;
+  const prefetchCycle = useMemo(
+    () => ({ client, hasCurrentPage, hasNextPage, isSelected, nextPageExists, page, viewKey }),
+    [client, hasCurrentPage, hasNextPage, isSelected, nextPageExists, page, viewKey],
+  );
+  const prefetchFailed =
+    failedPrefetch?.viewKey === viewKey &&
+    failedPrefetch.page === page + 1 &&
+    failedPrefetch.cycle === prefetchCycle;
+  const isPrefetching =
+    isSelected && hasCurrentPage && !hasNextPage && nextPageExists && !prefetchFailed;
 
   // The deactivated state of the tab is part of the view, so a tab always refers to one view.
   // A tab that is not selected only fetches its total.
   useEffect(() => {
     if (isSelected || totalNumberOfBeneficiaries !== null) return;
-    requestPage(1, true).catch((e) => setError(e instanceof Error ? e : new Error(String(e))));
-  }, [isSelected, totalNumberOfBeneficiaries, requestPage]);
+    const requestEpoch = epoch.current;
+    requestPage(1, true).catch((e) => {
+      if (epoch.current !== requestEpoch || latestViewKey.current !== viewKey) return;
+      setError(e instanceof Error ? e : new Error(String(e)));
+    });
+  }, [isSelected, totalNumberOfBeneficiaries, requestPage, viewKey]);
 
   // Fetch the current page if it is not available yet
   useEffect(() => {
     if (!isSelected || hasCurrentPage) return;
-    requestPage(page).catch((e) => setError(e instanceof Error ? e : new Error(String(e))));
-  }, [isSelected, hasCurrentPage, page, requestPage, prefetchFailures]);
+    const requestEpoch = epoch.current;
+    requestPage(page).catch((e) => {
+      if (epoch.current !== requestEpoch || latestViewKey.current !== viewKey) return;
+      setError(e instanceof Error ? e : new Error(String(e)));
+    });
+  }, [isSelected, hasCurrentPage, page, requestPage, prefetchFailures, viewKey]);
 
   // Prefetch the next page once the current one is shown
   useEffect(() => {
-    if (!isSelected || !hasCurrentPage || hasNextPage || !nextPageExists) return;
+    if (!isSelected || !hasCurrentPage || hasNextPage || !nextPageExists || prefetchFailed) return;
     const next = { viewKey, page: page + 1 };
-    setPrefetching(next);
+    const requestEpoch = epoch.current;
     requestPage(next.page)
-      .catch(() => setPrefetchFailures((count) => count + 1))
-      .finally(() => {
-        setPrefetching((current) =>
-          current?.viewKey === next.viewKey && current.page === next.page ? null : current,
-        );
+      .catch(() => {
+        if (epoch.current !== requestEpoch || latestViewKey.current !== viewKey) return;
+        setFailedPrefetch({ ...next, cycle: prefetchCycle });
+        setPrefetchFailures((count) => count + 1);
       });
-  }, [isSelected, hasCurrentPage, hasNextPage, nextPageExists, page, requestPage, viewKey]);
+  }, [
+    isSelected,
+    hasCurrentPage,
+    hasNextPage,
+    nextPageExists,
+    page,
+    prefetchCycle,
+    prefetchFailed,
+    requestPage,
+    viewKey,
+  ]);
 
   // Discards the fetched pages and the total. The pages are requested again by the effects above.
   const refetch = useCallback(() => {
     epoch.current += 1;
+    setFailedPrefetch(null);
     setStore(emptyStore(viewKey));
   }, [viewKey]);
 
@@ -171,6 +200,6 @@ export function useBeneficiaryRows({
     maxPage,
     refetch,
     isLoading: !hasCurrentPage,
-    isPrefetching: prefetching?.viewKey === viewKey && prefetching.page === page + 1,
+    isPrefetching,
   };
 }

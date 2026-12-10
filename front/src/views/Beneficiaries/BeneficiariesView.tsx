@@ -20,6 +20,7 @@ import {
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
 import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
+import { IBeneficiaryFilters } from "./beneficiariesViewUrlState";
 
 export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
   fragment BeneficiaryRowFields on BeneficiaryRow @_unmask {
@@ -117,6 +118,25 @@ function Beneficiaries() {
 
   // Tab, filters, sorting and pages are derived from the URL
   const urlState = useBeneficiariesViewUrlState();
+
+  const filters: IBeneficiaryFilters = useMemo(
+    () => ({
+      genders: urlState.genders,
+      tagIds: urlState.tagIds,
+      excludedTagIds: urlState.excludedTagIds,
+      createdFrom: urlState.createdFrom,
+      createdTo: urlState.createdTo,
+      quickFilters: urlState.quickFilters,
+    }),
+    [
+      urlState.genders,
+      urlState.tagIds,
+      urlState.excludedTagIds,
+      urlState.createdFrom,
+      urlState.createdTo,
+      urlState.quickFilters,
+    ],
+  );
 
   // Fetch the options of the base and the filter options causing the suspense.
   const { data } = useSuspenseQuery(OPTIONS_FOR_BENEFICIARIESVIEW_QUERY, {
@@ -216,6 +236,14 @@ function Beneficiaries() {
         Manage Beneficiaries
       </Heading>
       <BeneficiariesTable
+        key={JSON.stringify([
+          baseId,
+          filters,
+          urlState.search,
+          urlState.sortBy,
+          urlState.descending,
+        ])}
+        filters={filters}
         baseId={baseId}
         urlState={urlState}
         tableConfig={tableConfig}

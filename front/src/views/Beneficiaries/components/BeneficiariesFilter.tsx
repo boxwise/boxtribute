@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Button,
   Box,
@@ -23,7 +23,6 @@ import {
 } from "../beneficiariesViewUrlState";
 
 interface IBeneficiariesFilterProps {
-  isOpen: boolean;
   onClose: () => void;
   filters: IBeneficiaryFilters;
   onApplyFilters: (filters: IBeneficiaryFilters) => void;
@@ -60,18 +59,12 @@ const dateInputStyle = {
 };
 
 export function BeneficiariesFilter({
-  isOpen,
   onClose,
   filters,
   onApplyFilters,
   tagOptions,
 }: IBeneficiariesFilterProps) {
   const [staged, setStaged] = useState<IBeneficiaryFilters>(filters);
-
-  // The staged filters start from the applied ones whenever the panel is opened
-  useEffect(() => {
-    if (isOpen) setStaged(filters);
-  }, [isOpen, filters]);
 
   // Convert IFilterValue[] to ITagFilterValue[] for TabbedTagDropdown
   const tagFilterValues: ITagFilterValue[] = useMemo(

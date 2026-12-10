@@ -66,6 +66,7 @@ function ExportToCsvButton({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (error) {
+      console.error(error);
       createToast({ type: "error", message: errorMessage });
     }
   };

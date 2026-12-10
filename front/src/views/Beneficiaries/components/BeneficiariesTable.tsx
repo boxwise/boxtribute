@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -57,6 +57,7 @@ import {
 
 interface IBeneficiariesTableProps {
   baseId: string;
+  filters: IBeneficiaryFilters;
   /** The state of the view derived from the URL */
   urlState: ReturnType<typeof useBeneficiariesViewUrlState>;
   tableConfig: IUseTableConfigReturnType;
@@ -73,6 +74,7 @@ const TAB_TITLES: Record<BeneficiariesTab, string> = {
 
 function BeneficiariesTable({
   baseId,
+  filters,
   urlState,
   tableConfig,
   columns,
@@ -88,23 +90,12 @@ function BeneficiariesTable({
     search,
     sortBy,
     descending,
-    genders,
-    tagIds,
-    excludedTagIds,
-    createdFrom,
-    createdTo,
-    quickFilters,
     setTab,
     setFilters,
     setSearch,
     setSort,
     setPage,
   } = urlState;
-
-  const filters: IBeneficiaryFilters = useMemo(
-    () => ({ genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters }),
-    [genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters],
-  );
 
   const viewOfTab = (deactivated: boolean) => ({
     baseId,
@@ -155,9 +146,8 @@ function BeneficiariesTable({
     active: false,
     deactivated: false,
   });
-  const isSelectAll = selectAllTabs[tab];
-  const isSelectAllRef = useRef(isSelectAll);
-  isSelectAllRef.current = isSelectAll;
+
+  const isSelectAll = useMemo(() => selectAllTabs[tab], [selectAllTabs, tab]);
 
   const {
     headerGroups,
@@ -195,14 +185,11 @@ function BeneficiariesTable({
           Header: ({ getToggleAllPageRowsSelectedProps }: CellProps<any, any>) => (
             <IndeterminateCheckbox
               {...getToggleAllPageRowsSelectedProps()}
-              disabled={isSelectAllRef.current}
+              disabled={isSelectAll}
             />
           ),
           Cell: ({ row }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...row.getToggleRowSelectedProps()}
-              disabled={isSelectAllRef.current}
-            />
+            <IndeterminateCheckbox {...row.getToggleRowSelectedProps()} disabled={isSelectAll} />
           ),
         },
         ...col,
@@ -238,19 +225,14 @@ function BeneficiariesTable({
     onDone: handleActionDone,
   });
 
-  // The selection is reset when the beneficiaries of the view change
-  const viewKey = JSON.stringify([baseId, filters, search, sortBy, descending]);
-  useEffect(() => {
-    resetSelection();
-  }, [viewKey, resetSelection]);
-
   // The row selection is limited to the current page of the current tab, unless select-all is
   // active. In that case, the rows of the new page are selected once they are loaded.
   useEffect(() => {
-    if (!isSelectAllRef.current) {
+    if (!isSelectAll) {
       resetSelectedRows();
     }
-  }, [tab, currentPage, resetSelectedRows]);
+  }, [tab, currentPage, resetSelectedRows, isSelectAll]);
+
   useEffect(() => {
     if (isSelectAll) {
       toggleAllRowsSelected(true);
@@ -445,7 +427,7 @@ function BeneficiariesTable({
             onClose={filterDisclosure.onClose}
           >
             <BeneficiariesFilter
-              isOpen={filterDisclosure.isOpen}
+              key={filterDisclosure.isOpen ? "open" : "closed"}
               onClose={filterDisclosure.onClose}
               filters={filters}
               onApplyFilters={setFilters}

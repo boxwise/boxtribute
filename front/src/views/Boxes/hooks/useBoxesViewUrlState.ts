@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Filters } from "react-table";
 import {
@@ -37,10 +37,10 @@ function writeStoredBoxesViewQuery(baseId: string, query: string) {
  * The URL search params are the single source of truth for filters, sort and page of the boxes
  * view. The state is derived from them on every render.
  *
- * On the initial visit of a base (and after a base switch) the URL might not contain any state yet.
- * Then the effective state is computed synchronously: the stored query string of the base or, if
- * nothing is stored, the defaults. The URL is fixed with `replace` in an effect. Thereby, the
- * consumers never see (and never query for) a different state than the final one.
+ * If the URL contains no state, the effective state is computed synchronously from the stored
+ * query string of the base or, if nothing is stored, the defaults. The URL is fixed with
+ * `replace` in an effect. Thereby, consumers never see (and never query for) a state that differs
+ * from the URL after initialization.
  */
 export function useBoxesViewUrlState(baseId: string) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -49,11 +49,7 @@ export function useBoxesViewUrlState(baseId: string) {
   const urlState = useMemo(() => parseBoxesViewSearchParams(searchParams), [searchParams]);
   const urlHasParams = hasBoxesViewParams(searchParams);
 
-  const [initializedBaseId, setInitializedBaseId] = useState<string | null>(null);
-  const needsInit = initializedBaseId !== baseId;
-  const isBaseSwitch = needsInit && initializedBaseId !== null;
-  // URL parameters of another base are meaningless; they are never carried over.
-  const initializeFromStoredOrDefault = needsInit && (isBaseSwitch || !urlHasParams);
+  const initializeFromStoredOrDefault = !urlHasParams;
 
   const initialState: IBoxesViewState | undefined = useMemo(() => {
     if (!initializeFromStoredOrDefault) return undefined;
@@ -65,34 +61,39 @@ export function useBoxesViewUrlState(baseId: string) {
 
   const state: IBoxesViewState = initialState ?? urlState;
 
-  useEffect(() => {
-    if (!needsInit) return;
-    if (!initialState) {
-      setInitializedBaseId(baseId);
-      return;
-    }
-    if (getCanonicalQueryString(urlState) === getCanonicalQueryString(initialState)) {
-      setInitializedBaseId(baseId);
-      return;
-    }
-    setSearchParams(serializeBoxesViewState(initialState, searchParams), { replace: true });
-    // Runs again once the URL has changed (searchParams), which completes the initialization.
-  }, [needsInit, initialState, urlState, baseId, searchParams, setSearchParams]);
-
   // Remember the last view of the base. In the render between a base switch via URL and the update
   // of the selected base, the URL does not belong to `baseId` yet.
   const urlBelongsToBase = routeBaseId === undefined || routeBaseId === baseId;
   const canonicalQueryString = getCanonicalQueryString(urlState);
+
   useEffect(() => {
-    if (needsInit || !urlBelongsToBase) return;
+    if (!urlBelongsToBase) return;
+
+    if (initialState) {
+      const initialCanonicalQueryString = getCanonicalQueryString(initialState);
+      writeStoredBoxesViewQuery(baseId, initialCanonicalQueryString);
+      if (canonicalQueryString !== initialCanonicalQueryString) {
+        setSearchParams(serializeBoxesViewState(initialState, searchParams), { replace: true });
+      }
+      return;
+    }
+
     writeStoredBoxesViewQuery(baseId, canonicalQueryString);
-  }, [needsInit, urlBelongsToBase, baseId, canonicalQueryString]);
+  }, [
+    initialState,
+    urlBelongsToBase,
+    baseId,
+    canonicalQueryString,
+    searchParams,
+    setSearchParams,
+  ]);
 
   const write = useCallback(
     (newState: IBoxesViewState, replace: boolean) => {
+      writeStoredBoxesViewQuery(baseId, getCanonicalQueryString(newState));
       setSearchParams(serializeBoxesViewState(newState, searchParams), { replace });
     },
-    [searchParams, setSearchParams],
+    [baseId, searchParams, setSearchParams],
   );
 
   const setFilters = useCallback(
