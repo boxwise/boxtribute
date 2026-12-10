@@ -32,7 +32,7 @@ if (sentryDsn) {
       captureConsoleIntegration({
         levels: ["error"],
       }),
-      Sentry.reactRouterV6BrowserTracingIntegration({
+      Sentry.reactRouterBrowserTracingIntegration({
         useEffect: React.useEffect,
         useLocation,
         useNavigationType,

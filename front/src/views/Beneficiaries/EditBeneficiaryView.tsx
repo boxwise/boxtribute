@@ -6,7 +6,6 @@ import { useAtomValue } from "jotai";
 import { graphql } from "../../../../graphql/graphql";
 import APILoadingIndicator from "components/APILoadingIndicator";
 import { AlertWithoutAction } from "components/Alerts";
-import { MobileBreadcrumbButton } from "components/BreadcrumbNavigation";
 import { useNotification } from "hooks/useNotification";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
@@ -239,10 +238,6 @@ function EditBeneficiaryView() {
 
   return (
     <>
-      <MobileBreadcrumbButton
-        label="Back to Manage Beneficiaries"
-        linkPath={`/bases/${baseId}/beneficiaries`}
-      />
       <Heading mb={4} as="h2">
         <Text as="span" fontWeight="bold">
           {beneficiary.firstName} {beneficiary.lastName}

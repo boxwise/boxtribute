@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import APILoadingIndicator from "components/APILoadingIndicator";
 import { AlertWithoutAction } from "components/Alerts";
-import { MobileBreadcrumbButton } from "components/BreadcrumbNavigation";
 import { useNotification } from "hooks/useNotification";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import {
@@ -69,10 +68,6 @@ function CreateBeneficiaryView() {
 
   return (
     <>
-      <MobileBreadcrumbButton
-        label="Back to Manage Beneficiaries"
-        linkPath={`/bases/${baseId}/beneficiaries`}
-      />
       <Heading fontWeight="bold" mb={4} as="h2">
         Create New Beneficiary
       </Heading>
