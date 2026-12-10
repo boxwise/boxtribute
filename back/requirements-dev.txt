@@ -8,8 +8,8 @@ pytest-cov==7.1.0
 pytest-clarity==1.0.1
 mypy==2.4.1
 types-Flask-Cors==6.0.3.20260712
-types-setuptools==84.2.0.20261122
-types-PyMySQL==1.2.4.20261122
+types-setuptools==84.2.0.20261204
+types-PyMySQL==1.2.4.20261204
 flake8-bugbear==26.11.22
-Faker==40.63.0
+Faker==40.69.0
 freezegun==1.5.5
