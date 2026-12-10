@@ -31,11 +31,14 @@ It needs to be distinguished between changes of dropapp, v2, and/or external ser
 
 In dropapp translation of text has been adopted in some cases inside a table for translation. The issue with this approach is that for every translation a query is required to get the text.
 
-Translations exist for French and Dutch, along with the default English.
+Translations exist for French and Dutch, along with the default English. There's also a translation UI for god users.
 
 Using a browser-translation tool would remove the need to perform any implementation efforts on this end.
 
 User settings are currently configured via dropapp, hence we'd have to consider an extension such that users can set their preferred language.
+
+**Notes**
+- in several places, a translation is being overriden by `$translate['cms_form_submit'] = ...`
 
 ### Auth0
 
@@ -128,6 +131,7 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Set up workflow such that newly added text is auto-extracted (warn about missing translation)
 - Ensure that translation files are shipped with the deployed FE bundle
 - OPTIONAL (extra 20h): integrate TMS (cloud-repo and/or cloud-CI integration)
+    - https://docs.weblate.org/en/latest/formats/i18next.html
 
 **Prepare codebase** (50h)
 - Find all text components in FE code, and wrap them such that they can be extracted and replaced
@@ -143,6 +147,52 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Effective translation updates require a production deploy
 - The app should be reviewed in different languages to catch e.g. alignment or overflow glitches
 
+### Integration diagrams
+
+Both A and B require a synchronization step for dropapp but they have the advantage that text from any modules migrated to v2 will already have its translations.
+
+#### Option A
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, the JSON files are synced with the DB
+
+```mermaid
+flowchart LR
+    fe[v2 FE t-strings]
+    json[i18next JSON]
+    dr[dropapp translate]
+    db[Database]
+    fe -->|extract| json
+    json -->|read| fe
+    db -->|read| dr
+    db -->|export| json
+    json -->|import| db
+```
+
+#### Option B
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, the JSON files are copied and form a look-up
+    - simpler operation than writing a DB migration or running direct DB updates
+
+```mermaid
+flowchart LR
+    fe[v2 FE t-strings]
+    json[i18next JSON]
+    dr[dropapp translate]
+    fe -->|extract| json
+    json -->|read| fe
+    json <-->|sync| dr
+```
+
+#### Option C
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, they're fetched from the v2 API
+    - technically feasible but anti-pattern because translations are bundled in the FE but the API fetches data from the BE
+    - requires loading translations over the network for dropapp
+    - requires additional effort for API implementation in v2
+
 ## Open questions
 
 - [Caveat for react-intl compatibility with React-native](https://formatjs.github.io/docs/guides/runtime-requirements#react-native)
@@ -150,14 +200,14 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 
 ## References
 
-https://phrase.com/blog/posts/react-i18n-best-libraries/
+- https://phrase.com/blog/posts/react-i18n-best-libraries/
 
-https://formatjs.github.io/docs/getting-started/installation#minimal-application
-https://github.com/PhraseApp-Blog/react-i18n-libraries-2022/tree/react-intl
-https://phrase.com/blog/posts/localizing-react-apps-with-i18next
+- https://formatjs.github.io/docs/getting-started/installation#minimal-application
+- https://github.com/PhraseApp-Blog/react-i18n-libraries-2022/tree/react-intl
+- https://phrase.com/blog/posts/localizing-react-apps-with-i18next
 
-https://react.i18next.com/guides/quick-start
-https://react.i18next.com/guides/the-drawbacks-of-other-i18n-solutions#the-drawbacks
-https://react.i18next.com/misc/using-with-icu-format#extend-the-i18n-instance-with-icu-module
-https://github.com/i18next/react-i18next/tree/master/example/react
-https://www.i18next.com/
+- https://react.i18next.com/guides/quick-start
+- https://react.i18next.com/guides/the-drawbacks-of-other-i18n-solutions#the-drawbacks
+- https://react.i18next.com/misc/using-with-icu-format#extend-the-i18n-instance-with-icu-module
+- https://github.com/i18next/react-i18next/tree/master/example/react
+- https://www.i18next.com/
