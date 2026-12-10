@@ -155,11 +155,11 @@ flowchart LR
     json[i18next JSON]
     dr[dropapp translate]
     db[Database]
-    fe-->json: extract
-    json-->fe: reads
-    db-->dr: reads
-    db-->json: export
-    json-->db: import
+    fe -->|extracts| json
+    json -->|reads| fe
+    db -->|reads| dr
+    db -->|exports| json
+    json -->|exports| db
 ```
 
 ## Open questions
