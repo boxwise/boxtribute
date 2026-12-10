@@ -2,8 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { ChakraProvider } from "@chakra-ui/react";
 import { MockedProvider, MockedResponse } from "@apollo/client/testing";
-import { GraphQLError } from "graphql";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { theme } from "@boxtribute/shared-components/utils/theme";
 import App, { RESOLVE_LINK } from "./App";
 
@@ -57,7 +56,7 @@ const stockOverviewData = {
         {
           productName: "shoes",
           categoryId: 1,
-          gender: "Male",
+          gender: "Men",
           boxesCount: 5,
           itemsCount: 10,
           sizeId: 1,
@@ -68,7 +67,7 @@ const stockOverviewData = {
         {
           productName: "shirts",
           categoryId: 2,
-          gender: "Female",
+          gender: "Women",
           boxesCount: 3,
           itemsCount: 6,
           sizeId: 2,
@@ -167,17 +166,9 @@ describe("Shared FE", () => {
   });
 
   it("shows a missing code error message", async () => {
-    renderApp("/", [
-      resolveLinkMock({
-        code: null,
-        result: {
-          data: null,
-          errors: [
-            new GraphQLError("Variable '$code' of non-null type 'String!' must not be null."),
-          ],
-        },
-      }),
-    ]);
+    // No mocks: the query must be skipped entirely when the URL has no code,
+    // otherwise MockedProvider would fail with an unmatched request.
+    renderApp("/", []);
 
     expect(await screen.findByText("The link must contain a code in the URL.")).toBeInTheDocument();
     expect(screen.queryByTestId("pie-chart")).not.toBeInTheDocument();
@@ -189,7 +180,7 @@ describe("Shared FE", () => {
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 boxes");
+    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Category");
     expect(screen.getByText("Category A: 5")).toBeInTheDocument();
     expect(screen.getByText("Category B: 3")).toBeInTheDocument();
     expect(screen.getByText("ORGANIZATION: ORGANISATION ONE")).toBeInTheDocument();
@@ -202,9 +193,11 @@ describe("Shared FE", () => {
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 boxes");
-    expect(screen.getByText("Male: 5")).toBeInTheDocument();
-    expect(screen.getByText("Female: 3")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Gender");
+    });
+    expect(screen.getByText("Men: 5")).toBeInTheDocument();
+    expect(screen.getByText("Women: 3")).toBeInTheDocument();
   });
 
   it("groups by category when srg=cn", async () => {
@@ -213,7 +206,7 @@ describe("Shared FE", () => {
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 boxes");
+    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Category");
     expect(screen.getByText("Category A: 5")).toBeInTheDocument();
     expect(screen.getByText("Category B: 3")).toBeInTheDocument();
   });
@@ -224,20 +217,35 @@ describe("Shared FE", () => {
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 boxes");
+    await waitFor(() => {
+      expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Size");
+    });
     expect(screen.getByText("Size A: 5")).toBeInTheDocument();
     expect(screen.getByText("Size B: 3")).toBeInTheDocument();
   });
 
-  it("groups by location when srg=l", async () => {
+  it("groups by product when srg=p", async () => {
+    renderApp("/?code=abc123&view=stockoverview&srg=p", [
+      resolveLinkMock({ result: { data: { resolveLink: stockOverviewData } } }),
+    ]);
+
+    expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Product");
+    });
+    expect(screen.getByText("shoes: 5")).toBeInTheDocument();
+    expect(screen.getByText("shirts: 3")).toBeInTheDocument();
+  });
+
+  it("falls back to the default category grouping for the removed location option (srg=l)", async () => {
     renderApp("/?code=abc123&view=stockoverview&srg=l", [
       resolveLinkMock({ result: { data: { resolveLink: stockOverviewData } } }),
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 boxes");
-    expect(screen.getByText("Location A: 5")).toBeInTheDocument();
-    expect(screen.getByText("Location B: 3")).toBeInTheDocument();
+    expect(screen.getByTestId("pie-center")).toHaveTextContent("8 by Category");
+    expect(screen.getByText("Category A: 5")).toBeInTheDocument();
+    expect(screen.getByText("Category B: 3")).toBeInTheDocument();
   });
 
   it("shows items count grouped by category when sboi=ic", async () => {
@@ -246,7 +254,7 @@ describe("Shared FE", () => {
     ]);
 
     expect(await screen.findByTestId("pie-chart")).toBeInTheDocument();
-    expect(screen.getByTestId("pie-center")).toHaveTextContent("16 items");
+    expect(screen.getByTestId("pie-center")).toHaveTextContent("16 by Category");
     expect(screen.getByText("Category A: 10")).toBeInTheDocument();
     expect(screen.getByText("Category B: 6")).toBeInTheDocument();
   });

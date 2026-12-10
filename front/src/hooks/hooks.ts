@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
+import { resetHeapIdentity } from "@boxtribute/shared-components/statviz/utils/analytics/heap";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { JWT_ABP, JWT_ROLE } from "utils/constants";
 
@@ -22,7 +23,7 @@ export const useHasPermission = (permission: string): boolean => {
   }, [user, permission]);
 };
 
-// logout handler that redirect the v2 to dropapp related trello: https://trello.com/c/sbIJYHFF
+// Logout handler that redirects v2 to dropapp in order to logout the session there, too
 export const useHandleLogout = () => {
   const { user, logout } = useAuth0();
 
@@ -32,6 +33,7 @@ export const useHandleLogout = () => {
     localStorage.removeItem("reconciliationReceiveLocation");
     // Clear box-creation form input cache.
     localStorage.removeItem("boxCreateFormCache");
+    resetHeapIdentity();
 
     // only redirect in staging and production environments
     if (import.meta.env.FRONT_ENVIRONMENT !== "development") {
@@ -42,32 +44,6 @@ export const useHandleLogout = () => {
     return null;
   };
   return { user, handleLogout };
-};
-
-export const useGetUrlForResourceHelpers = () => {
-  const baseId = useAtomValue(selectedBaseIdAtom);
-  if (baseId == null) {
-    throw new Error("Could not extract baseId from URL");
-  }
-
-  const getBaseRootUrlForCurrentBase = () => `/bases/${baseId}`;
-
-  const getDistroSpotDetailUrlById = (distroSpotId: string) =>
-    `/bases/${baseId}/distributions/spots/${distroSpotId}`;
-
-  const getDistroEventDetailUrlById = (distroEventId: string) =>
-    `/bases/${baseId}/distributions/events/${distroEventId}`;
-
-  const getBoxDetailViewUrlByLabelIdentifier = (labelIdentifier: string) =>
-    `/bases/${baseId}/boxes/${labelIdentifier}`;
-
-  return {
-    getBaseId: () => baseId,
-    getDistroSpotDetailUrlById,
-    getDistroEventDetailUrlById,
-    getBaseRootUrlForCurrentBase,
-    getBoxDetailViewUrlByLabelIdentifier,
-  };
 };
 
 export const useToggle = (initialValue = false) => {

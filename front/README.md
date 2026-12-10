@@ -32,7 +32,7 @@ Please do not forget to run `pnpm install` at the end if you want the FE tools l
 
 ### Linting and Formatting in VSCode
 
-We are using eslint as a linter and prettier as a formatter for the front-end. The configuration of these two is in the [`.prettierrc`-file](../.prettierrc) and the root [`.eslintrc.cjs`-file](../.eslintrc.cjs), respectively. The local [`front/.eslintrc.cjs`](.eslintrc.cjs) file only exists as a wrapper for package-specific dependency resolution. There are two extensions for VSCode ([prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode), [eslint](dbaeumer.vscode-eslint)), which we recommend installing.
+We are using eslint as a linter and prettier as a formatter for the front-end. The configuration of these two is in the [`.prettierrc`-file](../.prettierrc) and the root [`.eslintrc.cjs`-file](../.eslintrc.cjs), respectively. The local [`front/.eslintrc.cjs`](.eslintrc.cjs) file only exists as a wrapper for package-specific dependency resolution. There are two extensions for VSCode ([prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode), [eslint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)), which we recommend installing.
 
 The settings that these extensions are used are already defined in [`.vscode/settings.json`](../.vscode/settings.json).
 
@@ -155,7 +155,7 @@ The following diagram shows the responsibilities of and the relationships among 
 - No index.ts files, besides the entry file for the app
 - Ideally only one component per file
 - Files and folders which export a component/view are written UpperCamelCase, with the same name as the actual exported component/view
-- Other files (like types.ts, helpers.ts etc) and folders (like providers, utilities etc) are written in lowerCamelCase
+- Other files (like types.ts, helpers.ts etc) and folders (like providers, utilities etc) are written in lowerCamelCase. However, file names must not clash on case-insensitive file systems.
 - Config constants should be UPPERCASE_SNAKES
 - GraphQL queries, mutation and subscription **string** have the format UPPERCASE_SNAKES\_<QUERY|MUTATION|SUBSCRIPTION>
 

@@ -1,9 +1,12 @@
 import "regenerator-runtime/runtime";
-import { ReactElement, Suspense, useEffect, useMemo, useRef } from "react";
+import { ReactElement, Suspense, useEffect, useMemo } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";
 import Layout from "components/Layout";
 import Boxes from "views/Boxes/BoxesView";
+import Beneficiaries from "views/Beneficiaries/BeneficiariesView";
+import CreateBeneficiaryView from "views/Beneficiaries/CreateBeneficiaryView";
+import EditBeneficiaryView from "views/Beneficiaries/EditBeneficiaryView";
 import BTBox from "views/Box/BoxView";
 import BoxEditView from "views/BoxEdit/BoxEditView";
 import BoxCreateView from "views/BoxCreate/BoxCreateView";
@@ -26,7 +29,7 @@ import { ErrorBoundary } from "@sentry/react";
 import Dashboard from "@boxtribute/shared-components/statviz/dashboard/Dashboard";
 import ErrorView from "views/ErrorView/ErrorView";
 import { useAtomValue } from "jotai";
-import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { organisationAtom, selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import CreateCustomProductView from "views/CreateCustomProduct/CreateCustomProductView";
 import EditCustomProductView from "views/EditCustomProduct/EditCustomProductView";
 import EditStandardProductView from "views/EditStandardProduct/EditStandardProductView";
@@ -37,6 +40,11 @@ import GuidesOverviewView from "views/Guides/GuidesOverviewView";
 import GuideDetailView from "views/Guides/GuideDetailView";
 import { useAuth0 } from "@auth0/auth0-react";
 import { JWT_ROLE } from "utils/constants";
+import {
+  identifyHeapUser,
+  addHeapUserProperties,
+  resetHeapIdentity,
+} from "@boxtribute/shared-components/statviz/utils/analytics/heap";
 
 type ProtectedRouteProps = {
   component: ReactElement;
@@ -104,11 +112,24 @@ function DropappRedirect({ path }: DropappRedirectProps) {
 function App() {
   const { error, isInitialized } = useLoadAndSetGlobalPreferences();
   const { user } = useAuth0();
+  const organisation = useAtomValue(organisationAtom);
   const roles: string[] = user?.[JWT_ROLE] ?? [];
   const location = useLocation();
-  // For BoxesView to reduce number of expensive Boxes queries
-  // when navigating between boxes and other views.
-  const hasExecutedInitialFetchOfBoxes = useRef(false);
+
+  useEffect(() => {
+    const userId = user?.sub?.replace(/^auth0\|/, ""); // strip prefix
+    const isGod: boolean = user?.[JWT_ROLE]?.includes("boxtribute_god") || false;
+    const organisationName = organisation?.name;
+
+    if (!userId) {
+      resetHeapIdentity();
+      return;
+    }
+
+    identifyHeapUser(userId);
+    if (organisationName)
+      addHeapUserProperties({ organisation: organisationName, is_admin: isGod });
+  }, [user, organisation?.name]);
 
   // store previous location to return to if you are not authorized
   // only store previous location if a base is selected
@@ -152,6 +173,48 @@ function App() {
               }
             />
           </Route>
+          <Route path="beneficiaries">
+            <Route
+              index
+              element={
+                <Protected
+                  component={
+                    <ErrorBoundary
+                      fallback={
+                        <AlertWithoutAction alertText="Could not fetch beneficiaries data! Please try reloading the page." />
+                      }
+                    >
+                      <Suspense fallback={<TableSkeleton />}>
+                        <Beneficiaries />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                  redirectPath={prevLocation}
+                  requiredAbps={["manage_beneficiaries"]}
+                />
+              }
+            />
+            <Route
+              path="create"
+              element={
+                <Protected
+                  component={<CreateBeneficiaryView />}
+                  redirectPath={prevLocation}
+                  requiredAbps={["create_beneficiaries"]}
+                />
+              }
+            />
+            <Route
+              path=":id/edit"
+              element={
+                <Protected
+                  component={<EditBeneficiaryView />}
+                  redirectPath={prevLocation}
+                  requiredAbps={["manage_beneficiaries"]}
+                />
+              }
+            />
+          </Route>
           <Route path="boxes">
             <Route
               index
@@ -164,7 +227,7 @@ function App() {
                       }
                     >
                       <Suspense fallback={<TableSkeleton />}>
-                        <Boxes hasExecutedInitialFetchOfBoxes={hasExecutedInitialFetchOfBoxes} />
+                        <Boxes />
                       </Suspense>
                     </ErrorBoundary>
                   }

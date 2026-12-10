@@ -80,10 +80,9 @@ function HeaderMenuContainer() {
         requiredAbps: [["create_beneficiaries", "register_service_usage"]],
         links: [
           {
-            link: `${oldAppUrlWithBase}&action=people_add`,
+            link: `/bases/${baseId}/beneficiaries/create`,
             name: "Add Beneficiary",
             requiredAbps: ["create_beneficiaries"],
-            external: true,
           },
           {
             link: `${oldAppUrlWithBase}&action=use_service`,
@@ -93,10 +92,9 @@ function HeaderMenuContainer() {
             external: true,
           },
           {
-            link: `${oldAppUrlWithBase}&action=people`,
+            link: `/bases/${baseId}/beneficiaries`,
             name: "Manage Beneficiaries",
             requiredAbps: ["manage_beneficiaries"],
-            external: true,
           },
           {
             link: `${oldAppUrlWithBase}&action=services`,
