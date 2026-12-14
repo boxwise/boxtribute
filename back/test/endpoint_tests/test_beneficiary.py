@@ -1006,6 +1006,22 @@ def _create_beneficiary(client, **overrides):
     return assert_successful_request(client, mutation)
 
 
+def _adjust_input(**overrides):
+    fields = {"baseId": "1", "creditPerAdult": "0", "creditPerChild": "0"}
+    fields.update(overrides)
+    return ", ".join(f"{k}: {v}" for k, v in fields.items())
+
+
+def _adjust_credit(client, **overrides):
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+            updateInput: {{ {_adjust_input(**overrides)} }} ) {{
+                ...on BeneficiariesResult {{
+                    updatedBeneficiaries {{ id balance }}
+                    invalidBeneficiaryIds
+                }} }} }}"""
+    return assert_successful_request(client, mutation)
+
+
 def _transactions(beneficiary_id):
     return list(
         Transaction.select(Transaction.value, Transaction.description)
@@ -1681,31 +1697,21 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
     # Beneficiary 3 has no-dob and no members
     # Beneficiary 6 is adult and has no members
     # Existing balances: 149 for beneficiary 1, 30 for beneficiary 3
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, familyHeadIds: [{beneficiary_id}],
-                   creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
-                    }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        creditPerAdult=10,
+        creditPerChild=1,
+        creditPerFamily=20,
+    )
     assert response == {
         "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149 + 20 + 10}],
         "invalidBeneficiaryIds": [],
     }
 
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id},
-                   creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
-                    }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(
+        client, creditPerAdult=10, creditPerChild=1, creditPerFamily=20
+    )
     assert response == {
         "updatedBeneficiaries": [
             {"id": beneficiary_id, "balance": 179 + 20 + 10},
@@ -1720,17 +1726,14 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
         balance_cap_for_adult=100,
         balance_cap_for_child=100,
     ).where(Base.id == base_id).execute()
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, treatBeneficiaryWithoutDobAsAdult: true,
-                   description: "cycle start",
-                   creditPerAdult: 15, creditPerChild: 1, creditPerFamily: 25
-                    }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(
+        client,
+        treatBeneficiaryWithoutDobAsAdult="true",
+        description='"cycle start"',
+        creditPerAdult=15,
+        creditPerChild=1,
+        creditPerFamily=25,
+    )
     assert response == {
         "updatedBeneficiaries": [
             {"id": beneficiary_id, "balance": 0 + 25 + 15 + 15},
@@ -1747,17 +1750,14 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
 
     # Verify capping
     beneficiary_id = "6"
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, familyHeadIds: [{beneficiary_id}],
-                   description: "special credit",
-                   creditPerAdult: 50, creditPerChild: 10, creditPerFamily: 100
-                    }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        description='"special credit"',
+        creditPerAdult=50,
+        creditPerChild=10,
+        creditPerFamily=100,
+    )
     assert response == {
         "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 100}],
         "invalidBeneficiaryIds": [],
@@ -1783,16 +1783,13 @@ def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_benef
     Base.update(balance_cap_for_adult=50, balance_cap_for_child=50).where(
         Base.id == base_id
     ).execute()
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, familyHeadIds: [{beneficiary_id}],
-                   creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
-                    }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        creditPerAdult=10,
+        creditPerChild=1,
+        creditPerFamily=20,
+    )
     assert response == {
         "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149}],
         "invalidBeneficiaryIds": [],
@@ -1800,14 +1797,7 @@ def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_benef
 
     # Reset without description keeps the plain reset label
     Base.update(reset_balance_at_cycle_start=1).where(Base.id == base_id).execute()
-    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, creditPerAdult: 0, creditPerChild: 0 }} ) {{
-                    ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id balance }}
-                        invalidBeneficiaryIds
-                    }} }} }}"""
-    response = assert_successful_request(client, mutation)
+    response = _adjust_credit(client, creditPerAdult=0, creditPerChild=0)
     beneficiary = next(
         b for b in response["updatedBeneficiaries"] if b["id"] == beneficiary_id
     )
@@ -1830,10 +1820,8 @@ def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_benef
     ],
 )
 def test_adjust_credit_for_beneficiaries_errors(client, overrides, error):
-    inputs = ", ".join(f"{k}: {v}" for k, v in overrides.items())
     mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: 1, {inputs} }} ) {{
+                updateInput: {{ {_adjust_input(**overrides)} }} ) {{
                     __typename
                     }} }}"""
     response = assert_successful_request(client, mutation)
@@ -1843,10 +1831,8 @@ def test_adjust_credit_for_beneficiaries_errors(client, overrides, error):
 def test_adjust_credit_for_beneficiaries_deleted_base(client, mocker, deleted_base):
     base_id = deleted_base["id"]
     mock_user_for_request(mocker, base_ids=[base_id])
+    inputs = _adjust_input(baseId=base_id, creditPerChild=5, creditPerAdult=10)
     mutation = f"""mutation {{ adjustCreditForBeneficiaries(
-                updateInput:
-                {{ baseId: {base_id}, creditPerChild: 5, creditPerAdult: 10}} ) {{
-                    __typename
-                    }} }}"""
+                updateInput: {{ {inputs} }} ) {{ __typename }} }}"""
     response = assert_successful_request(client, mutation)
     assert response == {"__typename": "DeletedBaseError"}
