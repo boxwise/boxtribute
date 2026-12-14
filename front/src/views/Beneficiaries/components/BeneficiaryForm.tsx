@@ -64,7 +64,7 @@ const inputStyle = { border: "2px", borderColor: "black", borderRadius: 0 } as c
 export interface IBeneficiaryFormDetails {
   beneficiaryId: string;
   familyMembers: IFamilyMember[];
-  tokens: number;
+  balance: number;
   transactions: ITransaction[];
   serviceUsages: IServiceUsage[];
   serviceOptions: IDropdownOption[];
@@ -124,7 +124,7 @@ function BeneficiaryForm({
   const submit = (handler: (values: IBeneficiaryFormData) => Promise<void>) =>
     handleSubmit(handler, () => setTabIndex(0));
   const purchases = (details?.transactions ?? []).filter(
-    (transaction) => !!transaction.count && !!transaction.product,
+    (transaction) => !!transaction.amount && !!transaction.product,
   );
   const credits = (details?.transactions ?? []).filter(
     (transaction) => transaction.product === null,
@@ -152,7 +152,7 @@ function BeneficiaryForm({
           )}
           {credits.length > 0 && (
             <Tab fontWeight="bold">
-              {currencyName.toUpperCase()} ({details?.tokens ?? 0})
+              {currencyName.toUpperCase()} ({details?.balance ?? 0})
             </Tab>
           )}
           {purchases.length > 0 && <Tab fontWeight="bold">PURCHASES ({purchases.length})</Tab>}
@@ -344,7 +344,7 @@ function BeneficiaryForm({
               <BalanceTab
                 beneficiaryId={details.beneficiaryId}
                 currencyName={currencyName}
-                balance={details.tokens}
+                balance={details.balance}
                 transactions={credits}
               />
             </TabPanel>

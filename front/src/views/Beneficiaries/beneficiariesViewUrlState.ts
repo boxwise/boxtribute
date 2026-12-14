@@ -36,7 +36,7 @@ export const SORT_BY_TO_BENEFICIARY_SORT_FIELD = {
   gender: "Gender",
   age: "Age",
   groupIdentifier: "GroupIdentifier",
-  tokens: "Tokens",
+  tokens: "Balance",
   lastActiveOn: "LastActiveOn",
   createdOn: "CreatedOn",
   email: "Email",

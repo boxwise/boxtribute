@@ -140,7 +140,7 @@ export const beneficiaryRowsToTableDataTransformer = (
     familyHeadLastName: row.familyHeadLastName,
     isFamilyHead: row.familyHeadId == null,
     groupIdentifier: row.groupIdentifier,
-    tokens: row.tokens ?? 0,
+    balance: row.balance ?? 0,
     tags: (row.tagIds ?? []).flatMap((tagId) => tagsById.get(tagId) ?? []),
     comment: row.comment ?? null,
     lastActiveOn: row.lastActiveOn ? new Date(row.lastActiveOn) : null,
