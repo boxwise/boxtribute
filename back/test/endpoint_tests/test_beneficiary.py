@@ -1754,32 +1754,24 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
                    creditPerAdult: 50, creditPerChild: 10, creditPerFamily: 100
                     }} ) {{
                     ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{
-                            id balance
-                            transactions {{ description value }}
-                        }}
+                        updatedBeneficiaries {{ id balance }}
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
     assert response == {
-        "updatedBeneficiaries": [
-            {
-                "id": beneficiary_id,
-                "balance": 100,
-                "transactions": [
-                    {"description": "", "value": 30},
-                    {
-                        "description": "Reset of remaining balance (cycle start)",
-                        "value": -30,
-                    },
-                    {"description": "cycle start", "value": 40},
-                    # The last credit is: cap - balance (100 - 40)
-                    {"description": "special credit", "value": 60},
-                ],
-            }
-        ],
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 100}],
         "invalidBeneficiaryIds": [],
     }
+    assert _transactions(beneficiary_id) == [
+        {"description": "", "value": 30},
+        {
+            "description": "Reset of remaining balance (cycle start)",
+            "value": -30,
+        },
+        {"description": "cycle start", "value": 40},
+        # The last credit is: cap - balance (100 - 40)
+        {"description": "special credit", "value": 60},
+    ]
 
     # run with familyHeadIds=[2] (family member)
 
@@ -1812,10 +1804,7 @@ def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_benef
                 updateInput:
                 {{ baseId: {base_id}, creditPerAdult: 0, creditPerChild: 0 }} ) {{
                     ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{
-                            id balance
-                            transactions {{ description value }}
-                        }}
+                        updatedBeneficiaries {{ id balance }}
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
@@ -1823,9 +1812,10 @@ def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_benef
         b for b in response["updatedBeneficiaries"] if b["id"] == beneficiary_id
     )
     assert beneficiary["balance"] == 0
-    assert {"description": "Reset of remaining balance", "value": -149} in (
-        beneficiary["transactions"]
-    )
+    assert {
+        "description": "Reset of remaining balance",
+        "value": -149,
+    } in _transactions(beneficiary["id"])
 
 
 @pytest.mark.parametrize(
