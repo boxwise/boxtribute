@@ -1087,7 +1087,6 @@ def adjust_credit_for_beneficiaries(
         )
     ).alias("balance")
     # To do: lock beneficiaries
-    # To do: count family heads themselves as adult/child/no-dob
     beneficiaries = list(
         FamilyHead.select(
             FamilyHead.id,
@@ -1118,7 +1117,11 @@ def adjust_credit_for_beneficiaries(
             {
                 "beneficiary": family_head.id,
                 "amount": 0,
-                "description": f"Reset of remaining balance ({description})",
+                "description": (
+                    "Reset of remaining balance" + f" ({description})"
+                    if description
+                    else ""
+                ),
                 "value": -family_head.balance,
                 "product": None,
                 "created_on": now,
@@ -1128,30 +1131,32 @@ def adjust_credit_for_beneficiaries(
         ]
         for chunk in chunked(balance_resets, BATCH_SIZE):
             Transaction.insert_many(chunk).execute()
+        for family_head in beneficiaries:
+            family_head.balance = 0
 
-    # To do: cap credits; append (capped to maximum) to description
-    # caps = {
-    #     family_head.id: family_head.nr_adults * base.balance_cap_for_adult
-    #     + family_head.nr_children * base.balance_cap_for_child
-    #     + (
-    #         family_head.nr_nodobs * base.balance_cap_for_adult
-    #         if treat_beneficiary_without_dob_as_adult
-    #         else 0
-    #     )
-    #     for family_head in beneficiaries
-    # }
+    # Compute credit caps. Count beneficiaries without DoB as adults
+    caps = {
+        family_head.id: family_head.nr_adults * base.balance_cap_for_adult
+        + family_head.nr_children * base.balance_cap_for_child
+        + family_head.nr_nodobs * base.balance_cap_for_adult
+        for family_head in beneficiaries
+    }
     credit_charges = [
         {
             "beneficiary": family_head.id,
             "amount": 0,
             "description": description,
-            "value": family_head.nr_adults * credit_per_adult
-            + family_head.nr_children * credit_per_child
-            + credit_per_family
-            + (
-                family_head.nr_nodobs * credit_per_adult
-                if treat_beneficiary_without_dob_as_adult
-                else 0
+            # Apply cap while taking existing balance into account
+            "value": min(
+                family_head.nr_adults * credit_per_adult
+                + family_head.nr_children * credit_per_child
+                + credit_per_family
+                + (
+                    family_head.nr_nodobs * credit_per_adult
+                    if treat_beneficiary_without_dob_as_adult
+                    else 0
+                ),
+                caps[family_head.id] - family_head.balance,
             ),
             "product": None,
             "created_on": now,

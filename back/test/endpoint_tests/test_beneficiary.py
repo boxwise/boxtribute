@@ -1715,11 +1715,16 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
         "invalidBeneficiaryIds": [],
     }
 
-    Base.update(reset_balance_at_cycle_start=1).where(Base.id == base_id).execute()
+    Base.update(
+        reset_balance_at_cycle_start=1,
+        balance_cap_for_adult=100,
+        balance_cap_for_child=100,
+    ).where(Base.id == base_id).execute()
     mutation = f"""mutation {{ adjustCreditForBeneficiaries(
                 updateInput:
                 {{ baseId: {base_id}, treatBeneficiaryWithoutDobAsAdult: true,
-                   creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
+                   description: "cycle start",
+                   creditPerAdult: 15, creditPerChild: 1, creditPerFamily: 25
                     }} ) {{
                     ...on BeneficiariesResult {{
                         updatedBeneficiaries {{ id balance }}
@@ -1728,9 +1733,9 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
     response = assert_successful_request(client, mutation)
     assert response == {
         "updatedBeneficiaries": [
-            {"id": beneficiary_id, "balance": 0 + 20 + 10 + 10},
-            {"id": "3", "balance": 0 + 20 + 10},
-            {"id": "6", "balance": 0 + 20 + 10},
+            {"id": beneficiary_id, "balance": 0 + 25 + 15 + 15},
+            {"id": "3", "balance": 0 + 25 + 15},
+            {"id": "6", "balance": 0 + 25 + 15},
         ],
         "invalidBeneficiaryIds": [],
     }
@@ -1738,7 +1743,43 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
                 cyclicCreditPerAdult cyclicCreditPerChild lastModifiedOn } }"""
     response = assert_successful_request(client, query)
     assert response.pop("lastModifiedOn").startswith(today)
-    assert response == {"cyclicCreditPerAdult": 10, "cyclicCreditPerChild": 1}
+    assert response == {"cyclicCreditPerAdult": 15, "cyclicCreditPerChild": 1}
+
+    # Verify capping
+    beneficiary_id = "6"
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput:
+                {{ baseId: {base_id}, familyHeadIds: [{beneficiary_id}],
+                   description: "special credit",
+                   creditPerAdult: 50, creditPerChild: 10, creditPerFamily: 100
+                    }} ) {{
+                    ...on BeneficiariesResult {{
+                        updatedBeneficiaries {{
+                            id balance
+                            transactions {{ description value }}
+                        }}
+                        invalidBeneficiaryIds
+                    }} }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {
+        "updatedBeneficiaries": [
+            {
+                "id": beneficiary_id,
+                "balance": 100,
+                "transactions": [
+                    {"description": "", "value": 30},
+                    {
+                        "description": "Reset of remaining balance (cycle start)",
+                        "value": -30,
+                    },
+                    {"description": "cycle start", "value": 40},
+                    # The last credit is: cap - balance (100 - 40)
+                    {"description": "special credit", "value": 60},
+                ],
+            }
+        ],
+        "invalidBeneficiaryIds": [],
+    }
 
     # run with familyHeadIds=[2] (family member)
 
