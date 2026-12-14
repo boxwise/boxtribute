@@ -1062,9 +1062,11 @@ def adjust_credit_for_beneficiaries(
     credit_per_child,
     family_head_ids=None,
     treat_beneficiary_without_dob_as_adult=False,
-    description="",
-    credit_per_family=0,
+    description=None,
+    credit_per_family=None,
 ):
+    description = description or ""
+    credit_per_family = credit_per_family or 0
     for_all = family_head_ids is None
     FamilyHead = Beneficiary.alias()
     FamilyMember = Beneficiary.alias()
@@ -1129,9 +1131,9 @@ def adjust_credit_for_beneficiaries(
                 family_head.id,
                 -family_head.balance,
                 (
-                    "Reset of remaining balance" + f" ({description})"
+                    f"Reset of remaining balance ({description})"
                     if description
-                    else ""
+                    else "Reset of remaining balance"
                 ),
             )
             for family_head in beneficiaries
@@ -1161,7 +1163,7 @@ def adjust_credit_for_beneficiaries(
                     if treat_beneficiary_without_dob_as_adult
                     else 0
                 ),
-                caps[family_head.id] - family_head.balance,
+                max(0, caps[family_head.id] - family_head.balance),
             ),
             description,
         )

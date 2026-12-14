@@ -1784,6 +1784,79 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
     # run with familyHeadIds=[2] (family member)
 
 
-def test_adjust_credit_for_beneficiaries_errors(client):
-    # validation
-    pass
+def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_beneficiary):
+    base_id = 1
+    beneficiary_id = str(default_beneficiary["id"])
+    # Beneficiary 1 has balance 149; with caps of 50 the family cap is 2*50
+    Base.update(balance_cap_for_adult=50, balance_cap_for_child=50).where(
+        Base.id == base_id
+    ).execute()
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput:
+                {{ baseId: {base_id}, familyHeadIds: [{beneficiary_id}],
+                   creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
+                    }} ) {{
+                    ...on BeneficiariesResult {{
+                        updatedBeneficiaries {{ id balance }}
+                        invalidBeneficiaryIds
+                    }} }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149}],
+        "invalidBeneficiaryIds": [],
+    }
+
+    # Reset without description keeps the plain reset label
+    Base.update(reset_balance_at_cycle_start=1).where(Base.id == base_id).execute()
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput:
+                {{ baseId: {base_id}, creditPerAdult: 0, creditPerChild: 0 }} ) {{
+                    ...on BeneficiariesResult {{
+                        updatedBeneficiaries {{
+                            id balance
+                            transactions {{ description value }}
+                        }}
+                        invalidBeneficiaryIds
+                    }} }} }}"""
+    response = assert_successful_request(client, mutation)
+    beneficiary = next(
+        b for b in response["updatedBeneficiaries"] if b["id"] == beneficiary_id
+    )
+    assert beneficiary["balance"] == 0
+    assert {"description": "Reset of remaining balance", "value": -149} in (
+        beneficiary["transactions"]
+    )
+
+
+@pytest.mark.parametrize(
+    "overrides,error",
+    [
+        ({"creditPerChild": 0, "creditPerAdult": -1}, "InvalidCreditError"),
+        ({"creditPerChild": -1, "creditPerAdult": 0}, "InvalidCreditError"),
+        (
+            {"creditPerFamily": -1, "creditPerAdult": 0, "creditPerChild": 0},
+            "InvalidCreditError",
+        ),
+    ],
+)
+def test_adjust_credit_for_beneficiaries_errors(client, overrides, error):
+    inputs = ", ".join(f"{k}: {v}" for k, v in overrides.items())
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput:
+                {{ baseId: 1, {inputs} }} ) {{
+                    __typename
+                    }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {"__typename": error}
+
+
+def test_adjust_credit_for_beneficiaries_deleted_base(client, mocker, deleted_base):
+    base_id = deleted_base["id"]
+    mock_user_for_request(mocker, base_ids=[base_id])
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput:
+                {{ baseId: {base_id}, creditPerChild: 5, creditPerAdult: 10}} ) {{
+                    __typename
+                    }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {"__typename": "DeletedBaseError"}
