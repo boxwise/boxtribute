@@ -291,6 +291,26 @@ def _lock_beneficiaries(ids):
     )
 
 
+def _lock_balances(ids):
+    """Return a dict of the current balance of each given beneficiary, computed with a
+    locking read so that it includes all committed transactions. Must be called inside
+    `db.database.atomic()`, after the beneficiaries have been locked.
+    """
+    ids = list(ids)
+    if not ids:
+        return {}
+    sums = dict(
+        Transaction.select(Transaction.beneficiary, fn.SUM(Transaction.value))
+        .where(Transaction.beneficiary << ids)
+        .group_by(Transaction.beneficiary)
+        .for_update()
+        .tuples()
+    )
+    return {
+        beneficiary_id: int(sums.get(beneficiary_id) or 0) for beneficiary_id in ids
+    }
+
+
 def _update_tags(*, user_id, beneficiary_id, tag_ids, now):
     """Compare the beneficiary's assigned tags and the given tag IDs. Un-assign tags
     that are not in the given set, and assign tags that are not yet assigned.
@@ -379,17 +399,10 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
     """
     with db.database.atomic():
         _lock_beneficiaries([*source_ids, target_id])
-        # Locking read so that the sums include all committed transactions
         balances = {
-            beneficiary_id: int(total)
-            for beneficiary_id, total in Transaction.select(
-                Transaction.beneficiary, fn.SUM(Transaction.value)
-            )
-            .where(Transaction.beneficiary << list(source_ids))
-            .group_by(Transaction.beneficiary)
-            .for_update()
-            .tuples()
-            if total
+            beneficiary_id: balance
+            for beneficiary_id, balance in _lock_balances(source_ids).items()
+            if balance
         }
 
         def transaction(beneficiary_id, value):
@@ -1088,23 +1101,18 @@ def adjust_credit_for_beneficiaries(
     with db.database.atomic():
         # Lock family heads before reading balances, so concurrent transactions
         # cannot change them between the read and the inserts below
-        _lock_beneficiaries(
-            [
-                family_head.id
-                for family_head in FamilyHead.select(FamilyHead.id)
-                .join(FamilyMember, JOIN.LEFT_OUTER, on=family_member_join)
-                .where(*conditions)
-                .distinct()
-            ]
-        )
+        head_ids = [
+            family_head.id
+            for family_head in FamilyHead.select(FamilyHead.id)
+            .join(FamilyMember, JOIN.LEFT_OUTER, on=family_member_join)
+            .where(*conditions)
+            .distinct()
+        ]
+        _lock_beneficiaries(head_ids)
+        balances = _lock_balances(head_ids)
 
-        # Get family heads incl. number of adults, number of children, current balance
+        # Get family heads incl. number of adults and children, and no-DoB members
         age = compute_age(FamilyMember.date_of_birth)
-        balance = (
-            Transaction.select(fn.COALESCE(fn.SUM(Transaction.value), 0)).where(
-                Transaction.beneficiary == FamilyHead.id
-            )
-        ).alias("balance")
         beneficiaries = list(
             FamilyHead.select(
                 FamilyHead.id,
@@ -1113,15 +1121,17 @@ def adjust_credit_for_beneficiaries(
                 fn.SUM(fn.IF(FamilyMember.date_of_birth.is_null(), 1, 0)).alias(
                     "nr_nodobs"
                 ),
-                balance,
             )
             .left_outer_join(FamilyMember, on=family_member_join)
-            .where(*conditions)
+            .where(*conditions, FamilyHead.id << head_ids)
             .group_by(FamilyHead.id)
+            .for_update()
             .objects()
             .execute()
             .iterator()
         )
+        for family_head in beneficiaries:
+            family_head.balance = balances[family_head.id]
 
         def transaction(beneficiary_id, value, description):
             return dict(
