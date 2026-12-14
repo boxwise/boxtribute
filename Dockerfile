@@ -1,5 +1,5 @@
 # Node version should match that of your production environment.
-FROM node:22.23.4 AS base
+FROM node:22.24.0 AS base
 
 # pnpm version is set in the packageManager attribute
 # of the package.json file
