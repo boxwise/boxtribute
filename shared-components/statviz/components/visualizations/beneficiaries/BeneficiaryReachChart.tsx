@@ -84,7 +84,7 @@ export default function BeneficiaryReachChart({
       }
       // Gender filter
       if (genders.length > 0) {
-        if (!genders.includes(info.gender)) return;
+        if (info.gender === null || !genders.includes(info.gender)) return;
       }
       filteredBeneIds.add(id);
     });

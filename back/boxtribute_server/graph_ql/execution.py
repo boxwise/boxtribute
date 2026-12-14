@@ -11,6 +11,7 @@ from .loaders import (
     BaseLoader,
     BoxLoader,
     FamilyHeadForBeneficiaryLoader,
+    FamilyMembersForBeneficiaryLoader,
     HistoryForBoxLoader,
     InstockCountForBaseLoader,
     InstockItemsCountForProductLoader,
@@ -21,6 +22,9 @@ from .loaders import (
     ProductLoader,
     QrCodeLoader,
     ResourcesForTagLoader,
+    ServiceLoader,
+    ServicesForBaseLoader,
+    ServiceUsagesForBeneficiaryLoader,
     ShipmentDetailAutoMatchingLoader,
     ShipmentDetailForBoxLoader,
     ShipmentDetailsForShipmentLoader,
@@ -41,6 +45,7 @@ from .loaders import (
     TransferItemsCountForProductLoader,
     UnitLoader,
     UnitsForDimensionLoader,
+    UsageStatisticsForServiceLoader,
     UserLoader,
 )
 
@@ -72,6 +77,7 @@ def execute_async(*, schema, introspection=None, data=None, check_beta_level=Fal
             "base_loader": BaseLoader(),
             "box_loader": BoxLoader(),
             "family_heads_for_beneficiary_loader": FamilyHeadForBeneficiaryLoader(),
+            "family_members_for_beneficiary_loader": FamilyMembersForBeneficiaryLoader(),  # noqa
             "history_for_box_loader": HistoryForBoxLoader(),
             "instock_boxes_count_for_base_loader": InstockCountForBaseLoader(),
             "instock_items_count_for_base_loader": InstockCountForBaseLoader(count_boxes=False),  # noqa
@@ -84,6 +90,9 @@ def execute_async(*, schema, introspection=None, data=None, check_beta_level=Fal
             "product_loader": ProductLoader(),
             "qr_code_loader": QrCodeLoader(),
             "resources_for_tag_loader": ResourcesForTagLoader(),
+            "service_loader": ServiceLoader(),
+            "service_usages_for_beneficiary_loader": ServiceUsagesForBeneficiaryLoader(),  # noqa
+            "services_for_base_loader": ServicesForBaseLoader(),
             "shipment_detail_auto_matching_loader": ShipmentDetailAutoMatchingLoader(),
             "shipment_detail_for_box_loader": ShipmentDetailForBoxLoader(),
             "shipment_details_for_shipment_loader": ShipmentDetailsForShipmentLoader(),
@@ -103,6 +112,7 @@ def execute_async(*, schema, introspection=None, data=None, check_beta_level=Fal
             "transfer_agreement_loader": TransferAgreementLoader(),
             "units_for_dimension_loader": UnitsForDimensionLoader(),
             "unit_loader": UnitLoader(),
+            "usage_statistics_for_service_loader": UsageStatisticsForServiceLoader(),  # noqa
             "user_loader": UserLoader(),
             # fmt: on
         }

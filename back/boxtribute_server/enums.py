@@ -5,37 +5,7 @@ Remember to adjust graph_ql/enums.py when adding a new class here.
 import enum
 
 
-class DistributionEventsTrackingGroupState(enum.IntEnum):
-    InProgress = 1
-    Completed = enum.auto()
-
-
-class DistributionEventState(enum.IntEnum):
-    Planning = 1
-    Packing = enum.auto()
-    OnDistro = enum.auto()
-    ReturnedFromDistribution = enum.auto()
-    ReturnTrackingInProgress = enum.auto()
-    Completed = enum.auto()
-
-
-class DistributionEventTrackingFlowDirection(enum.IntEnum):
-    In = 1
-    Out = enum.auto()
-    # Internal = enum.auto()
-    BackToBox = enum.auto()
-
-
-class PackingListEntryState(enum.IntEnum):
-    NotStarted = 1
-    PackingInProgress = enum.auto()
-    Packed = enum.auto()
-
-
 class LocationType(enum.Enum):
-    """Indiciates which concrete type (classic Location, Distribution Spot, etc)
-    a Location is."""
-
     ClassicLocation = "Warehouse"
     DistributionSpot = "MapDistroSpot"
 
@@ -117,6 +87,8 @@ class Language(enum.IntEnum):
     ln = enum.auto()
     so = enum.auto()
     prs = enum.auto()
+    it = enum.auto()
+    tr = enum.auto()
 
 
 class HumanGender(enum.Enum):
@@ -168,6 +140,8 @@ class ShareableView(enum.IntEnum):
 
 class BoxSortField(enum.IntEnum):
     LabelIdentifier = 1
+    LastModifiedOn = enum.auto()
+    State = enum.auto()
     ProductName = enum.auto()
     CategoryName = enum.auto()
     ProductGender = enum.auto()
@@ -177,3 +151,19 @@ class BoxSortField(enum.IntEnum):
     MonetaryValue = enum.auto()
     LocationName = enum.auto()
     Comment = enum.auto()
+    Age = enum.auto()
+
+
+class BeneficiarySortField(enum.IntEnum):
+    LastName = 1
+    FirstName = enum.auto()
+    Gender = enum.auto()
+    Age = enum.auto()
+    GroupIdentifier = enum.auto()
+    Tokens = enum.auto()
+    LastActiveOn = enum.auto()
+    CreatedOn = enum.auto()
+    Email = enum.auto()
+    Phone = enum.auto()
+    CustomTextField1 = enum.auto()
+    CustomTextField2 = enum.auto()

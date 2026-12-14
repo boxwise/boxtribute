@@ -30,10 +30,15 @@ def test_organisation_query(
                 organisation(id: "{organisation_id}") {{
                     id
                     name
-                    bases {{ id name beneficiaries {{ totalCount }} }}
+                    bases {{ id name familyHeads {{ id }} }}
                 }}
             }}"""
     response = assert_forbidden_request(client, query, verify_response=False)
+    family_head_ids = [
+        {"id": str(b["id"])}
+        for b in default_beneficiaries
+        if b.get("family_head") is None
+    ]
     assert response.json["data"]["organisation"] == {
         "id": organisation_id,
         "name": default_organisation["name"],
@@ -41,12 +46,12 @@ def test_organisation_query(
             {
                 "id": str(default_bases[0]["id"]),
                 "name": default_bases[0]["name"],
-                "beneficiaries": {"totalCount": len(default_beneficiaries)},
+                "familyHeads": family_head_ids,
             },
             {
                 "id": str(default_bases[1]["id"]),
                 "name": default_bases[1]["name"],
-                "beneficiaries": None,
+                "familyHeads": None,
             },
         ],
     }
@@ -57,7 +62,7 @@ def test_organisation_query(
     query = f"""query {{
                 organisation(id: "{organisation_id}") {{
                     id
-                    bases {{ id name beneficiaries {{ totalCount }} }}
+                    bases {{ id name familyHeads {{ id }} }}
                 }}
             }}"""
     response = assert_forbidden_request(
@@ -66,7 +71,7 @@ def test_organisation_query(
     assert response.json["data"]["organisation"] == {
         "id": organisation_id,
         "bases": [
-            {"id": str(base["id"]), "name": base["name"], "beneficiaries": None}
+            {"id": str(base["id"]), "name": base["name"], "familyHeads": None}
             for base in [default_bases[2], default_bases[3]]
         ],
     }

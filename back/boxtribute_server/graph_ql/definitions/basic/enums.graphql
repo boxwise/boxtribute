@@ -86,6 +86,8 @@ enum Language {
   ln
   so
   prs
+  it
+  tr
 }
 
 enum TransferAgreementState {
@@ -142,38 +144,10 @@ enum BeneficiaryReachType {
   Checkout
 }
 
-"""
-TODO: Add description here once specs are final/confirmed
-"""
-enum DistributionEventState {
-  Planning
-  Packing
-  OnDistro
-  ReturnedFromDistribution
-  ReturnTrackingInProgress
-  Completed
-}
-
-enum DistributionEventTrackingFlowDirection {
-  In
-  Out
-  # Internal
-  BackToBox
-}
-
-enum DistributionEventsTrackingGroupState {
-  InProgress
-  Completed
-}
-
-enum PackingListEntryState {
-  NotStarted
-  PackingInProgress
-  Packed
-}
-
 enum BoxSortField {
   LabelIdentifier
+  LastModifiedOn
+  State
   ProductName
   CategoryName
   ProductGender
@@ -183,4 +157,21 @@ enum BoxSortField {
   MonetaryValue
   LocationName
   Comment
+  Age
+}
+
+enum BeneficiarySortField {
+  " The last name of the family head, or of the beneficiary if they're a family head themselves "
+  LastName
+  FirstName
+  Gender
+  Age
+  GroupIdentifier
+  Tokens
+  LastActiveOn
+  CreatedOn
+  Email
+  Phone
+  CustomTextField1
+  CustomTextField2
 }

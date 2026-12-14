@@ -287,7 +287,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 1 can additionally access BoxCreate/ScanBox pages
-    current_user._max_beta_level = 1
+    max_beta_level = 1
+    current_user._max_beta_level = max_beta_level
     for mutation in [
         "createShipment",
         "deleteProduct",
@@ -305,7 +306,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 2 can additionally access Transfers pages
-    current_user._max_beta_level = 2
+    max_beta_level = 2
+    current_user._max_beta_level = max_beta_level
     for mutation in ["deleteBoxes", "deleteProduct", "createTag", "createBeneficiary"]:
         payload = f"mutation {{ {mutation} }}"
         assert not check_user_beta_level(payload, current_user=current_user)
@@ -317,7 +319,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 3 can create shareable link, and execute Box bulk actions
-    current_user._max_beta_level = 3
+    max_beta_level = 3
+    current_user._max_beta_level = max_beta_level
     for mutation in ["deleteProduct", "createTag", "createBeneficiary"]:
         payload = f"mutation {{ {mutation} }}"
         assert not check_user_beta_level(payload, current_user=current_user)
@@ -329,7 +332,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 4 can additionally access Product pages
-    current_user._max_beta_level = 4
+    max_beta_level = 4
+    current_user._max_beta_level = max_beta_level
     for mutation in [
         "createTag",
         "createBeneficiary",
@@ -345,11 +349,8 @@ def test_check_user_beta_level():
         "query { base(id: 1) { name } }", current_user=current_user
     )
 
-    # Level 7 is the default, hence users with unknown level have the same permissions
+    # Level 8 is the default, hence users with unknown level have the same permissions
     current_user._max_beta_level = 50
-    for mutation in ["createBeneficiary", "updateBeneficiary"]:
-        payload = f"mutation {{ {mutation} }}"
-        assert not check_user_beta_level(payload, current_user=current_user)
     for mutation in MUTATIONS_FOR_BETA_LEVEL[DEFAULT_MAX_BETA_LEVEL]:
         payload = f"mutation {{ {mutation} }}"
         assert check_user_beta_level(payload, current_user=current_user)
@@ -361,7 +362,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 5 can additionally run tag mutations
-    current_user._max_beta_level = 5
+    max_beta_level = 5
+    current_user._max_beta_level = max_beta_level
     for mutation in ["createBeneficiary", "createBeneficiaries"]:
         payload = f"mutation {{ {mutation} }}"
         assert not check_user_beta_level(payload, current_user=current_user)
@@ -373,7 +375,8 @@ def test_check_user_beta_level():
     )
 
     # User with level 6 can additionally run bulk mutations
-    current_user._max_beta_level = 6
+    max_beta_level = 6
+    current_user._max_beta_level = max_beta_level
     for mutation in ["createBeneficiary", "updateBeneficiary"]:
         payload = f"mutation {{ {mutation} }}"
         assert not check_user_beta_level(payload, current_user=current_user)
@@ -410,10 +413,21 @@ def test_check_user_beta_level():
     )
 
     # User with level 7 has the same permissions as level 6
-    current_user._max_beta_level = 7
+    max_beta_level = 7
+    current_user._max_beta_level = max_beta_level
     for mutation in ["createBeneficiary", "updateBeneficiary"]:
         payload = f"mutation {{ {mutation} }}"
         assert not check_user_beta_level(payload, current_user=current_user)
+    for mutation in MUTATIONS_FOR_BETA_LEVEL[max_beta_level]:
+        payload = f"mutation {{ {mutation} }}"
+        assert check_user_beta_level(payload, current_user=current_user)
+    assert check_user_beta_level(
+        "query { base(id: 1) { name } }", current_user=current_user
+    )
+
+    # User with level 8 can additionally run beneficiary management mutations
+    max_beta_level = 8
+    current_user._max_beta_level = max_beta_level
     for mutation in MUTATIONS_FOR_BETA_LEVEL[max_beta_level]:
         payload = f"mutation {{ {mutation} }}"
         assert check_user_beta_level(payload, current_user=current_user)

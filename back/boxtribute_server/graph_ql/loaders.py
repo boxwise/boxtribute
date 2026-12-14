@@ -20,6 +20,8 @@ from ..models.definitions.organisation import Organisation
 from ..models.definitions.product import Product
 from ..models.definitions.product_category import ProductCategory
 from ..models.definitions.qr_code import QrCode
+from ..models.definitions.service import Service
+from ..models.definitions.services_relation import ServicesRelation
 from ..models.definitions.shipment import Shipment
 from ..models.definitions.shipment_detail import ShipmentDetail
 from ..models.definitions.size import Size
@@ -720,7 +722,7 @@ class ShipmentDetailAutoMatchingLoader(DataLoader):
 
 class ResourcesForTagLoader(DataLoader):
     async def batch_load_fn(self, tag_ids):
-        authorize(permission="tag_relation:read")
+        authorize(permission="tags_relation:read")
 
         # Get all tag relations and resources for the requested tags
         relations = (
@@ -764,7 +766,7 @@ class ResourcesForTagLoader(DataLoader):
 
 class TagLastUsedOnLoader(DataLoader):
     async def batch_load_fn(self, tag_ids):
-        authorize(permission="tag_relation:read")
+        authorize(permission="tags_relation:read")
 
         relations = (
             TagsRelation.select(
@@ -808,15 +810,108 @@ class TransactionsForBeneficiaryLoader(DataLoader):
         return [transactions.get(i, []) for i in beneficiary_ids]
 
 
+class ServicesForBaseLoader(DataLoader):
+    async def batch_load_fn(self, base_ids):
+        services = defaultdict(list)
+        for service in (
+            Service.select()
+            .where(
+                Service.base << base_ids,
+                authorized_bases_filter(Service),
+                Service.deleted_on.is_null(),
+            )
+            .order_by(Service.id)
+        ):
+            services[service.base_id].append(service)
+        return [services.get(i, []) for i in base_ids]
+
+
+class ServiceLoader(DataLoader):
+    async def batch_load_fn(self, service_ids):
+        services = {
+            service.id: service
+            for service in Service.select().where(
+                Service.id << service_ids, authorized_bases_filter(Service)
+            )
+        }
+        return [services.get(i) for i in service_ids]
+
+
+class ServiceUsagesForBeneficiaryLoader(DataLoader):
+    async def batch_load_fn(self, beneficiary_ids):
+        authorize(permission="services_relation:read")
+        usages = defaultdict(list)
+        for usage in (
+            ServicesRelation.select()
+            .where(ServicesRelation.beneficiary << beneficiary_ids)
+            .order_by(ServicesRelation.created_on, ServicesRelation.id)
+        ):
+            usages[usage.beneficiary_id].append(usage)
+        return [usages.get(i, []) for i in beneficiary_ids]
+
+
+class UsageStatisticsForServiceLoader(DataLoader):
+    """Load total usage, unique usage (number of distinct beneficiaries), and date of
+    last usage for each service.
+    """
+
+    async def batch_load_fn(self, service_ids):
+        authorize(permission="services_relation:read")
+        statistics = {
+            row["service"]: row
+            for row in ServicesRelation.select(
+                ServicesRelation.service,
+                fn.COUNT(ServicesRelation.id).alias("total_usage"),
+                fn.COUNT(ServicesRelation.beneficiary.distinct()).alias("unique_usage"),
+                fn.MAX(ServicesRelation.created_on).alias("last_used_on"),
+            )
+            .where(ServicesRelation.service << service_ids)
+            .group_by(ServicesRelation.service)
+            .dicts()
+        }
+        empty = {"total_usage": 0, "unique_usage": 0, "last_used_on": None}
+        return [statistics.get(i, empty) for i in service_ids]
+
+
 class FamilyHeadForBeneficiaryLoader(DataLoader):
     async def batch_load_fn(self, family_head_ids):
         family_heads = {
             b.id: b
             for b in Beneficiary.select()
-            .where(Beneficiary.id << family_head_ids)
+            .where(
+                Beneficiary.id << family_head_ids,
+                authorized_bases_filter(Beneficiary),
+            )
             .iterator()
         }
         return [family_heads.get(i) for i in family_head_ids]
+
+
+class FamilyMembersForBeneficiaryLoader(DataLoader):
+    async def batch_load_fn(self, beneficiary_ids):
+        family_keys = {
+            b.id: b.family_head_id or b.id
+            for b in Beneficiary.select(Beneficiary.id, Beneficiary.family_head)
+            .where(Beneficiary.id << beneficiary_ids)
+            .iterator()
+        }
+        family_head_ids = list(set(family_keys.values()))
+        FamilyMember = Beneficiary.alias()
+        members = defaultdict(list)
+        for m in (
+            FamilyMember.select()
+            .where(
+                authorized_bases_filter(FamilyMember, permission="beneficiary:read"),
+                (FamilyMember.family_head << family_head_ids)
+                | (FamilyMember.id << family_head_ids),
+            )
+            .order_by(FamilyMember.id)
+        ):
+            members[m.family_head_id or m.id].append(m)
+        return [
+            [m for m in members.get(family_keys.get(i), []) if m.id != i]
+            for i in beneficiary_ids
+        ]
 
 
 class LanguagesForBeneficiaryLoader(DataLoader):

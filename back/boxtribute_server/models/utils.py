@@ -23,6 +23,7 @@ RANDOM_SEQUENCE_GENERATION_ATTEMPTS = 10
 
 HISTORY_CREATION_MESSAGE = "Record created"
 HISTORY_DELETION_MESSAGE = "Record deleted"
+HISTORY_RECOVER_MESSAGE = "Record recovered"
 
 
 def utcnow():
@@ -58,9 +59,6 @@ def format_sql(query):
     return raw_query % tuple(params)
 
 
-today = date.today()
-
-
 def compute_age(date_of_birth):
     """Compute today's age given a person's date of birth."""
     if date_of_birth is None:
@@ -68,7 +66,9 @@ def compute_age(date_of_birth):
 
     if isinstance(date_of_birth, DateField):
         # https://dev.mysql.com/doc/refman/8.0/en/date-calculations.html
-        return fn.TIMESTAMPDIFF(SQL("YEAR"), date_of_birth, today.strftime("%Y-%m-%d"))
+        return fn.TIMESTAMPDIFF(SQL("YEAR"), date_of_birth, fn.CURDATE())
+
+    today = date.today()
 
     # `date_of_birth` is a datetime.date instance.
     # Subtract 1 if current day is before birthday in current year
@@ -77,6 +77,19 @@ def compute_age(date_of_birth):
         - date_of_birth.year
         - ((today.month, today.day) < (date_of_birth.month, date_of_birth.day))
     )
+
+
+def compute_age_in_days(date_of_birth):
+    """Compute today's age (in days) given a person's date of birth."""
+    if date_of_birth is None:
+        return
+
+    if isinstance(date_of_birth, DateField):
+        # https://dev.mysql.com/doc/refman/8.0/en/date-calculations.html
+        return fn.DATEDIFF(fn.CURDATE(), date_of_birth)
+
+    # `date_of_birth` is a datetime.date instance.
+    return (date.today() - date_of_birth).days
 
 
 def save_creation_to_history(f):
@@ -169,18 +182,20 @@ def save_update_to_history(*, id_field_name="id", fields):
             else:
                 now = utcnow()
                 kwargs["now"] = now
-            result = f(*args, **kwargs)
-            # Skip creating history entry if e.g. UserError returned
-            if not isinstance(result, Model):
-                return result
 
-            entries = create_history_entries(
-                old_resource=old_resource,
-                new_resource=result,
-                fields=fields,
-                change_date=now,
-            )
+            # Prevent partial writes if f or the history creation fails
             with DbChangeHistory._meta.database.atomic():
+                result = f(*args, **kwargs)
+                # Skip creating history entry if e.g. UserError returned
+                if not isinstance(result, Model):
+                    return result
+
+                entries = create_history_entries(
+                    old_resource=old_resource,
+                    new_resource=result,
+                    fields=fields,
+                    change_date=now,
+                )
                 DbChangeHistory.bulk_create(entries, batch_size=BATCH_SIZE)
                 if entries:
                     result.last_modified_on = now
@@ -222,7 +237,10 @@ def create_history_entries(*, old_resource, new_resource, fields, change_date):
         entry.ip = None
         entry.change_date = change_date
 
-        if issubclass(field_class, EnumCharField):
+        if model.__name__ == "Beneficiary" and field_name == "gender":
+            old_value = "" if old_value is None else old_value.value
+            new_value = "" if new_value is None else new_value.value
+        elif issubclass(field_class, EnumCharField):
             old_value = old_value.value
             new_value = new_value.value
 
