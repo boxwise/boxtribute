@@ -324,6 +324,12 @@ def test_update_non_existent_resource(client, operation, mutation_input, field):
             "...on ResourceDoesNotExistError { name id }",
             {"name": "Beneficiary", "id": "0"},
         ],
+        [
+            "adjustCreditForBeneficiaries",
+            "updateInput: { baseId: 0, creditPerAdult: 1, creditPerChild: 1 }",
+            "...on UnauthorizedForBaseError { id name organisationName }",
+            {"id": "0", "name": "", "organisationName": ""},
+        ],
         # Test case 4.2.5
         [
             "updateTag",
