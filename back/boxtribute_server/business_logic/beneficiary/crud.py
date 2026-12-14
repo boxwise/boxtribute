@@ -1111,22 +1111,29 @@ def adjust_credit_for_beneficiaries(
         .iterator()
     )
 
+    def transaction(beneficiary_id, value, description):
+        return dict(
+            beneficiary=beneficiary_id,
+            amount=0,
+            description=description,
+            value=value,
+            product=None,
+            created_on=now,
+            created_by=user_id,
+        )
+
     now = utcnow()
     if for_all and base.reset_balance_at_cycle_start:
         balance_resets = [
-            {
-                "beneficiary": family_head.id,
-                "amount": 0,
-                "description": (
+            transaction(
+                family_head.id,
+                -family_head.balance,
+                (
                     "Reset of remaining balance" + f" ({description})"
                     if description
                     else ""
                 ),
-                "value": -family_head.balance,
-                "product": None,
-                "created_on": now,
-                "created_by": user_id,
-            }
+            )
             for family_head in beneficiaries
         ]
         for chunk in chunked(balance_resets, BATCH_SIZE):
@@ -1142,12 +1149,10 @@ def adjust_credit_for_beneficiaries(
         for family_head in beneficiaries
     }
     credit_charges = [
-        {
-            "beneficiary": family_head.id,
-            "amount": 0,
-            "description": description,
+        transaction(
+            family_head.id,
             # Apply cap while taking existing balance into account
-            "value": min(
+            min(
                 family_head.nr_adults * credit_per_adult
                 + family_head.nr_children * credit_per_child
                 + credit_per_family
@@ -1158,10 +1163,8 @@ def adjust_credit_for_beneficiaries(
                 ),
                 caps[family_head.id] - family_head.balance,
             ),
-            "product": None,
-            "created_on": now,
-            "created_by": user_id,
-        }
+            description,
+        )
         for family_head in beneficiaries
     ]
     for chunk in chunked(credit_charges, BATCH_SIZE):
