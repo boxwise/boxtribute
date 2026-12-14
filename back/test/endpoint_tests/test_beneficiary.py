@@ -1726,14 +1726,14 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
-    # assert response == {
-    #     "updatedBeneficiaries": [
-    #         {"id": beneficiary_id, "balance": 0 + 20 + 10 + 10},
-    #         {"id": "3", "balance": 0 + 20 + 10},
-    #         {"id": "6", "balance": 0 + 20 + 10},
-    #     ],
-    #     "invalidBeneficiaryIds": [],
-    # }
+    assert response == {
+        "updatedBeneficiaries": [
+            {"id": beneficiary_id, "balance": 0 + 20 + 10 + 10},
+            {"id": "3", "balance": 0 + 20 + 10},
+            {"id": "6", "balance": 0 + 20 + 10},
+        ],
+        "invalidBeneficiaryIds": [],
+    }
     query = """query { base(id: 1) {
                 cyclicCreditPerAdult cyclicCreditPerChild lastModifiedOn } }"""
     response = assert_successful_request(client, query)

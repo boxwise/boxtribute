@@ -1093,7 +1093,9 @@ def adjust_credit_for_beneficiaries(
             FamilyHead.id,
             fn.SUM(fn.IF(age < base.adult_age, 1, 0)).alias("nr_children"),
             fn.SUM(fn.IF(age >= base.adult_age, 1, 0)).alias("nr_adults"),
-            fn.COUNT(FamilyMember.date_of_birth.is_null()).alias("nr_nodobs"),
+            fn.SUM(fn.IF(FamilyMember.date_of_birth.is_null(), 1, 0)).alias(
+                "nr_nodobs"
+            ),
             balance,
         )
         .left_outer_join(
