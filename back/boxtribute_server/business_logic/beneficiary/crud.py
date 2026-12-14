@@ -7,7 +7,7 @@ from peewee import JOIN, SQL, chunked, fn
 
 from ...authz import authorized_bases_filter
 from ...db import db
-from ...enums import BeneficiarySortField, HumanGender, TaggableObjectType
+from ...enums import BeneficiarySortField, TaggableObjectType
 from ...errors import DeletedBase, ResourceDoesNotExist
 from ...exceptions import InvalidBeneficiaryImport
 from ...graph_ql.filtering import derive_beneficiary_filter
@@ -41,7 +41,7 @@ from ..tag.crud import unassign_tags_from_resources
 # Marker to distinguish a field that is not passed from an explicit null
 UNSET = object()
 
-TOKEN_TRANSFER_DESCRIPTION = "moved balance to family head"
+BALANCE_TRANSFER_DESCRIPTION = "moved balance to family head"
 INITIAL_CREDIT_DESCRIPTION = "initial credit"
 ZERO_DATETIME = SQL("'0000-00-00 00:00:00'")
 # By default, the 'deleted_on' DateTimeField is '0000-00-00 00:00:00' which evaluates
@@ -109,7 +109,7 @@ def create_beneficiary(
         base=base_id,
         group_identifier=group_identifier,
         date_of_birth=date_of_birth,
-        gender=gender or HumanGender.Diverse,  # stored as "" on DB level
+        gender=gender,  # conversion in HumanGenderField
         is_volunteer=bool(is_volunteer),
         not_registered=registered is not None and not registered,
         signed=signature is not None,  # set depending on signature
@@ -167,7 +167,7 @@ def create_beneficiary(
             # Transactions are always attributed to family heads/individuals
             create_transaction(
                 beneficiary_id=new_beneficiary.family_head_id or new_beneficiary.id,
-                tokens=initial_credit,
+                value=initial_credit,
                 description=INITIAL_CREDIT_DESCRIPTION,
                 user_id=user_id,
                 now=now,
@@ -202,7 +202,7 @@ def update_beneficiary(
     user_id,
     beneficiary,
     id,
-    gender=None,
+    gender=UNSET,
     languages=None,
     family_head_id=UNSET,
     registered=None,
@@ -217,10 +217,9 @@ def update_beneficiary(
     When a beneficiary that has not been part of a family joins one, their credit is
     transferred to the new family head.
     The caller must ensure that the update is valid.
-    Insert timestamp for modification and return the beneficiary.
     """
     # Handle any items with keys not matching the Model fields
-    if gender is not None:
+    if gender is not UNSET:
         beneficiary.gender = gender
 
     if registered is not None:
@@ -233,9 +232,9 @@ def update_beneficiary(
 
     # Set first_name, last_name, group_identifier, date_of_birth, comment, is_volunteer,
     # email, phone_number, custom fields if specified via GraphQL input. Only the
-    # (nullable) date of birth and comment can be set to None
+    # (nullable) date of birth can be set to None
     for field, value in data.items():
-        if value is None and field not in ("date_of_birth", "comment"):
+        if value is None and field not in ("date_of_birth"):
             continue
         if field == "custom_date_field":
             value = datetime.combine(value, time.min)
@@ -277,7 +276,7 @@ def update_beneficiary(
 
 def _lock_beneficiaries(ids):
     """Lock the rows of the given beneficiaries until the surrounding transaction ends,
-    and return their current state. This serializes concurrent changes to their tokens,
+    and return their current state. This serializes concurrent changes to their balance,
     family and tags. Rows are locked in ascending ID order to avoid deadlocks.
     Must be called inside `db.database.atomic()`.
     """
@@ -351,10 +350,10 @@ def _assigned_tag_ids(beneficiary_ids, tag_ids=None):
 def create_transaction(
     *,
     beneficiary_id=None,
-    count=0,
+    amount=0,
     description="",
     product_id=None,
-    tokens=0,
+    value=0,
     user_id,
     now=None,
 ):
@@ -363,9 +362,9 @@ def create_transaction(
         _lock_beneficiaries([beneficiary_id])
         return Transaction.create(
             beneficiary=beneficiary_id,
-            count=count,
+            amount=amount,
             description=description,
-            tokens=tokens,
+            value=value,
             product=product_id,
             created_on=now or utcnow(),
             created_by=user_id,
@@ -373,7 +372,7 @@ def create_transaction(
 
 
 def transfer_balances(*, user_id, source_ids, target_id, now):
-    """Move the token balance of the source beneficiaries to the target beneficiary.
+    """Move the balance of the source beneficiaries to the target beneficiary.
     A Transaction with negative value is created for every source, and a single
     Transaction with the positive total value for the target. Nothing is created for
     sources with balance 0.
@@ -384,7 +383,7 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
         balances = {
             beneficiary_id: int(total)
             for beneficiary_id, total in Transaction.select(
-                Transaction.beneficiary, fn.SUM(Transaction.tokens)
+                Transaction.beneficiary, fn.SUM(Transaction.value)
             )
             .where(Transaction.beneficiary << list(source_ids))
             .group_by(Transaction.beneficiary)
@@ -393,12 +392,12 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
             if total
         }
 
-        def transaction(beneficiary_id, tokens):
+        def transaction(beneficiary_id, value):
             return dict(
                 beneficiary=beneficiary_id,
-                count=0,
-                description=TOKEN_TRANSFER_DESCRIPTION,
-                tokens=tokens,
+                amount=0,
+                description=BALANCE_TRANSFER_DESCRIPTION,
+                value=value,
                 product=None,
                 created_on=now,
                 created_by=user_id,
@@ -706,7 +705,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
     )
     age = fn.IF(
         Beneficiary.date_of_birth > 0,
-        fn.TIMESTAMPDIFF(SQL("YEAR"), Beneficiary.date_of_birth, fn.CURDATE()),
+        compute_age(Beneficiary.date_of_birth),
         None,
     ).alias("age")
     raw_beneficiaries = (
@@ -720,6 +719,12 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             Beneficiary.family_head,
             Beneficiary.comment,
             tag_ids,
+            Beneficiary.email,
+            Beneficiary.phone_number,
+            Beneficiary.custom_text_field_1,
+            Beneficiary.custom_text_field_2,
+            Beneficiary.custom_number_field,
+            Beneficiary.custom_date_field,
         )
         .where(Beneficiary.id << selected_ids)
         .order_by(Beneficiary.id)
@@ -740,6 +745,27 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
         "Boxtribute family ID",
         "Head of family",
     ]
+    optional_fields = {}
+    if base.beneficiary_email_enabled:
+        optional_fields["Email"] = "email"
+    if base.beneficiary_phone_enabled:
+        optional_fields["Phone"] = "phone_number"
+    if base.beneficiary_custom_text_field_1_enabled:
+        optional_fields[base.beneficiary_custom_text_field_1_name] = (
+            "custom_text_field_1"
+        )
+    if base.beneficiary_custom_text_field_2_enabled:
+        optional_fields[base.beneficiary_custom_text_field_2_name] = (
+            "custom_text_field_2"
+        )
+    if base.beneficiary_custom_number_field_enabled:
+        optional_fields[base.beneficiary_custom_number_field_name] = (
+            "custom_number_field"
+        )
+    if base.beneficiary_custom_date_field_enabled:
+        optional_fields[base.beneficiary_custom_date_field_name] = "custom_date_field"
+    fieldnames.extend(optional_fields.keys())
+
     protect = _protect_against_formula_injection
     rows = (
         {
@@ -759,6 +785,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             "Boxtribute family ID": b["family_head"] or b["id"],
             "Head of family": "no" if b["family_head"] else "yes",
         }
+        | {k: protect(b[v]) for k, v in optional_fields.items()}
         for b in raw_beneficiaries
     )
     return rows_to_csv_base64(fieldnames, rows)
@@ -816,7 +843,7 @@ def _get_beneficiaries_page(
         .alias("s")
     )
 
-    # Correlated subqueries for tag IDs and tokens, evaluated for the page_size rows
+    # Correlated subqueries for tag IDs and balance, evaluated for the page_size rows
     # only
     tag_ids = (
         TagsRelation.select(fn.GROUP_CONCAT(TagsRelation.tag))
@@ -827,11 +854,11 @@ def _get_beneficiaries_page(
         )
         .alias("tag_ids")
     )
-    tokens = (
-        Transaction.select(fn.COALESCE(fn.SUM(Transaction.tokens), 0)).where(
+    balance = (
+        Transaction.select(fn.COALESCE(fn.SUM(Transaction.value), 0)).where(
             Transaction.beneficiary == page_ids.c.id
         )
-    ).alias("tokens")
+    ).alias("balance")
 
     # Aliases for the outer query
     B = Beneficiary.alias("b")
@@ -864,7 +891,7 @@ def _get_beneficiaries_page(
             B.family_head.alias("family_head_id"),
             family_head_last_name.alias("family_head_last_name"),
             B.group_identifier.alias("group_identifier"),
-            tokens,
+            balance,
             tag_ids,
             B.comment.alias("comment"),
             last_active_on.alias("last_active_on"),
@@ -933,7 +960,7 @@ def validate_imported_beneficiaries(input_data, imported_entries):
             input_value = input_element[field]
             imported_value = getattr(imported_entry, field)
             if field == "gender":
-                if input_value is None and imported_value != HumanGender.Diverse:
+                if input_value != imported_value:
                     invalid_fields[i].append(
                         {field: [input_value, imported_value.name]}
                     )
@@ -1052,10 +1079,10 @@ def adjust_credit_for_beneficiaries(
         # If family_head_ids empty, the function won't update anything
         conditions.append(FamilyHead.id << family_head_ids)
 
-    # Get family heads incl. number of adults, number of children, current tokens
+    # Get family heads incl. number of adults, number of children, current balance
     age = compute_age(FamilyMember.date_of_birth)
     balance = (
-        Transaction.select(fn.COALESCE(fn.SUM(Transaction.tokens), 0)).where(
+        Transaction.select(fn.COALESCE(fn.SUM(Transaction.value), 0)).where(
             Transaction.beneficiary == FamilyHead.id
         )
     ).alias("balance")
@@ -1084,13 +1111,13 @@ def adjust_credit_for_beneficiaries(
     )
 
     now = utcnow()
-    if for_all and base.reset_tokens:
+    if for_all and base.reset_balance_at_cycle_start:
         balance_resets = [
             {
                 "beneficiary": family_head.id,
-                "count": 0,
-                "description": f"Reset of remaining tokens ({description})",
-                "tokens": -family_head.balance,
+                "amount": 0,
+                "description": f"Reset of remaining balance ({description})",
+                "value": -family_head.balance,
                 "product": None,
                 "created_on": now,
                 "created_by": user_id,
@@ -1114,9 +1141,9 @@ def adjust_credit_for_beneficiaries(
     credit_charges = [
         {
             "beneficiary": family_head.id,
-            "count": 0,
+            "amount": 0,
             "description": description,
-            "tokens": family_head.nr_adults * credit_per_adult
+            "value": family_head.nr_adults * credit_per_adult
             + family_head.nr_children * credit_per_child
             + credit_per_family
             + (
@@ -1137,8 +1164,8 @@ def adjust_credit_for_beneficiaries(
         update_base(
             id=base.id,
             base=base,
-            credit_per_adult=credit_per_adult,
-            credit_per_child=credit_per_child,
+            cyclic_credit_per_adult=credit_per_adult,
+            cyclic_credit_per_child=credit_per_child,
             user_id=user_id,
             now=now,
         )

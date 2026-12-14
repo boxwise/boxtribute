@@ -59,9 +59,6 @@ def format_sql(query):
     return raw_query % tuple(params)
 
 
-today = date.today()
-
-
 def compute_age(date_of_birth):
     """Compute today's age given a person's date of birth."""
     if date_of_birth is None:
@@ -70,6 +67,8 @@ def compute_age(date_of_birth):
     if isinstance(date_of_birth, DateField):
         # https://dev.mysql.com/doc/refman/8.0/en/date-calculations.html
         return fn.TIMESTAMPDIFF(SQL("YEAR"), date_of_birth, fn.CURDATE())
+
+    today = date.today()
 
     # `date_of_birth` is a datetime.date instance.
     # Subtract 1 if current day is before birthday in current year
@@ -85,14 +84,12 @@ def compute_age_in_days(date_of_birth):
     if date_of_birth is None:
         return
 
-    today = date.today()
-
     if isinstance(date_of_birth, DateField):
         # https://dev.mysql.com/doc/refman/8.0/en/date-calculations.html
-        return fn.DATEDIFF(today.strftime("%Y-%m-%d"), date_of_birth)
+        return fn.DATEDIFF(fn.CURDATE(), date_of_birth)
 
     # `date_of_birth` is a datetime.date instance.
-    return (today - date_of_birth).days
+    return (date.today() - date_of_birth).days
 
 
 def save_creation_to_history(f):
@@ -240,7 +237,10 @@ def create_history_entries(*, old_resource, new_resource, fields, change_date):
         entry.ip = None
         entry.change_date = change_date
 
-        if issubclass(field_class, EnumCharField):
+        if model.__name__ == "Beneficiary" and field_name == "gender":
+            old_value = "" if old_value is None else old_value.value
+            new_value = "" if new_value is None else new_value.value
+        elif issubclass(field_class, EnumCharField):
             old_value = old_value.value
             new_value = new_value.value
 

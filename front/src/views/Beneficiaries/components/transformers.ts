@@ -1,3 +1,4 @@
+import { format, parseISO } from "date-fns";
 import {
   BeneficiariesForBeneficiariesViewQuery,
   BeneficiariesForBeneficiariesViewVariables,
@@ -8,12 +9,16 @@ import {
   SORT_BY_TO_BENEFICIARY_SORT_FIELD,
   normalizeSearch,
 } from "../beneficiariesViewUrlState";
+import { AGE_RANGES } from "@boxtribute/shared-components/statviz/utils/dashboardFilters";
 import { getServerPagination } from "views/Boxes/components/transformers";
 import { isValidDateString } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow, IBeneficiaryTag } from "./types";
 
 type BeneficiaryRowOptions = NonNullable<BeneficiariesForBeneficiariesViewVariables["options"]>;
 export type FilterBeneficiaryInput = NonNullable<BeneficiaryRowOptions["filters"]>;
+
+/** Upper bound of the open-ended age range (e.g. `66+`) */
+const MAX_AGE = 150;
 
 /** Maps the filters of the beneficiaries view to the `FilterBeneficiaryInput`. Unselected quick
  * filters and empty filters are omitted (`null`/undefined means "do not filter"). */
@@ -32,6 +37,10 @@ export const toFilterBeneficiaryInput = (
   if (filters.quickFilters.includes("noSignature")) input.signed = false;
   if (filters.quickFilters.includes("notRegistered")) input.registered = false;
   if (filters.quickFilters.includes("volunteers")) input.isVolunteer = true;
+  const ageRanges = AGE_RANGES.filter((range) => filters.ageRanges.includes(range.label)).map(
+    (range) => ({ min: range.min, max: range.max === Infinity ? MAX_AGE : range.max }),
+  );
+  if (ageRanges.length) input.ageRanges = ageRanges;
   if (normalizeSearch(search)) input.pattern = search;
 
   return input;
@@ -63,6 +72,13 @@ export const prepareQueryVariables = (
 
 const collator = new Intl.Collator(undefined, { sensitivity: "accent" });
 const compareText = (a: string, b: string) => collator.compare(a, b);
+
+/** E.g. "Dec 1st, 2026". Accepts dates and datetimes as returned by the API. */
+export const formatDisplayDate = (value: string | null | undefined): string => {
+  if (!value) return "";
+  const date = parseISO(value);
+  return Number.isNaN(date.getTime()) ? "" : format(date, "MMM do, yyyy");
+};
 
 /** Ages are given in days. */
 export const formatAge = (days: number | null | undefined): string => {
@@ -124,7 +140,7 @@ export const beneficiaryRowsToTableDataTransformer = (
     familyHeadLastName: row.familyHeadLastName,
     isFamilyHead: row.familyHeadId == null,
     groupIdentifier: row.groupIdentifier,
-    tokens: row.tokens ?? 0,
+    balance: row.balance ?? 0,
     tags: (row.tagIds ?? []).flatMap((tagId) => tagsById.get(tagId) ?? []),
     comment: row.comment ?? null,
     lastActiveOn: row.lastActiveOn ? new Date(row.lastActiveOn) : null,

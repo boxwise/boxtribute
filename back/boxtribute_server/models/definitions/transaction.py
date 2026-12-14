@@ -17,9 +17,9 @@ class Transaction(Model):
         on_update="CASCADE",
         object_id_name="beneficiary_id",
     )
-    count = IntegerField()
+    amount = IntegerField(column_name="count")
     description = CharField()
-    tokens = IntegerField(column_name="drops", constraints=[SQL("DEFAULT 0")])
+    value = IntegerField(column_name="drops", constraints=[SQL("DEFAULT 0")])
     product = UIntForeignKeyField(
         column_name="product_id",
         field="id",

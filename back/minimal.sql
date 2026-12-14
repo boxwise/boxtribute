@@ -328,7 +328,7 @@ INSERT INTO `cms_functions` VALUES (35,NULL,'Free Shop','',3,NULL,NULL,NULL,NULL
   (113,NULL,'Actions','',7,NULL,NULL,NULL,NULL,0,0,1,0,0,NULL),
   (115,42,'Edit Warehouses','locations',19,NULL,NULL,NULL,NULL,0,0,1,0,0,'manage_warehouses'),
   (116,110,'Containers List','printed_list_containers',2,NULL,NULL,NULL,NULL,0,0,1,1,0,'view_stockroom'),
-  (118,161,'Manage Beneficiaries','people',3,NULL,NULL,NULL,NULL,0,0,1,0,0,'manage_beneficiaries'),
+  (118,161,'Manage Beneficiaries v2','new_manage_beneficiaries',3,NULL,NULL,NULL,NULL,0,0,1,0,0,'manage_beneficiaries'),
   (121,NULL,'Hidden Menu Items','',10,NULL,NULL,NULL,NULL,0,0,0,1,0,NULL),
   (123,121,'Start Page','start',27,NULL,NULL,NULL,NULL,0,0,0,1,0,'view_start_page'),
   (124,92,'Give Tokens <span>to</span> selected families','give',3,NULL,NULL,NULL,NULL,0,0,1,1,0,'be_god'),
@@ -353,7 +353,7 @@ INSERT INTO `cms_functions` VALUES (35,NULL,'Free Shop','',3,NULL,NULL,NULL,NULL
   (155,NULL,'Boxtribute Gods','',9,NULL,NULL,NULL,NULL,0,1,1,0,0,NULL),
   (156,42,'User Groups','cms_usergroups',21,NULL,NULL,NULL,NULL,0,0,1,0,1,'be_god'),
   (157,155,'Bases','camps',22,NULL,NULL,NULL,NULL,0,1,1,0,1,'manage_base,be_god'),
-  (158,161,'Add Beneficiary','people_add',1,NULL,NULL,NULL,NULL,0,0,1,0,0,'create_beneficiaries'),
+  (158,161,'Add Beneficiary v2','new_add_beneficiary',1,NULL,NULL,NULL,NULL,0,0,1,0,0,'create_beneficiaries'),
   (160,99,'Stock Planning','stock_overview',4,NULL,NULL,NULL,NULL,0,0,1,0,0,'view_inventory'),
   (161,NULL,'Beneficiaries','',2,NULL,NULL,NULL,NULL,0,0,1,0,0,NULL),
   (162,42,'Manage Tags v2','new_manage_tags',6,NULL,NULL,NULL,NULL,0,0,1,0,0,'manage_tags'),
@@ -2207,7 +2207,9 @@ INSERT INTO `languages` VALUES
   (13,1,NULL,NULL,'Amharic',NULL,NULL,13,0),
   (14,1,NULL,NULL,'Lingala',NULL,NULL,15,0),
   (15,1,NULL,NULL,'Somali',NULL,NULL,15,0),
-  (16,1,NULL,NULL,'Dari',NULL,NULL,16,0);
+  (16,1,NULL,NULL,'Dari',NULL,NULL,16,0),
+  (17,1,NULL,NULL,'Italian',NULL,NULL,17,0),
+  (18,1,NULL,NULL,'Turkish',NULL,NULL,18,0);
 /*!40000 ALTER TABLE `languages` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2783,7 +2785,9 @@ INSERT INTO `phinxlog` VALUES (20190610113824,'InitialSchema','2021-06-18 15:51:
   (20260701113522,'AddBoxMonetaryValueWeight','2026-07-07 09:26:30','2026-07-07 09:26:31',0),
   (20260725095602,'WidenLocationsLabelColumn','2026-11-03 12:47:30','2026-11-03 12:47:31',0),
   (20260727102106,'UpdateInsightMenu','2026-07-27 08:54:28','2026-07-27 08:54:28',0),
-  (20261103140826,'RenameFemaleMaleGenders','2026-11-03 13:26:18','2026-11-03 13:26:18',0);
+  (20261103140826,'RenameFemaleMaleGenders','2026-11-03 13:26:18','2026-11-03 13:26:18',0),
+  (20261202193745,'NewManageBeneficiariesMenu','2026-12-03 09:14:43','2026-12-03 09:14:43',0),
+  (20261202213712,'AddLanguages','2026-12-03 09:14:43','2026-12-03 09:14:43',0);
 /*!40000 ALTER TABLE `phinxlog` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -41,10 +41,10 @@ class Base(Model):
     balance_cap_for_child = IntegerField(
         column_name="dropcapchild", constraints=[SQL("DEFAULT 99999")]
     )
-    credit_per_adult = IntAsCharField(
+    cyclic_credit_per_adult = IntAsCharField(
         column_name="dropsperadult", constraints=[SQL("DEFAULT '100'")], default="100"
     )
-    credit_per_child = IntAsCharField(
+    cyclic_credit_per_child = IntAsCharField(
         column_name="dropsperchild", constraints=[SQL("DEFAULT '100'")], default="100"
     )
     group_identifier = CharField(
@@ -67,7 +67,7 @@ class Base(Model):
         model=Organisation,
         on_update="CASCADE",
     )
-    reset_tokens = IntegerField(
+    reset_balance_at_cycle_start = IntegerField(
         column_name="resettokens", constraints=[SQL("DEFAULT 0")], null=True
     )
     seq = IntegerField()

@@ -20,12 +20,18 @@ def test_bases_query(
                     deletedOn
                     instockBoxesCount
                     instockItemsCount
-                    beneficiaries { elements { id } }
+                    familyHeads(filterInput: { deactivated: false }) { id }
                 }
             }"""
 
     bases = assert_successful_request(client, query)
-    assert len(bases[0]["beneficiaries"].pop("elements")) == len(default_beneficiaries)
+    assert len(bases[0].pop("familyHeads")) == len(
+        [
+            b
+            for b in default_beneficiaries
+            if b.get("family_head") is None and b.get("deleted_on") is None
+        ]
+    )
     assert bases == [
         {
             "id": str(default_base["id"]),
@@ -35,7 +41,6 @@ def test_bases_query(
             "deletedOn": None,
             "instockBoxesCount": len(base1_instock_boxes),
             "instockItemsCount": sum(b["number_of_items"] for b in base1_instock_boxes),
-            "beneficiaries": {},
         }
     ]
 
@@ -79,8 +84,8 @@ def test_base_query(
                     groupIdentifier
                     adultAge
                     daysToKeepInactiveBeneficiaries
-                    tokensPerAdult
-                    tokensPerChild
+                    cyclicCreditPerAdult
+                    cyclicCreditPerChild
                     trackingRegisteredBeneficiariesEnabled
                     beneficiariesAsVolunteersEnabled
                     beneficiaryEmailEnabled
@@ -111,8 +116,8 @@ def test_base_query(
         "daysToKeepInactiveBeneficiaries": default_base[
             "days_to_keep_inactive_beneficiaries"
         ],
-        "creditPerAdult": default_base["credit_per_adult"],
-        "creditPerChild": default_base["credit_per_child"],
+        "cyclicCreditPerAdult": default_base["cyclic_credit_per_adult"],
+        "cyclicCreditPerChild": default_base["cyclic_credit_per_child"],
         "trackingRegisteredBeneficiariesEnabled": default_base[
             "tracking_registered_beneficiaries_enabled"
         ],

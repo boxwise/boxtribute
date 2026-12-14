@@ -103,6 +103,11 @@ class DeletedTag(UserError):
         self.name = name
 
 
+class DeletedBeneficiary(UserError):
+    def __init__(self, *, id):
+        self.id = id
+
+
 class DeletedLocation(UserError):
     def __init__(self, *, name):
         self.name = name

@@ -353,8 +353,8 @@ def test_invalid_permission_for_beneficiary_fields(client, mocker, default_benef
     # verify missing tag:read/transaction:read permission
     mock_user_for_request(mocker, permissions=["beneficiary:read"])
     id = default_beneficiary["id"]
-    query = f"query {{ beneficiary(id: {id}) {{ tokens }} }}"
-    assert_forbidden_request(client, query, value={"tokens": None})
+    query = f"query {{ beneficiary(id: {id}) {{ balance }} }}"
+    assert_forbidden_request(client, query, value={"balance": None})
 
     # Test case 4.1.8
     query = f"query {{ beneficiary(id: {id}) {{ tags {{ id }} }} }}"

@@ -3,7 +3,6 @@ from ariadne import ObjectType
 from ....authz import authorize
 from ....enums import LocationType, TaggableObjectType, TagType
 from ....graph_ql.filtering import derive_beneficiary_filter, derive_product_filter
-from ....graph_ql.pagination import load_into_page
 from ....models.definitions.beneficiary import Beneficiary
 from ....models.definitions.location import Location
 from ....models.definitions.product import Product
@@ -54,16 +53,16 @@ def resolve_base_services(base_obj, info):
     return info.context["services_for_base_loader"].load(base_obj.id)
 
 
-@base.field("beneficiaries")
-def resolve_base_beneficiaries(base_obj, _, pagination_input=None, filter_input=None):
+@base.field("familyHeads")
+def resolve_base_family_heads(base_obj, _, filter_input=None):
     authorize(permission="beneficiary:read", base_id=base_obj.id)
     conditions, selection = derive_beneficiary_filter(filter_input)
-    return load_into_page(
-        Beneficiary,
-        *conditions,
-        Beneficiary.base == base_obj.id,
-        selection=selection,
-        pagination_input=pagination_input,
+    return list(
+        selection.where(
+            Beneficiary.base == base_obj.id,
+            Beneficiary.family_head.is_null(),
+            *conditions,
+        ).iterator()
     )
 
 

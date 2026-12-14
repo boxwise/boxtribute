@@ -780,20 +780,20 @@ class TagLastUsedOnLoader(DataLoader):
         return [last_used_on_data.get(tag_id) for tag_id in tag_ids]
 
 
-class TokensForBeneficiaryLoader(DataLoader):
+class BalanceForBeneficiaryLoader(DataLoader):
     async def batch_load_fn(self, beneficiary_ids):
         authorize(permission="transaction:read")
-        tokens = {
-            ta.beneficiary_id: ta.tokens
+        balance = {
+            ta.beneficiary_id: ta.balance
             for ta in Transaction.select(
-                Transaction.beneficiary, fn.SUM(Transaction.tokens).alias("tokens")
+                Transaction.beneficiary, fn.SUM(Transaction.value).alias("balance")
             )
             .where(Transaction.beneficiary << beneficiary_ids)
             .group_by(Transaction.beneficiary)
             .objects()  # avoid building expensive Peewee objects
             .iterator()
         }
-        return [tokens.get(i, 0) for i in beneficiary_ids]
+        return [balance.get(i, 0) for i in beneficiary_ids]
 
 
 class TransactionsForBeneficiaryLoader(DataLoader):

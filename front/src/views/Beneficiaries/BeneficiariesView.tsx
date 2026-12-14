@@ -10,15 +10,10 @@ import { useTableConfig } from "hooks/useTableConfig";
 import { tagToDropdownOptionsTransformer } from "utils/transformers";
 import { TagsCell } from "views/Boxes/components/TableCells";
 import { BeneficiaryRow } from "./components/types";
-import {
-  AgeCell,
-  BeneficiaryDateCell,
-  FirstNameCell,
-  GenderCell,
-  SurnameCell,
-} from "./components/TableCells";
+import { AgeCell, BeneficiaryDateCell, FirstNameCell, SurnameCell } from "./components/TableCells";
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
+import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
 
 export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
   fragment BeneficiaryRowFields on BeneficiaryRow @_unmask {
@@ -30,7 +25,7 @@ export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
     familyHeadId
     familyHeadLastName
     groupIdentifier
-    tokens
+    balance
     tagIds
     comment
     lastActiveOn
@@ -60,6 +55,12 @@ export const BENEFICIARIES_FOR_BENEFICIARIESVIEW_QUERY = graphql(
   [BENEFICIARY_ROW_FIELDS_FRAGMENT],
 );
 
+export const EXPORT_BENEFICIARY_ROWS_TO_CSV_QUERY = graphql(`
+  query ExportBeneficiaryRowsToCsv($baseId: Int!, $filters: FilterBeneficiaryInput) {
+    exportBeneficiaryRowsToCsv(baseId: $baseId, filters: $filters)
+  }
+`);
+
 export const OPTIONS_FOR_BENEFICIARIESVIEW_QUERY = graphql(
   `
     query OptionsForBeneficiariesView($baseId: ID!) {
@@ -67,6 +68,10 @@ export const OPTIONS_FOR_BENEFICIARIESVIEW_QUERY = graphql(
         id
         tags(resourceType: Beneficiary) {
           ...TagBasicFields
+        }
+        services {
+          id
+          name
         }
         freeshopCurrencyName
         groupIdentifier
@@ -117,14 +122,14 @@ function Beneficiaries() {
     () => [
       { Header: "Surname", accessor: "lastName", id: "lastName", Cell: SurnameCell },
       { Header: "First name", accessor: "firstName", id: "firstName", Cell: FirstNameCell },
-      { Header: "Gender", accessor: "gender", id: "gender", Cell: GenderCell },
+      { Header: "Gender", accessor: "gender", id: "gender" },
       { Header: "Age", accessor: "age", id: "age", Cell: AgeCell },
       {
         Header: base?.groupIdentifier ?? "Group",
         accessor: "groupIdentifier",
         id: "groupIdentifier",
       },
-      { Header: base?.freeshopCurrencyName ?? "Tokens", accessor: "tokens", id: "tokens" },
+      { Header: base?.freeshopCurrencyName ?? "Tokens", accessor: "balance", id: "tokens" },
       { Header: "Tags", accessor: "tags", id: "tags", Cell: TagsCell, disableSortBy: true },
       { Header: "Comment", accessor: "comment", id: "comment", disableSortBy: true },
       {
@@ -193,9 +198,14 @@ function Beneficiaries() {
 
   const tags = useMemo(() => base?.tags ?? [], [base?.tags]);
   const tagOptions = useMemo(() => tagToDropdownOptionsTransformer(tags), [tags]);
+  const serviceOptions = useMemo(
+    () => (base?.services ?? []).map(({ id, name }) => ({ label: name, value: id })),
+    [base?.services],
+  );
 
   return (
     <>
+      <BreadcrumbNavigation items={[{ label: "Manage Beneficiaries" }]} />
       <Heading fontWeight="bold" mb={4} as="h2">
         Manage Beneficiaries
       </Heading>
@@ -206,6 +216,7 @@ function Beneficiaries() {
         columns={columns}
         tags={tags}
         tagOptions={tagOptions}
+        serviceOptions={serviceOptions}
       />
     </>
   );

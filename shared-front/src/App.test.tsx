@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { ChakraProvider } from "@chakra-ui/react";
 import { MockedProvider, MockedResponse } from "@apollo/client/testing";
-import { GraphQLError } from "graphql";
 import { render, screen, waitFor } from "@testing-library/react";
 import { theme } from "@boxtribute/shared-components/utils/theme";
 import App, { RESOLVE_LINK } from "./App";
@@ -167,17 +166,9 @@ describe("Shared FE", () => {
   });
 
   it("shows a missing code error message", async () => {
-    renderApp("/", [
-      resolveLinkMock({
-        code: null,
-        result: {
-          data: null,
-          errors: [
-            new GraphQLError("Variable '$code' of non-null type 'String!' must not be null."),
-          ],
-        },
-      }),
-    ]);
+    // No mocks: the query must be skipped entirely when the URL has no code,
+    // otherwise MockedProvider would fail with an unmatched request.
+    renderApp("/", []);
 
     expect(await screen.findByText("The link must contain a code in the URL.")).toBeInTheDocument();
     expect(screen.queryByTestId("pie-chart")).not.toBeInTheDocument();

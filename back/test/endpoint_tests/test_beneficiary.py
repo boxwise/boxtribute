@@ -53,16 +53,16 @@ def _generate_beneficiary_query(id):
             customTextField2
             customNumberField
             customDateField
-            tokens
+            balance
             createdOn
             deactivatedOn
             transactions {{
                 id
                 beneficiary {{ id }}
                 product {{ id }}
-                count
+                amount
                 description
-                tokens
+                value
                 createdBy {{ id }}
                 createdOn
             }}
@@ -114,16 +114,16 @@ def test_beneficiary_query(
         "customDateField": None,
         "customNumberField": default_beneficiary["custom_number_field"],
         "deactivatedOn": None,
-        "tokens": default_transaction["tokens"] + relative_transaction["tokens"],
+        "balance": default_transaction["value"] + relative_transaction["value"],
         "createdOn": default_beneficiary["created_on"].isoformat() + "+00:00",
         "transactions": [
             {
                 "id": str(tr["id"]),
                 "beneficiary": {"id": str(default_beneficiary["id"])},
                 "product": {"id": str(tr["product"])},
-                "count": tr["count"],
+                "amount": tr["amount"],
                 "description": tr["description"],
-                "tokens": tr["tokens"],
+                "value": tr["value"],
                 "createdBy": {"id": str(tr["created_by"])},
                 "createdOn": tr["created_on"].isoformat() + "+00:00",
             }
@@ -157,7 +157,7 @@ def test_beneficiary_query(
             {"id": str(another_relative_beneficiary["id"])},
         ],
         "languages": [],
-        "gender": HumanGender.Diverse.name,
+        "gender": None,
         "age": None,
         "dateOfBirth": None,
     }
@@ -261,13 +261,18 @@ def test_beneficiary_mutations(
                     languages: [{language}],
                     isVolunteer: false,
                     tagIds: [{tag_id}],
-                    registered: true
+                    registered: true,
+                    gender: null
                 }} ) {{
-                ...on Beneficiary {{ id }}
+                ...on Beneficiary {{ id gender }}
             }}
         }}"""
     updated_beneficiary = assert_successful_request(client, mutation)
-    assert updated_beneficiary == {"id": beneficiary_id}
+    assert updated_beneficiary == {"id": beneficiary_id, "gender": None}
+
+    query = f"query {{ beneficiary(id: {beneficiary_id}) {{ gender }} }}"
+    updated_beneficiary = assert_successful_request(client, query)
+    assert updated_beneficiary == {"gender": None}
 
     new_first_name = "Foo"
     new_dob = date(2001, 1, 1)
@@ -317,7 +322,7 @@ def test_beneficiary_mutations(
         "customNumberField": None,
         "customDateField": None,
         "deactivatedOn": None,
-        "tokens": 0,
+        "balance": 0,
         "createdOn": created_beneficiary["createdOn"],
         "transactions": [],
         "tags": [{"id": tag_id, "color": tags[0]["color"], "name": tags[0]["name"]}],
@@ -409,7 +414,7 @@ def test_beneficiary_mutations(
                 "lastName": "",
                 "groupIdentifier": group_id,
                 "dateOfBirth": None,
-                "gender": HumanGender.Diverse.name,
+                "gender": None,
                 "comment": "",
                 "isVolunteer": False,
                 "registered": True,
@@ -471,7 +476,7 @@ def test_beneficiary_mutations(
             first_name=first_name,
             last_name="",
             comment="",
-            gender=HumanGender.Diverse,
+            gender=None,
             # These values are simulated to be off for some reason
             group_identifier="X",
             base=0,
@@ -548,6 +553,12 @@ def test_beneficiary_mutations(
             "to_int": None,
         },
         {
+            "changes": f'gender changed from "{gender.value}" to "";',
+            "record_id": int(beneficiary_id),
+            "from_int": None,
+            "to_int": None,
+        },
+        {
             "changes": "approvalsigned",
             "record_id": int(beneficiary_id),
             "from_int": 0,
@@ -578,7 +589,7 @@ def test_beneficiary_mutations(
             "to_int": None,
         },
         {
-            "changes": f'gender changed from "{gender.value}" to "{new_gender.value}";',
+            "changes": f'gender changed from "" to "{new_gender.value}";',
             "record_id": int(beneficiary_id),
             "from_int": None,
             "to_int": None,
@@ -676,7 +687,7 @@ def _format(parameter):
         [[{"signed": "false"}], 5],
         [[{"genders": "[Male]"}], 2],
         [[{"genders": "[Female]"}], 1],
-        [[{"genders": "[Diverse]"}], 2],
+        [[{"genders": "[Diverse]"}], 1],
         [[{"genders": "[Male,Female]"}], 3],
         [[{"tagIds": "[1]"}], 2],
         [[{"tagIds": "[3]"}], 1],
@@ -690,6 +701,9 @@ def _format(parameter):
         [[{"pattern": '"491"'}], 1],
         [[{"pattern": '"web.com"'}], 1],
         [[{"pattern": '"uk"'}], 1],
+        [[{"ageRanges": "[{min: 0, max: 7}, {min: 30, max: 40}]"}], 2],
+        [[{"ageRanges": "[{min: 0, max: 30}]"}], 0],
+        [[{"ageRanges": "[]"}], 5],
         [[{"createdFrom": '"2022-01-01"'}, {"deactivated": "false"}], 2],
         [[{"deactivated": "false"}, {"registered": "false"}], 1],
         [[{"deactivated": "true"}, {"pattern": '"no"'}], 1],
@@ -733,7 +747,7 @@ def test_beneficiary_rows_query(client):
                 familyHeadId
                 familyHeadLastName
                 groupIdentifier
-                tokens
+                balance
                 tagIds
                 comment
                 lastActiveOn
@@ -816,7 +830,7 @@ def test_beneficiary_rows_filtering(client):
         ("Gender", "gender"),
         ("Age", "age"),
         ("GroupIdentifier", "groupIdentifier"),
-        ("Tokens", "tokens"),
+        ("Balance", "balance"),
         ("LastActiveOn", "lastActiveOn"),
         ("CreatedOn", "createdOn"),
         ("Email", "email"),
@@ -986,7 +1000,7 @@ def _create_beneficiary(client, **overrides):
             ...on Beneficiary {{
                 id firstName email phoneNumber customTextField1 customTextField2
                 customNumberField customDateField registered isVolunteer gender
-                signed dateOfSignature tokens familyHead {{ id }} tags {{ id }}
+                signed dateOfSignature balance familyHead {{ id }} tags {{ id }}
             }}
         }} }}"""
     return assert_successful_request(client, mutation)
@@ -994,7 +1008,7 @@ def _create_beneficiary(client, **overrides):
 
 def _transactions(beneficiary_id):
     return list(
-        Transaction.select(Transaction.tokens, Transaction.description)
+        Transaction.select(Transaction.value, Transaction.description)
         .where(Transaction.beneficiary == beneficiary_id)
         .order_by(Transaction.id)
         .dicts()
@@ -1055,8 +1069,8 @@ def test_create_beneficiary_with_all_fields(client):
     assert response["familyHead"] == {"id": "3"}
     assert response["tags"] == [{"id": "1"}, {"id": "3"}]
     # Credit is attributed to the family head
-    assert response["tokens"] == 0
-    assert _transactions(3)[-1]["tokens"] == 15
+    assert response["balance"] == 0
+    assert _transactions(3)[-1]["value"] == 15
     assert _transactions(int(response["id"])) == []
 
     beneficiary = Beneficiary.get_by_id(response["id"])
@@ -1065,12 +1079,12 @@ def test_create_beneficiary_with_all_fields(client):
 
     # Zero credit is ignored. Gender and date of birth can be omitted
     response = _create_beneficiary(client, initialCredit="0")
-    assert response["gender"] == HumanGender.Diverse.name
-    assert response["tokens"] == 0
+    assert response["gender"] is None
+    assert response["balance"] == 0
     assert _transactions(int(response["id"])) == []
 
     response = _create_beneficiary(client, initialCredit="20")
-    assert response["tokens"] == 20
+    assert response["balance"] == 20
     assert len(_transactions(int(response["id"]))) == 1
 
     history = list(
@@ -1091,7 +1105,7 @@ def _update_beneficiary(client, id, **fields):
             __typename
             ...on Beneficiary {{
                 id email phoneNumber customTextField1 familyHead {{ id }}
-                customDateField tags {{ id }} tokens lastModifiedBy {{ id }}
+                customDateField tags {{ id }} balance lastModifiedBy {{ id }}
                 signed
             }}
         }} }}"""
@@ -1129,6 +1143,10 @@ def test_update_beneficiary_signature(client):
     assert response["signed"]
     assert _update_beneficiary(client, 3, signature='"me"') == {
         "__typename": "BeneficiaryAlreadySignedError"
+    }
+
+    assert _update_beneficiary(client, 2, firstName='"Tim"') == {
+        "__typename": "DeletedBeneficiaryError"
     }
 
 
@@ -1178,13 +1196,13 @@ def test_update_beneficiary_fields_and_tags(client):
 
 def test_update_beneficiary_family_head(client):
     # Individual #3 (30 tokens) joins family of #1: balance is transferred
-    head_tokens = sum(t["tokens"] for t in _transactions(1))
+    head_balance = sum(t["value"] for t in _transactions(1))
     response = _update_beneficiary(client, 3, familyHeadId="1")
     assert response["familyHead"] == {"id": "1"}
-    assert response["tokens"] == 0
-    assert [t["tokens"] for t in _transactions(3)][-1] == -30
-    assert sum(t["tokens"] for t in _transactions(3)) == 0
-    assert sum(t["tokens"] for t in _transactions(1)) == head_tokens + 30
+    assert response["balance"] == 0
+    assert [t["value"] for t in _transactions(3)][-1] == -30
+    assert sum(t["value"] for t in _transactions(3)) == 0
+    assert sum(t["value"] for t in _transactions(1)) == head_balance + 30
     assert _transactions(1)[-1]["description"] == "moved balance to family head"
 
     # Moving to another family head does not transfer credit
@@ -1479,10 +1497,10 @@ def test_merge_beneficiaries_into_family(client):
     assert Beneficiary.get_by_id(5).family_head_id == 1
     assert Beneficiary.get_by_id(1).family_head_id is None
     # Only 3 had a balance: one transaction per sign
-    assert [t["tokens"] for t in _transactions(3)][-1] == -30
-    assert sum(t["tokens"] for t in _transactions(3)) == 0
-    assert _transactions(1)[-1]["tokens"] == 30
-    assert [t["tokens"] for t in _transactions(6)] == []
+    assert [t["value"] for t in _transactions(3)][-1] == -30
+    assert sum(t["value"] for t in _transactions(3)) == 0
+    assert _transactions(1)[-1]["value"] == 30
+    assert [t["value"] for t in _transactions(6)] == []
     assert [(h[0], h[2], h[3]) for h in _history(3, 6) if h[2] is None and h[3]] == [
         (3, None, 1),
         (6, None, 1),
@@ -1532,26 +1550,38 @@ def _decode_csv(response):
 
 
 def test_export_beneficiary_rows_to_csv(client):
+    Base.update(
+        beneficiary_phone_enabled=True,
+        beneficiary_custom_text_field_2_enabled=True,
+        beneficiary_custom_date_field_enabled=True,
+        beneficiary_custom_text_field_2_name="Clothing size",
+        beneficiary_custom_date_field_name="Registration date",
+    ).where(Base.id == 1).execute()
     Beneficiary.update(first_name="=cmd", comment="@x").where(
         Beneficiary.id == 6
     ).execute()
+    Beneficiary.update(custom_date_field=date(2025, 12, 15)).where(
+        Beneficiary.id == 1
+    ).execute()
     query = "query { exportBeneficiaryRowsToCsv(baseId: 1) }"
     rows = _decode_csv(assert_successful_request(client, query))
-    assert (
-        list(rows[0].keys())
-        == [
-            "Group identifier",
-            "Firstname",
-            "Surname",
-            "Gender",
-            "Age",
-            "Tags",
-            "Comments",
-            "Boxtribute family ID",
-            "Head of family",
-        ]
-        or "Firstname" in rows[0]
-    )
+    assert list(rows[0].keys()) == [
+        "Refugee ID",
+        "Firstname",
+        "Surname",
+        "Gender",
+        "Age",
+        "Tags",
+        "Comments",
+        "Boxtribute family ID",
+        "Head of family",
+        "Email",
+        "Phone",
+        "Nationality",
+        "Clothing size",
+        "Number of children",
+        "Registration date",
+    ]
     by_id = {r["Boxtribute family ID"] + r["Firstname"]: r for r in rows}
     # Deactivated beneficiary 2 is excluded by default filters? Only check active
     row1 = by_id["1Every"]
@@ -1562,6 +1592,12 @@ def test_export_beneficiary_rows_to_csv(client):
     )  # noqa
     assert row1["Head of family"] == "yes"
     assert row1["Tags"] != ""
+    assert row1["Email"] == "every.body@web.com"
+    assert row1["Phone"] == ""
+    assert row1["Nationality"] == "UK"
+    assert row1["Clothing size"] == ""
+    assert row1["Number of children"] == "3"
+    assert row1["Registration date"] == "2025-12-15 00:00:00"
     row5 = by_id["1Some"]
     assert row5["Head of family"] == "no"
     assert row5["Age"] == ""
@@ -1574,6 +1610,28 @@ def test_export_beneficiary_rows_to_csv(client):
             filters: { deactivated: true }) }"""
     rows_inactive = _decode_csv(assert_successful_request(client, query))
     assert len(rows_inactive) != len(rows)
+
+    Base.update(
+        beneficiary_phone_enabled=False,
+        beneficiary_email_enabled=False,
+        beneficiary_custom_text_field_1_enabled=False,
+        beneficiary_custom_text_field_2_enabled=False,
+        beneficiary_custom_number_field_enabled=False,
+        beneficiary_custom_date_field_enabled=False,
+    ).where(Base.id == 1).execute()
+    query = "query { exportBeneficiaryRowsToCsv(baseId: 1) }"
+    rows = _decode_csv(assert_successful_request(client, query))
+    assert list(rows[0].keys()) == [
+        "Refugee ID",
+        "Firstname",
+        "Surname",
+        "Gender",
+        "Age",
+        "Tags",
+        "Comments",
+        "Boxtribute family ID",
+        "Head of family",
+    ]
 
 
 def test_beneficiary_ids(client):
@@ -1629,12 +1687,12 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
                    creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
                     }} ) {{
                     ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id tokens }}
+                        updatedBeneficiaries {{ id balance }}
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
     assert response == {
-        "updatedBeneficiaries": [{"id": beneficiary_id, "tokens": 149 + 20 + 10}],
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149 + 20 + 10}],
         "invalidBeneficiaryIds": [],
     }
 
@@ -1644,42 +1702,43 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
                    creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
                     }} ) {{
                     ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id tokens }}
+                        updatedBeneficiaries {{ id balance }}
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
     assert response == {
         "updatedBeneficiaries": [
-            {"id": beneficiary_id, "tokens": 179 + 20 + 10},
-            {"id": "3", "tokens": 30 + 20 + 0},
-            {"id": "6", "tokens": 0 + 20 + 10},
+            {"id": beneficiary_id, "balance": 179 + 20 + 10},
+            {"id": "3", "balance": 30 + 20 + 0},
+            {"id": "6", "balance": 0 + 20 + 10},
         ],
         "invalidBeneficiaryIds": [],
     }
 
-    Base.update(reset_tokens=1).where(Base.id == base_id).execute()
+    Base.update(reset_balance_at_cycle_start=1).where(Base.id == base_id).execute()
     mutation = f"""mutation {{ adjustCreditForBeneficiaries(
                 updateInput:
                 {{ baseId: {base_id}, treatBeneficiaryWithoutDobAsAdult: true,
                    creditPerAdult: 10, creditPerChild: 1, creditPerFamily: 20
                     }} ) {{
                     ...on BeneficiariesResult {{
-                        updatedBeneficiaries {{ id tokens }}
+                        updatedBeneficiaries {{ id balance }}
                         invalidBeneficiaryIds
                     }} }} }}"""
     response = assert_successful_request(client, mutation)
     # assert response == {
     #     "updatedBeneficiaries": [
-    #         {"id": beneficiary_id, "tokens": 0 + 20 + 10 + 10},
-    #         {"id": "3", "tokens": 0 + 20 + 10},
-    #         {"id": "6", "tokens": 0 + 20 + 10},
+    #         {"id": beneficiary_id, "balance": 0 + 20 + 10 + 10},
+    #         {"id": "3", "balance": 0 + 20 + 10},
+    #         {"id": "6", "balance": 0 + 20 + 10},
     #     ],
     #     "invalidBeneficiaryIds": [],
     # }
-    query = "query { base(id: 1) { creditPerAdult creditPerChild lastModifiedOn } }"
+    query = """query { base(id: 1) {
+                cyclicCreditPerAdult cyclicCreditPerChild lastModifiedOn } }"""
     response = assert_successful_request(client, query)
     assert response.pop("lastModifiedOn").startswith(today)
-    assert response == {"creditPerAdult": 10, "creditPerChild": 1}
+    assert response == {"cyclicCreditPerAdult": 10, "cyclicCreditPerChild": 1}
 
     # run with familyHeadIds=[2] (family member)
 

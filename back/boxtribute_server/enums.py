@@ -87,6 +87,8 @@ class Language(enum.IntEnum):
     ln = enum.auto()
     so = enum.auto()
     prs = enum.auto()
+    it = enum.auto()
+    tr = enum.auto()
 
 
 class HumanGender(enum.Enum):
@@ -158,7 +160,7 @@ class BeneficiarySortField(enum.IntEnum):
     Gender = enum.auto()
     Age = enum.auto()
     GroupIdentifier = enum.auto()
-    Tokens = enum.auto()
+    Balance = enum.auto()
     LastActiveOn = enum.auto()
     CreatedOn = enum.auto()
     Email = enum.auto()

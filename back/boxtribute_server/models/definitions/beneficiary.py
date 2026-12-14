@@ -22,15 +22,15 @@ class HumanGenderField(EnumCharField):
         super().__init__(*args, choices=HumanGender, **kwargs)
 
     def db_value(self, value):
-        if value is None or value == HumanGender.Diverse:
+        if value is None:
             return ""
         return value.value
 
     def python_value(self, name):
         if name == "":  # called by Beneficiary.select
-            return HumanGender.Diverse
+            return None
         if name is None:  # called in ResourcesForTagLoader
-            return HumanGender.Diverse
+            return None
         return self.enum_class(name)
 
 
@@ -43,7 +43,7 @@ class Beneficiary(Model):
         on_update="CASCADE",
         object_id_name="base_id",
     )
-    comment = TextField(column_name="comments", null=True)
+    comment = TextField(column_name="comments")
     group_identifier = CharField(
         column_name="container", constraints=[SQL("DEFAULT ''")], index=True
     )

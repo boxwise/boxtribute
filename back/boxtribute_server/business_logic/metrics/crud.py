@@ -53,7 +53,7 @@ def compute_number_of_families_served(*, organisation_id, after, before):
         .where(
             Base.organisation == organisation_id,
             date_filter,
-            Transaction.count > 0,
+            Transaction.amount > 0,
         )
         # Multiple transactions for one checkout should be counted once
         .group_by(Transaction.beneficiary, Transaction.created_on)
@@ -68,13 +68,13 @@ def compute_number_of_sales(*, organisation_id, after, before):
     """
     date_filter = _build_range_filter(Transaction.created_on, low=after, high=before)
     return (
-        Transaction.select(fn.sum(Transaction.count))
+        Transaction.select(fn.sum(Transaction.amount))
         .join(Beneficiary)
         .join(Base)
         .where(
             (date_filter)
             & (Base.organisation == organisation_id)
-            & (Transaction.tokens >= 0)
+            & (Transaction.value >= 0)
         )
         .scalar()  # returns None if no Transactions selected
         or 0
@@ -201,7 +201,7 @@ def number_of_beneficiaries_reached_between(start, end):
             Transaction.select(Transaction.beneficiary.alias("id")).where(
                 Transaction.created_on >= start,
                 Transaction.created_on <= end,
-                Transaction.count > 0,
+                Transaction.amount > 0,
                 # Exclude transactions of permanently deleted beneficiaries
                 Transaction.beneficiary.is_null(False),
             )
@@ -214,7 +214,7 @@ def number_of_beneficiaries_reached_between(start, end):
                         Transaction.beneficiary == Beneficiary.family_head,
                         Transaction.created_on >= start,
                         Transaction.created_on <= end,
-                        Transaction.count > 0,
+                        Transaction.amount > 0,
                     )
                 ),
                 # Filter out beneficiaries registered as their own family heads
@@ -519,7 +519,7 @@ def beneficiary_figures(base_id):
     # Freeshop figures
     Visits = (
         Transaction.select(
-            fn.SUM(Transaction.count).alias("number_of_items"),
+            fn.SUM(Transaction.amount).alias("number_of_items"),
             Transaction.beneficiary.alias("beneficiary"),
         )
         .join(
@@ -529,7 +529,7 @@ def beneficiary_figures(base_id):
                 & (Beneficiary.base == base_id)
             ),
         )
-        .where(Transaction.count > 0)
+        .where(Transaction.amount > 0)
         .group_by(Transaction.beneficiary, Transaction.created_on)
     )
     avg_items_per_visit_per_beneficiary = (
@@ -557,7 +557,7 @@ def beneficiary_figures(base_id):
                 & (Beneficiary.base == base_id)
             ),
         )
-        .where(Transaction.created_on > ninety_days_ago, Transaction.count > 0)
+        .where(Transaction.created_on > ninety_days_ago, Transaction.amount > 0)
         .group_by(Beneficiary.id)
     )
     Inhabitants = Beneficiary.alias()
