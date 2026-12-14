@@ -30,16 +30,16 @@ class Base(Model):
         column_name="delete_inactive_users", constraints=[SQL("DEFAULT 30")], default=30
     )
     deleted_on = DateTimeField(null=True, column_name="deleted", default=None)
-    token_cap_for_adult = IntegerField(
+    balance_cap_for_adult = IntegerField(
         column_name="dropcapadult", constraints=[SQL("DEFAULT 99999")]
     )
-    token_cap_for_child = IntegerField(
+    balance_cap_for_child = IntegerField(
         column_name="dropcapchild", constraints=[SQL("DEFAULT 99999")]
     )
-    tokens_per_adult = IntAsCharField(
+    cyclic_credit_per_adult = IntAsCharField(
         column_name="dropsperadult", constraints=[SQL("DEFAULT '100'")], default="100"
     )
-    tokens_per_child = IntAsCharField(
+    cyclic_credit_per_child = IntAsCharField(
         column_name="dropsperchild", constraints=[SQL("DEFAULT '100'")], default="100"
     )
     group_identifier = CharField(
@@ -62,7 +62,7 @@ class Base(Model):
         model=Organisation,
         on_update="CASCADE",
     )
-    reset_tokens = IntegerField(
+    reset_balance_at_cycle_start = IntegerField(
         column_name="resettokens", constraints=[SQL("DEFAULT 0")], null=True
     )
     seq = IntegerField()

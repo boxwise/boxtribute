@@ -15,8 +15,8 @@ def data():
         {
             "id": 1,
             "beneficiary": default_beneficiary_data()["id"],
-            "count": 2,
-            "tokens": 99,
+            "amount": 2,
+            "value": 99,
             "description": "a transaction",
             "product": product_data()[0]["id"],
             "created_by": default_user_data()["id"],
@@ -26,8 +26,8 @@ def data():
         {
             "id": 2,
             "beneficiary": default_beneficiary_data()["id"],
-            "count": 3,
-            "tokens": 50,
+            "amount": 3,
+            "value": 50,
             "description": "a transaction",
             "product": product_data()[0]["id"],
             "created_by": default_user_data()["id"],
@@ -36,8 +36,8 @@ def data():
         {
             "id": 3,
             "beneficiary": another_beneficiary_data()["id"],
-            "count": 6,
-            "tokens": 20,
+            "amount": 6,
+            "value": 20,
             "description": "a transaction",
             "product": product_data()[0]["id"],
             "created_by": default_user_data()["id"],
@@ -46,8 +46,8 @@ def data():
         {
             "id": 4,
             "beneficiary": another_beneficiary_data()["id"],
-            "count": 5,
-            "tokens": 10,
+            "amount": 5,
+            "value": 10,
             "description": "a transaction",
             "product": product_data()[2]["id"],
             "created_by": default_user_data()["id"],

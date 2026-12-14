@@ -167,7 +167,7 @@ enum BeneficiarySortField {
   Gender
   Age
   GroupIdentifier
-  Tokens
+  Balance
   LastActiveOn
   CreatedOn
   Email

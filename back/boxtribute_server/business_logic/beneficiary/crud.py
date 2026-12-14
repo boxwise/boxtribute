@@ -40,7 +40,7 @@ from ..tag.crud import unassign_tags_from_resources
 # Marker to distinguish a field that is not passed from an explicit null
 UNSET = object()
 
-TOKEN_TRANSFER_DESCRIPTION = "moved balance to family head"
+BALANCE_TRANSFER_DESCRIPTION = "moved balance to family head"
 INITIAL_CREDIT_DESCRIPTION = "initial credit"
 ZERO_DATETIME = SQL("'0000-00-00 00:00:00'")
 # By default, the 'deleted_on' DateTimeField is '0000-00-00 00:00:00' which evaluates
@@ -166,7 +166,7 @@ def create_beneficiary(
             # Transactions are always attributed to family heads/individuals
             create_transaction(
                 beneficiary_id=new_beneficiary.family_head_id or new_beneficiary.id,
-                tokens=initial_credit,
+                value=initial_credit,
                 description=INITIAL_CREDIT_DESCRIPTION,
                 user_id=user_id,
                 now=now,
@@ -275,7 +275,7 @@ def update_beneficiary(
 
 def _lock_beneficiaries(ids):
     """Lock the rows of the given beneficiaries until the surrounding transaction ends,
-    and return their current state. This serializes concurrent changes to their tokens,
+    and return their current state. This serializes concurrent changes to their balance,
     family and tags. Rows are locked in ascending ID order to avoid deadlocks.
     Must be called inside `db.database.atomic()`.
     """
@@ -349,10 +349,10 @@ def _assigned_tag_ids(beneficiary_ids, tag_ids=None):
 def create_transaction(
     *,
     beneficiary_id=None,
-    count=0,
+    amount=0,
     description="",
     product_id=None,
-    tokens=0,
+    value=0,
     user_id,
     now=None,
 ):
@@ -361,9 +361,9 @@ def create_transaction(
         _lock_beneficiaries([beneficiary_id])
         return Transaction.create(
             beneficiary=beneficiary_id,
-            count=count,
+            amount=amount,
             description=description,
-            tokens=tokens,
+            value=value,
             product=product_id,
             created_on=now or utcnow(),
             created_by=user_id,
@@ -371,7 +371,7 @@ def create_transaction(
 
 
 def transfer_balances(*, user_id, source_ids, target_id, now):
-    """Move the token balance of the source beneficiaries to the target beneficiary.
+    """Move the balance of the source beneficiaries to the target beneficiary.
     A Transaction with negative value is created for every source, and a single
     Transaction with the positive total value for the target. Nothing is created for
     sources with balance 0.
@@ -382,7 +382,7 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
         balances = {
             beneficiary_id: int(total)
             for beneficiary_id, total in Transaction.select(
-                Transaction.beneficiary, fn.SUM(Transaction.tokens)
+                Transaction.beneficiary, fn.SUM(Transaction.value)
             )
             .where(Transaction.beneficiary << list(source_ids))
             .group_by(Transaction.beneficiary)
@@ -391,12 +391,12 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
             if total
         }
 
-        def transaction(beneficiary_id, tokens):
+        def transaction(beneficiary_id, value):
             return dict(
                 beneficiary=beneficiary_id,
-                count=0,
-                description=TOKEN_TRANSFER_DESCRIPTION,
-                tokens=tokens,
+                amount=0,
+                description=BALANCE_TRANSFER_DESCRIPTION,
+                value=value,
                 product=None,
                 created_on=now,
                 created_by=user_id,
@@ -842,7 +842,7 @@ def _get_beneficiaries_page(
         .alias("s")
     )
 
-    # Correlated subqueries for tag IDs and tokens, evaluated for the page_size rows
+    # Correlated subqueries for tag IDs and balance, evaluated for the page_size rows
     # only
     tag_ids = (
         TagsRelation.select(fn.GROUP_CONCAT(TagsRelation.tag))
@@ -853,11 +853,11 @@ def _get_beneficiaries_page(
         )
         .alias("tag_ids")
     )
-    tokens = (
-        Transaction.select(fn.COALESCE(fn.SUM(Transaction.tokens), 0)).where(
+    balance = (
+        Transaction.select(fn.COALESCE(fn.SUM(Transaction.value), 0)).where(
             Transaction.beneficiary == page_ids.c.id
         )
-    ).alias("tokens")
+    ).alias("balance")
 
     # Aliases for the outer query
     B = Beneficiary.alias("b")
@@ -890,7 +890,7 @@ def _get_beneficiaries_page(
             B.family_head.alias("family_head_id"),
             family_head_last_name.alias("family_head_last_name"),
             B.group_identifier.alias("group_identifier"),
-            tokens,
+            balance,
             tag_ids,
             B.comment.alias("comment"),
             last_active_on.alias("last_active_on"),

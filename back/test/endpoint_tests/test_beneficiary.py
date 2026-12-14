@@ -51,16 +51,16 @@ def _generate_beneficiary_query(id):
             customTextField2
             customNumberField
             customDateField
-            tokens
+            balance
             createdOn
             deactivatedOn
             transactions {{
                 id
                 beneficiary {{ id }}
                 product {{ id }}
-                count
+                amount
                 description
-                tokens
+                value
                 createdBy {{ id }}
                 createdOn
             }}
@@ -112,16 +112,16 @@ def test_beneficiary_query(
         "customDateField": None,
         "customNumberField": default_beneficiary["custom_number_field"],
         "deactivatedOn": None,
-        "tokens": default_transaction["tokens"] + relative_transaction["tokens"],
+        "balance": default_transaction["value"] + relative_transaction["value"],
         "createdOn": default_beneficiary["created_on"].isoformat() + "+00:00",
         "transactions": [
             {
                 "id": str(tr["id"]),
                 "beneficiary": {"id": str(default_beneficiary["id"])},
                 "product": {"id": str(tr["product"])},
-                "count": tr["count"],
+                "amount": tr["amount"],
                 "description": tr["description"],
-                "tokens": tr["tokens"],
+                "value": tr["value"],
                 "createdBy": {"id": str(tr["created_by"])},
                 "createdOn": tr["created_on"].isoformat() + "+00:00",
             }
@@ -321,7 +321,7 @@ def test_beneficiary_mutations(
         "customNumberField": None,
         "customDateField": None,
         "deactivatedOn": None,
-        "tokens": 0,
+        "balance": 0,
         "createdOn": created_beneficiary["createdOn"],
         "transactions": [],
         "tags": [{"id": tag_id, "color": tags[0]["color"], "name": tags[0]["name"]}],
@@ -746,7 +746,7 @@ def test_beneficiary_rows_query(client):
                 familyHeadId
                 familyHeadLastName
                 groupIdentifier
-                tokens
+                balance
                 tagIds
                 comment
                 lastActiveOn
@@ -829,7 +829,7 @@ def test_beneficiary_rows_filtering(client):
         ("Gender", "gender"),
         ("Age", "age"),
         ("GroupIdentifier", "groupIdentifier"),
-        ("Tokens", "tokens"),
+        ("Balance", "balance"),
         ("LastActiveOn", "lastActiveOn"),
         ("CreatedOn", "createdOn"),
         ("Email", "email"),
@@ -999,7 +999,7 @@ def _create_beneficiary(client, **overrides):
             ...on Beneficiary {{
                 id firstName email phoneNumber customTextField1 customTextField2
                 customNumberField customDateField registered isVolunteer gender
-                signed dateOfSignature tokens familyHead {{ id }} tags {{ id }}
+                signed dateOfSignature balance familyHead {{ id }} tags {{ id }}
             }}
         }} }}"""
     return assert_successful_request(client, mutation)
@@ -1007,7 +1007,7 @@ def _create_beneficiary(client, **overrides):
 
 def _transactions(beneficiary_id):
     return list(
-        Transaction.select(Transaction.tokens, Transaction.description)
+        Transaction.select(Transaction.value, Transaction.description)
         .where(Transaction.beneficiary == beneficiary_id)
         .order_by(Transaction.id)
         .dicts()
@@ -1068,8 +1068,8 @@ def test_create_beneficiary_with_all_fields(client):
     assert response["familyHead"] == {"id": "3"}
     assert response["tags"] == [{"id": "1"}, {"id": "3"}]
     # Credit is attributed to the family head
-    assert response["tokens"] == 0
-    assert _transactions(3)[-1]["tokens"] == 15
+    assert response["balance"] == 0
+    assert _transactions(3)[-1]["value"] == 15
     assert _transactions(int(response["id"])) == []
 
     beneficiary = Beneficiary.get_by_id(response["id"])
@@ -1079,11 +1079,11 @@ def test_create_beneficiary_with_all_fields(client):
     # Zero credit is ignored. Gender and date of birth can be omitted
     response = _create_beneficiary(client, initialCredit="0")
     assert response["gender"] is None
-    assert response["tokens"] == 0
+    assert response["balance"] == 0
     assert _transactions(int(response["id"])) == []
 
     response = _create_beneficiary(client, initialCredit="20")
-    assert response["tokens"] == 20
+    assert response["balance"] == 20
     assert len(_transactions(int(response["id"]))) == 1
 
     history = list(
@@ -1104,7 +1104,7 @@ def _update_beneficiary(client, id, **fields):
             __typename
             ...on Beneficiary {{
                 id email phoneNumber customTextField1 familyHead {{ id }}
-                customDateField tags {{ id }} tokens lastModifiedBy {{ id }}
+                customDateField tags {{ id }} balance lastModifiedBy {{ id }}
                 signed
             }}
         }} }}"""
@@ -1195,13 +1195,13 @@ def test_update_beneficiary_fields_and_tags(client):
 
 def test_update_beneficiary_family_head(client):
     # Individual #3 (30 tokens) joins family of #1: balance is transferred
-    head_tokens = sum(t["tokens"] for t in _transactions(1))
+    head_balance = sum(t["value"] for t in _transactions(1))
     response = _update_beneficiary(client, 3, familyHeadId="1")
     assert response["familyHead"] == {"id": "1"}
-    assert response["tokens"] == 0
-    assert [t["tokens"] for t in _transactions(3)][-1] == -30
-    assert sum(t["tokens"] for t in _transactions(3)) == 0
-    assert sum(t["tokens"] for t in _transactions(1)) == head_tokens + 30
+    assert response["balance"] == 0
+    assert [t["value"] for t in _transactions(3)][-1] == -30
+    assert sum(t["value"] for t in _transactions(3)) == 0
+    assert sum(t["value"] for t in _transactions(1)) == head_balance + 30
     assert _transactions(1)[-1]["description"] == "moved balance to family head"
 
     # Moving to another family head does not transfer credit
@@ -1496,10 +1496,10 @@ def test_merge_beneficiaries_into_family(client):
     assert Beneficiary.get_by_id(5).family_head_id == 1
     assert Beneficiary.get_by_id(1).family_head_id is None
     # Only 3 had a balance: one transaction per sign
-    assert [t["tokens"] for t in _transactions(3)][-1] == -30
-    assert sum(t["tokens"] for t in _transactions(3)) == 0
-    assert _transactions(1)[-1]["tokens"] == 30
-    assert [t["tokens"] for t in _transactions(6)] == []
+    assert [t["value"] for t in _transactions(3)][-1] == -30
+    assert sum(t["value"] for t in _transactions(3)) == 0
+    assert _transactions(1)[-1]["value"] == 30
+    assert [t["value"] for t in _transactions(6)] == []
     assert [(h[0], h[2], h[3]) for h in _history(3, 6) if h[2] is None and h[3]] == [
         (3, None, 1),
         (6, None, 1),

@@ -84,8 +84,8 @@ def test_base_query(
                     groupIdentifier
                     adultAge
                     daysToKeepInactiveBeneficiaries
-                    tokensPerAdult
-                    tokensPerChild
+                    cyclicCreditPerAdult
+                    cyclicCreditPerChild
                     trackingRegisteredBeneficiariesEnabled
                     beneficiariesAsVolunteersEnabled
                     beneficiaryEmailEnabled
@@ -116,8 +116,8 @@ def test_base_query(
         "daysToKeepInactiveBeneficiaries": default_base[
             "days_to_keep_inactive_beneficiaries"
         ],
-        "tokensPerAdult": default_base["tokens_per_adult"],
-        "tokensPerChild": default_base["tokens_per_child"],
+        "cyclicCreditPerAdult": default_base["cyclic_credit_per_adult"],
+        "cyclicCreditPerChild": default_base["cyclic_credit_per_child"],
         "trackingRegisteredBeneficiariesEnabled": default_base[
             "tracking_registered_beneficiaries_enabled"
         ],

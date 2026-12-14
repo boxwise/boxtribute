@@ -26,9 +26,9 @@ def resolve_beneficiary_tags(beneficiary_obj, info):
     return info.context["tags_for_beneficiary_loader"].load(beneficiary_obj.id)
 
 
-@beneficiary.field("tokens")
-def resolve_beneficiary_tokens(beneficiary_obj, info):
-    return info.context["tokens_for_beneficiary_loader"].load(beneficiary_obj.id)
+@beneficiary.field("balance")
+def resolve_beneficiary_balance(beneficiary_obj, info):
+    return info.context["balance_for_beneficiary_loader"].load(beneficiary_obj.id)
 
 
 @beneficiary.field("transactions")
