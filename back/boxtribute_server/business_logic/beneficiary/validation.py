@@ -19,9 +19,9 @@ from ...errors import (
     FamilyHeadHasMembers,
     FamilyHeadIsMember,
     FamilyHeadSelfReference,
+    InvalidCredit,
     InvalidDate,
     InvalidEmail,
-    InvalidInitialCredit,
     ResourceDoesNotExist,
     ServiceBaseMismatch,
     TagBaseMismatch,
@@ -161,7 +161,7 @@ def validate_beneficiary_input(
             return error
 
     if initial_credit is not None and initial_credit < 0:
-        return InvalidInitialCredit(initial_credit=initial_credit)
+        return InvalidCredit(credit=initial_credit)
 
     email = data.get("email")
     if email and not EMAIL_PATTERN.match(email):
@@ -221,8 +221,8 @@ def validate_adjust_credit_input(
     if base.deleted_on is not None:
         return DeletedBase(name=base.name)
     if credit_per_adult < 0:
-        return InvalidInitialCredit(initial_credit=credit_per_adult)
+        return InvalidCredit(credit=credit_per_adult)
     if credit_per_child < 0:
-        return InvalidInitialCredit(initial_credit=credit_per_child)
+        return InvalidCredit(credit=credit_per_child)
     if credit_per_family < 0:
-        return InvalidInitialCredit(initial_credit=credit_per_family)
+        return InvalidCredit(credit=credit_per_family)

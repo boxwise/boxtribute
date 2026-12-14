@@ -927,8 +927,8 @@ type FamilyHeadSelfReferenceError {
 type BeneficiaryAlreadySignedError {
   _: Boolean
 }
-type InvalidInitialCreditError {
-  initialCredit: Int!
+type InvalidCreditError {
+  credit: Int!
 }
 type InvalidEmailError {
   email: String!
@@ -951,7 +951,7 @@ union EnableStandardProductsResult = ProductsResult | InsufficientPermissionErro
 union EditStandardProductInstantiationResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidPriceError | ProductTypeMismatchError | DeletedProductError
 union DisableStandardProductResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | BoxesStillAssignedToProductError | ProductTypeMismatchError
 union CreateBeneficiariesResult = BeneficiariesResults | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ResourceDoesNotExistError
-union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidInitialCreditError | InvalidEmailError | EmptyNameError
+union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidCreditError | InvalidEmailError | EmptyNameError
 union UpdateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | FamilyHeadSelfReferenceError | FamilyHeadHasMembersError | BeneficiaryAlreadySignedError | InvalidEmailError | EmptyNameError | DeletedBeneficiaryError
 union AssignTagsToBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union UnassignTagsFromBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
@@ -960,7 +960,7 @@ union ReactivateBeneficiariesResult = BeneficiariesResult | InsufficientPermissi
 union RegisterBeneficiariesForServicesResult = BeneficiariesServicesOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union MergeBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError | SingleBeneficiaryForMergeError
 union DetachBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
-union AdjustBeneficiariesCreditResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | InvalidInitialCreditError | DeletedBaseError | ResourceDoesNotExistError
+union AdjustBeneficiariesCreditResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | InvalidCreditError | DeletedBaseError | ResourceDoesNotExistError
 union BeneficiaryIdsResult = BeneficiaryIds | InsufficientPermissionError | UnauthorizedForBaseError
 union CreateBoxesResult = BoxesResult | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ProductLocationBaseMismatchError | InvalidBaseError
 

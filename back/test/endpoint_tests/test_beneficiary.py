@@ -1027,7 +1027,7 @@ def _transactions(beneficiary_id):
         ({"familyHeadId": "4"}, "FamilyHeadBaseMismatchError"),
         ({"familyHeadId": "2"}, "DeactivatedFamilyHeadError"),
         ({"familyHeadId": "5"}, "FamilyHeadIsMemberError"),
-        ({"initialCredit": "-1"}, "InvalidInitialCreditError"),
+        ({"initialCredit": "-1"}, "InvalidCreditError"),
         ({"email": '"not-an-email"'}, "InvalidEmailError"),
         ({"firstName": '"  "'}, "EmptyNameError"),
         ({"lastName": '""'}, "EmptyNameError"),
@@ -1744,5 +1744,5 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
 
 
 def test_adjust_credit_for_beneficiaries_errors(client):
-    # validation. rename InvalidInitialCreditError
+    # validation
     pass
