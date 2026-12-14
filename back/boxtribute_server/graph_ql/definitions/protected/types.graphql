@@ -506,7 +506,7 @@ type Transaction {
   product: Product
   " Number of purchased products. 0 when receiving/resetting credit "
   amount: Int
-  " Value of the transaction. Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
+  " Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
   value: Int
   description: String
   createdBy: User

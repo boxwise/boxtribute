@@ -1773,7 +1773,12 @@ def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
         {"description": "special credit", "value": 60},
     ]
 
-    # run with familyHeadIds=[2] (family member)
+    # Credit is only given to family heads
+    beneficiary_id = "2"
+    response = _adjust_credit(
+        client, creditPerFamily=100, familyHeadIds=f"[{beneficiary_id}]"
+    )
+    assert response == {"updatedBeneficiaries": [], "invalidBeneficiaryIds": [2]}
 
 
 def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_beneficiary):
