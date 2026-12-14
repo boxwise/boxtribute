@@ -63,7 +63,7 @@ type BeneficiaryRow {
   familyHeadLastName: String!
   groupIdentifier: String!
   " Sum of all transactions that the beneficiary was involved in "
-  tokens: Int
+  balance: Int
   tagIds: [ID!]
   comment: String
   " Date of the creation, last transaction (that family head was involved in; because transactions are always associated with family head), or last modification "
@@ -381,10 +381,10 @@ type Base {
   adultAge: Int!
   " Beneficiaries without activity (modification, transaction) will be automatically deactivated after this time span. "
   daysToKeepInactiveBeneficiaries: Int!
-  " Number of tokens assigned per adult beneficiary "
-  tokensPerAdult: Int!
-  " Number of tokens assigned per child beneficiary "
-  tokensPerChild: Int!
+  " Credit assigned per adult beneficiary in cyclic charging "
+  cyclicCreditPerAdult: Int!
+  " Credit assigned per child beneficiary in cyclic charging "
+  cyclicCreditPerChild: Int!
   trackingRegisteredBeneficiariesEnabled: Boolean!
   beneficiariesAsVolunteersEnabled: Boolean!
   beneficiaryEmailEnabled: Boolean!
@@ -469,8 +469,8 @@ type Beneficiary {
   customDateField: Date
   signature: String
   dateOfSignature: Date
-  " Number of tokens the beneficiary holds (sum of all transaction values) "
-  tokens: Int
+  " Sum of all transactions that the beneficiary was involved in "
+  balance: Int
   " List of all [`Transactions`]({{Types.Transaction}}) that are attributed to this beneficiary "
   transactions: [Transaction!]
   " List of all [`Services`]({{Types.Service}}) that the beneficiary has used "
@@ -496,17 +496,17 @@ type BeneficiaryFigures {
   percentageWithoutFreeshopVisitLast90Days: Float!
 }
 """
-Representation of a transaction attributed to a beneficiary (purchase or receiving credit).
+Representation of a transaction attributed to a beneficiary (purchase or receiving/resetting credit).
 """
 type Transaction {
   id: ID!
   beneficiary: Beneficiary!
-  " null when receiving credit "
+  " null when receiving/resetting credit "
   product: Product
-  " Number of transferred products. 0 when receiving credit "
-  count: Int
-  " Value of the transaction. Positive for credit, negative or 0 for purchase "
-  tokens: Int
+  " Number of purchased products. 0 when receiving/resetting credit "
+  amount: Int
+  " Value of the transaction. Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
+  value: Int
   description: String
   createdBy: User
   createdOn: Datetime!

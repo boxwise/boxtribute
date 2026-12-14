@@ -30,15 +30,15 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
     {
       id: "count",
       header: "Amount",
-      render: (transaction) => transaction.count,
-      sortValue: (transaction) => transaction.count,
+      render: (transaction) => transaction.amount,
+      sortValue: (transaction) => transaction.amount,
       isNumeric: true,
     },
     {
       id: "tokens",
       header: `${currencyName} Spent`,
-      render: (transaction) => Math.abs(transaction.tokens ?? 0),
-      sortValue: (transaction) => Math.abs(transaction.tokens ?? 0),
+      render: (transaction) => Math.abs(transaction.value ?? 0),
+      sortValue: (transaction) => Math.abs(transaction.value ?? 0),
       isNumeric: true,
     },
     {

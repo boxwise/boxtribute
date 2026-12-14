@@ -25,7 +25,7 @@ export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
     familyHeadId
     familyHeadLastName
     groupIdentifier
-    tokens
+    balance
     tagIds
     comment
     lastActiveOn
@@ -129,7 +129,7 @@ function Beneficiaries() {
         accessor: "groupIdentifier",
         id: "groupIdentifier",
       },
-      { Header: base?.freeshopCurrencyName ?? "Tokens", accessor: "tokens", id: "tokens" },
+      { Header: base?.freeshopCurrencyName ?? "Tokens", accessor: "balance", id: "tokens" },
       { Header: "Tags", accessor: "tags", id: "tags", Cell: TagsCell, disableSortBy: true },
       { Header: "Comment", accessor: "comment", id: "comment", disableSortBy: true },
       {

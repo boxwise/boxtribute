@@ -160,7 +160,7 @@ class BeneficiarySortField(enum.IntEnum):
     Gender = enum.auto()
     Age = enum.auto()
     GroupIdentifier = enum.auto()
-    Tokens = enum.auto()
+    Balance = enum.auto()
     LastActiveOn = enum.auto()
     CreatedOn = enum.auto()
     Email = enum.auto()

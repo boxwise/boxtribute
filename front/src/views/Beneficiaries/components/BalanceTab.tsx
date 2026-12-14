@@ -4,8 +4,8 @@ import { formatDisplayDate } from "./transformers";
 
 export interface ITransaction {
   id: string;
-  tokens?: number | null;
-  count?: number | null;
+  value?: number | null;
+  amount?: number | null;
   description?: string | null;
   createdOn: string;
   createdBy?: { name?: string | null } | null;
@@ -26,8 +26,8 @@ function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBal
     {
       id: "tokens",
       header: `${currencyName} Given`,
-      render: (transaction) => transaction.tokens,
-      sortValue: (transaction) => transaction.tokens,
+      render: (transaction) => transaction.value,
+      sortValue: (transaction) => transaction.value,
       isNumeric: true,
     },
     {
