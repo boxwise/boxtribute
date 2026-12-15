@@ -26,6 +26,7 @@ import GenericExportToCsvButton from "components/ExportToCsvButton";
 import { PAGE_SIZE } from "views/Boxes/boxesViewUrlState";
 import { EXPORT_BENEFICIARY_ROWS_TO_CSV_QUERY } from "../BeneficiariesView";
 import { BeneficiariesTab } from "../beneficiariesViewUrlState";
+import GiveCreditModal from "./GiveCreditModal";
 import { useBeneficiariesActions } from "../hooks/useBeneficiariesActions";
 import { BeneficiaryRow } from "./types";
 import { FilterBeneficiaryInput } from "./transformers";
@@ -36,6 +37,7 @@ type IActions = ReturnType<typeof useBeneficiariesActions>;
 
 interface IBeneficiariesActionsProps {
   baseId: string;
+  currencyName: string;
   tab: BeneficiariesTab;
   /** Rows selected on the current page. With select-all, these are all rows of the page. */
   selectedRows: Row<BeneficiaryRow>[];
@@ -169,7 +171,9 @@ function ExportButton({
 }
 
 /** Actions that are shown next to the filters. They need a selection. */
-export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
+export function BeneficiariesPrimaryActions(
+  props: Omit<IBeneficiariesActionsProps, "currencyName">,
+) {
   const {
     baseId,
     tab,
@@ -258,6 +262,8 @@ export function BeneficiariesPrimaryActions(props: IBeneficiariesActionsProps) {
 
 /** Actions that are shown next to the selection counter. They are only visible with a selection. */
 export function BeneficiariesSecondaryActions({
+  baseId,
+  currencyName,
   tab,
   selectedRows,
   selectedCount,
@@ -265,7 +271,7 @@ export function BeneficiariesSecondaryActions({
   actions,
 }: Pick<
   IBeneficiariesActionsProps,
-  "tab" | "selectedRows" | "selectedCount" | "isSelectAll" | "actions"
+  "baseId" | "currencyName" | "tab" | "selectedRows" | "selectedCount" | "isSelectAll" | "actions"
 >) {
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
   const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
@@ -344,11 +350,11 @@ export function BeneficiariesSecondaryActions({
         {isLargerThan768 && "Detach"}
       </Button>
       <Button
-        {...buttonProps("give-tokens-button", "Give Tokens", <RiCoinsLine />)}
+        {...buttonProps("give-tokens-button", `Give ${currencyName}`, <RiCoinsLine />)}
         isDisabled={actionsAreLoading}
-        onClick={actions.onGiveTokens}
+        onClick={actions.onGiveCredit}
       >
-        {isLargerThan768 && "Give Tokens"}
+        {isLargerThan768 && `Give ${currencyName}`}
       </Button>
       <Button
         {...buttonProps("deactivate-button", "Deactivate", <RiDeleteBin6Line />)}
@@ -368,6 +374,14 @@ export function BeneficiariesSecondaryActions({
           setIsDeactivateDialogOpen(false);
           actions.onDeactivate();
         }}
+      />
+      <GiveCreditModal
+        baseId={baseId}
+        currencyName={currencyName}
+        recipients={actions.giveCreditRecipients ?? []}
+        isOpen={actions.giveCreditRecipients !== null}
+        onClose={actions.onCloseGiveCredit}
+        onDone={actions.onCreditGiven}
       />
     </ButtonGroup>
   );

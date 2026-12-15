@@ -266,6 +266,8 @@ function EditBeneficiaryView() {
         }
         details={{
           beneficiaryId: id,
+          familyHeadId: beneficiary.familyHead?.id,
+          onCreditGiven: () => void refetch(),
           familyMembers: beneficiary.familyMembers ?? [],
           balance: beneficiary.balance ?? 0,
           transactions: beneficiary.transactions ?? [],
