@@ -1,4 +1,7 @@
 from auth import mock_user_for_request
+from boxtribute_server.business_logic.core.base.crud import update_base
+from boxtribute_server.models.definitions.base import Base
+from boxtribute_server.models.utils import utcnow
 from utils import assert_successful_request
 
 
@@ -151,3 +154,8 @@ def test_base_query(
             "beneficiary_custom_date_field_name"
         ],
     }
+
+
+def test_crud(client):
+    base = Base.get_by_id(1)
+    assert update_base(id=base.id, base=base, user_id=8, now=utcnow()) == base
