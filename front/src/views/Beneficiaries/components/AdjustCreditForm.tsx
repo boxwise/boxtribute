@@ -140,6 +140,7 @@ function AdjustCreditForm({
           borderRadius={0}
           isLoading={isLoading}
           isDisabled={!givesCredit({ creditPerFamily, creditPerAdult, creditPerChild })}
+          w="full"
         >
           Save
         </Button>
