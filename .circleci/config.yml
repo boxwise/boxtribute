@@ -2,7 +2,7 @@ version: 2.1
 orbs:
   gcp-cli: circleci/gcp-cli@3.1.1
   slack: circleci/slack@3.4.2
-  codecov: codecov/codecov@6.0.0
+  codecov: codecov/codecov@6.1.0
   queue: eddiewebb/queue@3.2.1
 executors:
   node-executor:
@@ -223,16 +223,19 @@ jobs:
           flags: frontend
           files: coverage/coverage-final.json
           plugins: noop
+          use_pypi: true
       - codecov/upload:
           flags: sharedComponents
           files: ../shared-components/coverage/coverage-final.json
           excludes: coverage
           plugins: noop
+          use_pypi: true
       - codecov/upload:
           flags: sharedFront
           files: ../shared-front/coverage/coverage-final.json
           excludes: coverage
           plugins: noop
+          use_pypi: true
       - slack/notify-on-failure:
           only_for_branches: master,production
 
@@ -316,6 +319,7 @@ jobs:
       - codecov/upload:
           flags: backend
           plugins: noop
+          use_pypi: true
 
   deploy:
     parameters:
