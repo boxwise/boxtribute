@@ -57,6 +57,7 @@ import {
 
 interface IBeneficiariesTableProps {
   baseId: string;
+  currencyName: string;
   /** The state of the view derived from the URL */
   urlState: ReturnType<typeof useBeneficiariesViewUrlState>;
   tableConfig: IUseTableConfigReturnType;
@@ -73,6 +74,7 @@ const TAB_TITLES: Record<BeneficiariesTab, string> = {
 
 function BeneficiariesTable({
   baseId,
+  currencyName,
   urlState,
   tableConfig,
   columns,
@@ -340,6 +342,8 @@ function BeneficiariesTable({
           onClear={resetSelection}
         />
         <BeneficiariesSecondaryActions
+          baseId={baseId}
+          currencyName={currencyName}
           tab={tab}
           selectedRows={selectedFlatRows}
           selectedCount={selectedCount}

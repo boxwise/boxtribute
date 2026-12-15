@@ -211,6 +211,7 @@ function Beneficiaries() {
       </Heading>
       <BeneficiariesTable
         baseId={baseId}
+        currencyName={base?.freeshopCurrencyName || "Tokens"}
         urlState={urlState}
         tableConfig={tableConfig}
         columns={columns}

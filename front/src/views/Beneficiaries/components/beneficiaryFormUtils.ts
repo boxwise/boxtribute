@@ -48,7 +48,7 @@ const requiredText = z.string({ error: REQUIRED_MESSAGE }).trim().min(1, REQUIRE
 
 const optionalText = z.string().trim().optional();
 
-const optionalNonNegativeInteger = z.preprocess(
+export const optionalNonNegativeInteger = z.preprocess(
   (value) => {
     if (value === "" || value == null) return undefined;
     if (typeof value === "string") return Number(value);

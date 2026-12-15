@@ -7,6 +7,7 @@ import Boxes from "views/Boxes/BoxesView";
 import Beneficiaries from "views/Beneficiaries/BeneficiariesView";
 import CreateBeneficiaryView from "views/Beneficiaries/CreateBeneficiaryView";
 import EditBeneficiaryView from "views/Beneficiaries/EditBeneficiaryView";
+import GiveCreditView from "views/Beneficiaries/GiveCreditView";
 import BTBox from "views/Box/BoxView";
 import BoxEditView from "views/BoxEdit/BoxEditView";
 import BoxCreateView from "views/BoxCreate/BoxCreateView";
@@ -211,6 +212,18 @@ function App() {
                   component={<EditBeneficiaryView />}
                   redirectPath={prevLocation}
                   requiredAbps={["manage_beneficiaries"]}
+                />
+              }
+            />
+          </Route>
+          <Route path="freeshop">
+            <Route
+              path="give"
+              element={
+                <Protected
+                  component={<GiveCreditView />}
+                  redirectPath={prevLocation}
+                  requiredAbps={["manage_tokens"]}
                 />
               }
             />

@@ -8,6 +8,7 @@ import { selectedBaseAtom, organisationAtom } from "stores/globalPreferenceStore
 import { base2 } from "mocks/bases";
 import { organisation2 } from "mocks/organisations";
 import { BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY } from "./hooks/useBeneficiaryFormBase";
+import { ADJUST_CREDIT_FOR_BENEFICIARIES } from "./hooks/useAdjustCredit";
 import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
 import { CREATE_BENEFICIARY_MUTATION, UPDATE_BENEFICIARY_MUTATION } from "./beneficiaryMutations";
 import CreateBeneficiaryView from "./CreateBeneficiaryView";
@@ -516,10 +517,63 @@ describe("Tabs of the EditBeneficiaryView", () => {
     expect(screen.getByText(/Current balance:/)).toHaveTextContent("Current balance: 4 Tokens.");
     expect(columnValues("balance-table", 1)).toEqual(["Second", "First"]);
     expect(columnValues("balance-table", 3)).toEqual(["Apr 1st, 2026", "Mar 1st, 2026"]);
-    expect(screen.getByRole("link", { name: "Give Tokens" })).toHaveAttribute(
-      "href",
-      expect.stringMatching(/\?action=give&ids=5$/),
+    expect(screen.getByRole("button", { name: "Give Tokens" })).toBeInTheDocument();
+  });
+
+  it("gives credit to the family of the beneficiary", async () => {
+    const user = userEvent.setup();
+    const details = beneficiary({
+      transactions: [transaction({ id: "1", value: 3, createdOn: "2026-03-01T10:00:00Z" })],
+      balance: 3,
+    });
+    const adjustCreditMock = {
+      request: {
+        query: ADJUST_CREDIT_FOR_BENEFICIARIES,
+        variables: {
+          updateInput: {
+            baseId: 2,
+            familyHeadIds: [7],
+            creditPerFamily: 0,
+            creditPerAdult: 2,
+            creditPerChild: 0,
+            treatBeneficiaryWithoutDobAsAdult: false,
+          },
+        },
+      },
+      result: {
+        data: {
+          adjustCreditForBeneficiaries: {
+            __typename: "BeneficiariesResult",
+            updatedBeneficiaries: [{ __typename: "Beneficiary", id: "7" }],
+          },
+        },
+      },
+    };
+    renderEdit(details, [
+      adjustCreditMock,
+      {
+        request: { query: BENEFICIARY_DETAILS_QUERY, variables: { id: "5" } },
+        result: { data: { beneficiary: { ...details, balance: 5 } } },
+      },
+    ]);
+
+    await user.click(await screen.findByRole("tab", { name: "TOKENS (3)" }));
+    await user.click(screen.getByRole("button", { name: "Give Tokens" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await user.clear(within(dialog).getByLabelText("Give Tokens per adult"));
+    await user.type(within(dialog).getByLabelText("Give Tokens per adult"), "2");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockedCreateToast).toHaveBeenCalledWith({
+        type: "info",
+        message: "Successfully gave Tokens to one family",
+      }),
     );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("lists the purchases with the gender of the product unless it is none", async () => {
