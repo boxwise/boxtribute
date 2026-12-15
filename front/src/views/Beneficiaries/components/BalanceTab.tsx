@@ -1,5 +1,7 @@
-import { Box, Button, Text } from "@chakra-ui/react";
+import { Box, Button, Text, useDisclosure } from "@chakra-ui/react";
 import SortableTable, { ISortableColumn } from "./SortableTable";
+import GiveCreditModal from "./GiveCreditModal";
+import { IGiveCreditRecipient } from "./adjustCreditFormUtils";
 import { formatDisplayDate } from "./transformers";
 
 export interface ITransaction {
@@ -13,15 +15,28 @@ export interface ITransaction {
 }
 
 interface IBalanceTabProps {
-  beneficiaryId: string;
+  baseId: string;
+  /** The beneficiary's family, i.e. the family head, is given credit */
+  recipient: IGiveCreditRecipient;
   currencyName: string;
   /** Number of tokens the beneficiary holds */
   balance: number;
   /** Transactions that gave tokens to the beneficiary */
   transactions: ITransaction[];
+  /** Is called after credit was given */
+  onCreditGiven?: () => void;
 }
 
-function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBalanceTabProps) {
+function BalanceTab({
+  baseId,
+  recipient,
+  currencyName,
+  balance,
+  transactions,
+  onCreditGiven,
+}: IBalanceTabProps) {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
   const columns: ISortableColumn<ITransaction>[] = [
     {
       id: "tokens",
@@ -52,15 +67,17 @@ function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBal
 
   return (
     <Box>
-      <Button
-        as="a"
-        href={`${import.meta.env.FRONT_OLD_APP_BASE_URL}/?action=give&ids=${beneficiaryId}`}
-        colorScheme="blue"
-        borderRadius={0}
-        mb={4}
-      >
+      <Button colorScheme="blue" borderRadius={0} mb={4} onClick={onOpen}>
         Give {currencyName}
       </Button>
+      <GiveCreditModal
+        baseId={baseId}
+        currencyName={currencyName}
+        recipients={[recipient]}
+        isOpen={isOpen}
+        onClose={onClose}
+        onDone={onCreditGiven}
+      />
       <Text fontSize="xl" color="gray.500" mb={4}>
         Current balance:{" "}
         <Text as="span" color="red.500" fontWeight="bold">

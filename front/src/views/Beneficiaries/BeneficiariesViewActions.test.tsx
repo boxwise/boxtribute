@@ -25,11 +25,13 @@ import {
   totalsOnlyOptions,
 } from "mocks/beneficiaryRows";
 import Beneficiaries from "./BeneficiariesView";
+import { ADJUST_CREDIT_FOR_BENEFICIARIES } from "./hooks/useAdjustCredit";
 import {
   ASSIGN_TAGS_TO_BENEFICIARIES,
   BENEFICIARY_IDS_QUERY,
   DEACTIVATE_BENEFICIARIES,
   DETACH_BENEFICIARIES_FROM_FAMILY,
+  FAMILY_HEADS_FOR_CREDIT_QUERY,
   MERGE_BENEFICIARIES_INTO_FAMILY,
 } from "./hooks/useBeneficiariesActions";
 
@@ -436,17 +438,118 @@ describe("Actions", () => {
     );
   });
 
-  it("redirects to the old app to give tokens", async () => {
-    const user = userEvent.setup();
-    const location = { href: "" };
-    vi.spyOn(window, "location", "get").mockReturnValue(location as unknown as Location);
-    renderBeneficiaries(loadMocks());
+  const adjustCreditMock = (result: Record<string, any>) => ({
+    request: {
+      query: ADJUST_CREDIT_FOR_BENEFICIARIES,
+      variables: {
+        updateInput: {
+          baseId: 2,
+          familyHeadIds: [4, 1],
+          creditPerFamily: 0,
+          creditPerAdult: 5,
+          creditPerChild: 0,
+          treatBeneficiaryWithoutDobAsAdult: false,
+        },
+      },
+    },
+    result: { data: { adjustCreditForBeneficiaries: result } },
+  });
+
+  const familyHeadsMock = {
+    request: {
+      query: FAMILY_HEADS_FOR_CREDIT_QUERY,
+      variables: { baseId: "2", filters: { deactivated: false } },
+    },
+    result: {
+      data: {
+        base: {
+          __typename: "Base",
+          id: "2",
+          familyHeads: [
+            {
+              __typename: "Beneficiary",
+              id: "4",
+              firstName: "Mia",
+              lastName: "Miller",
+              groupIdentifier: "1001",
+            },
+            {
+              __typename: "Beneficiary",
+              id: "1",
+              firstName: "Sam",
+              lastName: "Smith",
+              groupIdentifier: "1001",
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  const openGiveCreditModal = async (user: ReturnType<typeof userEvent.setup>) => {
     await screen.findByText("Select all 3 beneficiaries");
     await selectBeneficiary(user, "Mia");
-    await selectBeneficiary(user, "Sam");
+    // The family of a selected child is named after its head Sam
+    await selectBeneficiary(user, "Alma");
     await user.click(screen.getByTestId("give-tokens-button"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("1001 Mia Miller")).toBeInTheDocument();
+    expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Give Tokens per adult"), "5");
+    return dialog;
+  };
 
-    await waitFor(() => expect(location.href).toMatch(/\/\?action=give&ids=4,1$/));
-    vi.restoreAllMocks();
+  it("gives credit to the families of the selected beneficiaries", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries([
+      ...loadMocks(),
+      familyHeadsMock,
+      adjustCreditMock({
+        __typename: "BeneficiariesResult",
+        updatedBeneficiaries: [
+          { __typename: "Beneficiary", id: "4" },
+          { __typename: "Beneficiary", id: "1" },
+        ],
+      }),
+      ...reloadMocks(),
+    ]);
+    const dialog = await openGiveCreditModal(user);
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockedCreateToast).toHaveBeenCalledWith({
+        type: "info",
+        message: "Successfully gave Tokens to 2 families",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ["InsufficientPermissionError", "You don't have permission to execute this action."],
+    ["UnauthorizedForBaseError", "You don't have permission to execute this action."],
+    ["InvalidCreditError", "The action failed. Please try again."],
+  ])("shows an error for %s and keeps the modal open", async (typename, message) => {
+    const user = userEvent.setup();
+    renderBeneficiaries([
+      ...loadMocks(),
+      familyHeadsMock,
+      adjustCreditMock({ __typename: typename }),
+    ]);
+    const dialog = await openGiveCreditModal(user);
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(mockedCreateToast).toHaveBeenCalledWith({ type: "error", message }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("closes the modal with the close button without giving credit", async () => {
+    const user = userEvent.setup();
+    renderBeneficiaries([...loadMocks(), familyHeadsMock]);
+    await openGiveCreditModal(user);
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(mockedCreateToast).not.toHaveBeenCalled();
   });
 });

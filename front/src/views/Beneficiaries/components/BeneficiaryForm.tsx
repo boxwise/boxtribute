@@ -63,6 +63,9 @@ const inputStyle = { border: "2px", borderColor: "black", borderRadius: 0 } as c
 /** Data of an existing beneficiary that is displayed in additional tabs */
 export interface IBeneficiaryFormDetails {
   beneficiaryId: string;
+  /** Undefined if the beneficiary is a family head */
+  familyHeadId?: string;
+  onCreditGiven?: () => void;
   familyMembers: IFamilyMember[];
   balance: number;
   transactions: ITransaction[];
@@ -342,7 +345,14 @@ function BeneficiaryForm({
           {credits.length > 0 && details && (
             <TabPanel px={0}>
               <BalanceTab
-                beneficiaryId={details.beneficiaryId}
+                baseId={baseId}
+                recipient={{
+                  id: Number(details.familyHeadId ?? details.beneficiaryId),
+                  label:
+                    familyHeadOptions.find((option) => option.value === details.familyHeadId)
+                      ?.label ?? `${groupIdentifier} ${firstName} ${lastName}`,
+                }}
+                onCreditGiven={details.onCreditGiven}
                 currencyName={currencyName}
                 balance={details.balance}
                 transactions={credits}
