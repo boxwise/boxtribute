@@ -56,6 +56,16 @@ const isSelectionLoaded = (isSelectAll: boolean, selectedCount: number) =>
 const protectCsvValue = (value: string | null | undefined) =>
   value?.match(/^[=+\-@]/) ? `'${value}` : (value ?? "");
 
+/** Columns of the fields that can be enabled per base. Their order matches the export. */
+const OPTIONAL_EXPORT_COLUMN_IDS = [
+  "email",
+  "phoneNumber",
+  "customTextField1",
+  "customTextField2",
+  "customNumberField",
+  "customDateField",
+];
+
 const exportValue = (row: BeneficiaryRow, id: string) => {
   switch (id) {
     case "groupIdentifier":
@@ -76,6 +86,18 @@ const exportValue = (row: BeneficiaryRow, id: string) => {
       return row.familyHeadId ?? row.id;
     case "headOfFamily":
       return row.familyHeadId == null ? "yes" : "no";
+    case "email":
+      return protectCsvValue(row.email);
+    case "phoneNumber":
+      return protectCsvValue(row.phoneNumber);
+    case "customTextField1":
+      return protectCsvValue(row.customTextField1);
+    case "customTextField2":
+      return protectCsvValue(row.customTextField2);
+    case "customNumberField":
+      return row.customNumberField ?? "";
+    case "customDateField":
+      return row.customDateField == null ? "" : row.customDateField.toJSON().slice(0, 10);
     default:
       return "";
   }
@@ -109,6 +131,11 @@ function ExportButton({
       { label: "Comments", key: "comment" },
       { label: "Boxtribute family ID", key: "familyId" },
       { label: "Head of family", key: "headOfFamily" },
+      // Optional fields are only exported if they are enabled for the base, i.e. if their column exists
+      ...OPTIONAL_EXPORT_COLUMN_IDS.flatMap((id) => {
+        const column = columns.find((c) => c.id === id);
+        return column ? [{ label: String(column.Header), key: id }] : [];
+      }),
     ],
     [columns],
   );

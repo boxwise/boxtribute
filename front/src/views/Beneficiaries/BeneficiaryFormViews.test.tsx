@@ -232,7 +232,7 @@ const beneficiary = (overrides: Record<string, any> = {}) => ({
   customDateField: null,
   signature: null,
   dateOfSignature: null,
-  tokens: 0,
+  balance: 0,
   transactions: [],
   serviceUsages: [],
   ...overrides,
@@ -271,7 +271,7 @@ describe("EditBeneficiaryView", () => {
               groupIdentifier: "1001",
               familyHeadId: 7,
               tagIds: [20],
-              gender: null,
+              gender: "Diverse",
               dateOfBirth: "2000-05-01",
               languages: ["en", "ar"],
               comment: "Note",
@@ -367,8 +367,8 @@ const familyMember = (overrides: Record<string, any> = {}) => ({
 const transaction = (overrides: Record<string, any> = {}) => ({
   __typename: "Transaction",
   id: "1",
-  tokens: 10,
-  count: 0,
+  value: 10,
+  amount: 0,
   description: "Welcome",
   createdOn: "2026-03-01T10:00:00Z",
   createdBy: { __typename: "User", name: "Ada" },
@@ -395,13 +395,13 @@ describe("Tabs of the EditBeneficiaryView", () => {
     renderEdit(
       beneficiary({
         familyMembers: [familyMember(), familyMember({ id: "7" })],
-        tokens: 7,
+        balance: 7,
         transactions: [
           transaction(),
           transaction({
             id: "2",
-            tokens: -3,
-            count: 1,
+            value: -3,
+            amount: 1,
             createdOn: "2026-03-02T10:00:00Z",
             product: { __typename: "Product", name: "Shirt", gender: "Men" },
           }),
@@ -431,11 +431,11 @@ describe("Tabs of the EditBeneficiaryView", () => {
   it("hides the balance tab if the beneficiary never received tokens", async () => {
     renderEdit(
       beneficiary({
-        tokens: -3,
+        balance: -3,
         transactions: [
           transaction({
-            tokens: -3,
-            count: 1,
+            value: -3,
+            amount: 1,
             product: { __typename: "Product", name: "Shirt", gender: "none" },
           }),
         ],
@@ -492,19 +492,19 @@ describe("Tabs of the EditBeneficiaryView", () => {
     const user = userEvent.setup();
     renderEdit(
       beneficiary({
-        tokens: 4,
+        balance: 4,
         transactions: [
-          transaction({ id: "1", tokens: 1, description: "First" }),
+          transaction({ id: "1", value: 1, description: "First" }),
           transaction({
             id: "2",
-            tokens: 3,
+            value: 3,
             description: "Second",
             createdOn: "2026-04-01T10:00:00Z",
           }),
           transaction({
             id: "3",
-            tokens: -2,
-            count: 1,
+            value: -2,
+            amount: 1,
             product: { __typename: "Product", name: "Hat", gender: "none" },
           }),
         ],
@@ -529,21 +529,21 @@ describe("Tabs of the EditBeneficiaryView", () => {
         transactions: [
           transaction({
             id: "2",
-            tokens: -3,
-            count: 2,
+            value: -3,
+            amount: 2,
             product: { __typename: "Product", name: "Shirt", gender: "Men" },
           }),
           transaction({
             id: "3",
-            tokens: -1,
-            count: 1,
+            value: -1,
+            amount: 1,
             createdOn: "2026-02-01T10:00:00Z",
             product: { __typename: "Product", name: "Hat", gender: "none" },
           }),
           transaction({
             id: "4",
-            tokens: 0,
-            count: 0,
+            value: 0,
+            amount: 0,
             product: { __typename: "Product", name: "Free", gender: "none" },
           }),
         ],

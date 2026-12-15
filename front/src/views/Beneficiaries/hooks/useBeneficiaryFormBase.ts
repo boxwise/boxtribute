@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { graphql } from "../../../../../graphql/graphql";
 import { TAG_OPTIONS_FRAGMENT } from "queries/fragments";
 import { IDropdownOption } from "components/Form/SelectField";
-import { IBeneficiaryFormBase } from "../components/beneficiaryForm";
+import { IBeneficiaryFormBase } from "../components/beneficiaryFormUtils";
 
 /** Base data shared by the create and the edit view of beneficiaries */
 export const BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY = graphql(

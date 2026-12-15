@@ -2,12 +2,12 @@ version: 2.1
 orbs:
   gcp-cli: circleci/gcp-cli@3.1.1
   slack: circleci/slack@3.4.2
-  codecov: codecov/codecov@6.0.0
+  codecov: codecov/codecov@6.1.0
   queue: eddiewebb/queue@3.2.1
 executors:
   node-executor:
     docker:
-      - image: cimg/node:20.9.0
+      - image: cimg/node:22.23.4
   python-executor:
     docker:
       - image: cimg/python:3.12.2
@@ -316,6 +316,7 @@ jobs:
       - codecov/upload:
           flags: backend
           plugins: noop
+          use_pypi: true
 
   deploy:
     parameters:

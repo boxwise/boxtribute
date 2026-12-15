@@ -28,18 +28,20 @@ from ...models.utils import (
     HISTORY_CREATION_MESSAGE,
     HISTORY_DELETION_MESSAGE,
     HISTORY_RECOVER_MESSAGE,
+    compute_age,
     compute_age_in_days,
     save_creation_to_history,
     save_update_to_history,
     utcnow,
 )
+from ..core.base.crud import update_base
 from ..export import rows_to_csv_base64
 from ..tag.crud import unassign_tags_from_resources
 
 # Marker to distinguish a field that is not passed from an explicit null
 UNSET = object()
 
-TOKEN_TRANSFER_DESCRIPTION = "moved balance to family head"
+BALANCE_TRANSFER_DESCRIPTION = "moved balance to family head"
 INITIAL_CREDIT_DESCRIPTION = "initial credit"
 ZERO_DATETIME = SQL("'0000-00-00 00:00:00'")
 # By default, the 'deleted_on' DateTimeField is '0000-00-00 00:00:00' which evaluates
@@ -165,7 +167,7 @@ def create_beneficiary(
             # Transactions are always attributed to family heads/individuals
             create_transaction(
                 beneficiary_id=new_beneficiary.family_head_id or new_beneficiary.id,
-                tokens=initial_credit,
+                value=initial_credit,
                 description=INITIAL_CREDIT_DESCRIPTION,
                 user_id=user_id,
                 now=now,
@@ -274,7 +276,7 @@ def update_beneficiary(
 
 def _lock_beneficiaries(ids):
     """Lock the rows of the given beneficiaries until the surrounding transaction ends,
-    and return their current state. This serializes concurrent changes to their tokens,
+    and return their current state. This serializes concurrent changes to their balance,
     family and tags. Rows are locked in ascending ID order to avoid deadlocks.
     Must be called inside `db.database.atomic()`.
     """
@@ -287,6 +289,26 @@ def _lock_beneficiaries(ids):
         .order_by(Beneficiary.id)
         .for_update()
     )
+
+
+def _lock_balances(ids):
+    """Return a dict of the current balance of each given beneficiary, computed with a
+    locking read so that it includes all committed transactions. Must be called inside
+    `db.database.atomic()`, after the beneficiaries have been locked.
+    """
+    ids = list(ids)
+    if not ids:
+        return {}
+    sums = dict(
+        Transaction.select(Transaction.beneficiary, fn.SUM(Transaction.value))
+        .where(Transaction.beneficiary << ids)
+        .group_by(Transaction.beneficiary)
+        .for_update()
+        .tuples()
+    )
+    return {
+        beneficiary_id: int(sums.get(beneficiary_id) or 0) for beneficiary_id in ids
+    }
 
 
 def _update_tags(*, user_id, beneficiary_id, tag_ids, now):
@@ -348,10 +370,10 @@ def _assigned_tag_ids(beneficiary_ids, tag_ids=None):
 def create_transaction(
     *,
     beneficiary_id=None,
-    count=0,
+    amount=0,
     description="",
     product_id=None,
-    tokens=0,
+    value=0,
     user_id,
     now=None,
 ):
@@ -360,9 +382,9 @@ def create_transaction(
         _lock_beneficiaries([beneficiary_id])
         return Transaction.create(
             beneficiary=beneficiary_id,
-            count=count,
+            amount=amount,
             description=description,
-            tokens=tokens,
+            value=value,
             product=product_id,
             created_on=now or utcnow(),
             created_by=user_id,
@@ -370,32 +392,25 @@ def create_transaction(
 
 
 def transfer_balances(*, user_id, source_ids, target_id, now):
-    """Move the token balance of the source beneficiaries to the target beneficiary.
+    """Move the balance of the source beneficiaries to the target beneficiary.
     A Transaction with negative value is created for every source, and a single
     Transaction with the positive total value for the target. Nothing is created for
     sources with balance 0.
     """
     with db.database.atomic():
         _lock_beneficiaries([*source_ids, target_id])
-        # Locking read so that the sums include all committed transactions
         balances = {
-            beneficiary_id: int(total)
-            for beneficiary_id, total in Transaction.select(
-                Transaction.beneficiary, fn.SUM(Transaction.tokens)
-            )
-            .where(Transaction.beneficiary << list(source_ids))
-            .group_by(Transaction.beneficiary)
-            .for_update()
-            .tuples()
-            if total
+            beneficiary_id: balance
+            for beneficiary_id, balance in _lock_balances(source_ids).items()
+            if balance
         }
 
-        def transaction(beneficiary_id, tokens):
+        def transaction(beneficiary_id, value):
             return dict(
                 beneficiary=beneficiary_id,
-                count=0,
-                description=TOKEN_TRANSFER_DESCRIPTION,
-                tokens=tokens,
+                amount=0,
+                description=BALANCE_TRANSFER_DESCRIPTION,
+                value=value,
                 product=None,
                 created_on=now,
                 created_by=user_id,
@@ -703,7 +718,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
     )
     age = fn.IF(
         Beneficiary.date_of_birth > 0,
-        fn.TIMESTAMPDIFF(SQL("YEAR"), Beneficiary.date_of_birth, fn.CURDATE()),
+        compute_age(Beneficiary.date_of_birth),
         None,
     ).alias("age")
     raw_beneficiaries = (
@@ -717,6 +732,12 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             Beneficiary.family_head,
             Beneficiary.comment,
             tag_ids,
+            Beneficiary.email,
+            Beneficiary.phone_number,
+            Beneficiary.custom_text_field_1,
+            Beneficiary.custom_text_field_2,
+            Beneficiary.custom_number_field,
+            Beneficiary.custom_date_field,
         )
         .where(Beneficiary.id << selected_ids)
         .order_by(Beneficiary.id)
@@ -737,6 +758,27 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
         "Boxtribute family ID",
         "Head of family",
     ]
+    optional_fields = {}
+    if base.beneficiary_email_enabled:
+        optional_fields["Email"] = "email"
+    if base.beneficiary_phone_enabled:
+        optional_fields["Phone"] = "phone_number"
+    if base.beneficiary_custom_text_field_1_enabled:
+        optional_fields[base.beneficiary_custom_text_field_1_name] = (
+            "custom_text_field_1"
+        )
+    if base.beneficiary_custom_text_field_2_enabled:
+        optional_fields[base.beneficiary_custom_text_field_2_name] = (
+            "custom_text_field_2"
+        )
+    if base.beneficiary_custom_number_field_enabled:
+        optional_fields[base.beneficiary_custom_number_field_name] = (
+            "custom_number_field"
+        )
+    if base.beneficiary_custom_date_field_enabled:
+        optional_fields[base.beneficiary_custom_date_field_name] = "custom_date_field"
+    fieldnames.extend(optional_fields.keys())
+
     protect = _protect_against_formula_injection
     rows = (
         {
@@ -756,6 +798,7 @@ def export_beneficiary_rows_to_csv(base_id, filters=None):
             "Boxtribute family ID": b["family_head"] or b["id"],
             "Head of family": "no" if b["family_head"] else "yes",
         }
+        | {k: protect(b[v]) for k, v in optional_fields.items()}
         for b in raw_beneficiaries
     )
     return rows_to_csv_base64(fieldnames, rows)
@@ -813,7 +856,7 @@ def _get_beneficiaries_page(
         .alias("s")
     )
 
-    # Correlated subqueries for tag IDs and tokens, evaluated for the page_size rows
+    # Correlated subqueries for tag IDs and balance, evaluated for the page_size rows
     # only
     tag_ids = (
         TagsRelation.select(fn.GROUP_CONCAT(TagsRelation.tag))
@@ -824,11 +867,11 @@ def _get_beneficiaries_page(
         )
         .alias("tag_ids")
     )
-    tokens = (
-        Transaction.select(fn.COALESCE(fn.SUM(Transaction.tokens), 0)).where(
+    balance = (
+        Transaction.select(fn.COALESCE(fn.SUM(Transaction.value), 0)).where(
             Transaction.beneficiary == page_ids.c.id
         )
-    ).alias("tokens")
+    ).alias("balance")
 
     # Aliases for the outer query
     B = Beneficiary.alias("b")
@@ -861,7 +904,7 @@ def _get_beneficiaries_page(
             B.family_head.alias("family_head_id"),
             family_head_last_name.alias("family_head_last_name"),
             B.group_identifier.alias("group_identifier"),
-            tokens,
+            balance,
             tag_ids,
             B.comment.alias("comment"),
             last_active_on.alias("last_active_on"),
@@ -1022,3 +1065,140 @@ def create_beneficiaries(
         TagsRelation.insert_many(tags_relations).execute()
 
         return BeneficiariesResults({"results": beneficiaries})
+
+
+def adjust_credit_for_beneficiaries(
+    *,
+    user_id,
+    base,
+    credit_per_adult,
+    credit_per_child,
+    family_head_ids=None,
+    treat_beneficiary_without_dob_as_adult=False,
+    description=None,
+    credit_per_family=None,
+):
+    description = description or ""
+    credit_per_family = credit_per_family or 0
+    for_all = family_head_ids is None
+    FamilyHead = Beneficiary.alias()
+    FamilyMember = Beneficiary.alias()
+
+    conditions = [
+        (FamilyHead.deleted_on.is_null() | ~FamilyHead.deleted_on),
+        (FamilyMember.deleted_on.is_null() | ~FamilyMember.deleted_on),
+        FamilyHead.base == base.id,
+        FamilyHead.family_head.is_null(),
+    ]
+    if not for_all:
+        # If family_head_ids empty, the function won't update anything
+        conditions.append(FamilyHead.id << family_head_ids)
+
+    family_member_join = (FamilyMember.family_head == FamilyHead.id) | (
+        FamilyMember.id == FamilyHead.id
+    )
+    now = utcnow()
+    with db.database.atomic():
+        # Lock family heads before reading balances, so concurrent transactions
+        # cannot change them between the read and the inserts below
+        head_ids = [
+            family_head.id
+            for family_head in FamilyHead.select(FamilyHead.id)
+            .join(FamilyMember, JOIN.LEFT_OUTER, on=family_member_join)
+            .where(*conditions)
+            .distinct()
+        ]
+        _lock_beneficiaries(head_ids)
+        balances = _lock_balances(head_ids)
+
+        # Get family heads incl. number of adults and children, and no-DoB members
+        age = compute_age(FamilyMember.date_of_birth)
+        beneficiaries = list(
+            FamilyHead.select(
+                FamilyHead.id,
+                fn.SUM(fn.IF(age < base.adult_age, 1, 0)).alias("nr_children"),
+                fn.SUM(fn.IF(age >= base.adult_age, 1, 0)).alias("nr_adults"),
+                fn.SUM(fn.IF(FamilyMember.date_of_birth.is_null(), 1, 0)).alias(
+                    "nr_nodobs"
+                ),
+            )
+            .left_outer_join(FamilyMember, on=family_member_join)
+            .where(*conditions, FamilyHead.id << head_ids)
+            .group_by(FamilyHead.id)
+            .for_update()
+            .objects()
+            .execute()
+            .iterator()
+        )
+        for family_head in beneficiaries:
+            family_head.balance = balances[family_head.id]
+
+        def transaction(beneficiary_id, value, description):
+            return dict(
+                beneficiary=beneficiary_id,
+                amount=0,
+                description=description,
+                value=value,
+                product=None,
+                created_on=now,
+                created_by=user_id,
+            )
+
+        if for_all and base.reset_balance_at_cycle_start:
+            balance_resets = [
+                transaction(
+                    family_head.id,
+                    -family_head.balance,
+                    (
+                        f"Reset of remaining balance ({description})"
+                        if description
+                        else "Reset of remaining balance"
+                    ),
+                )
+                for family_head in beneficiaries
+            ]
+            for chunk in chunked(balance_resets, BATCH_SIZE):
+                Transaction.insert_many(chunk).execute()
+            for family_head in beneficiaries:
+                family_head.balance = 0
+
+        # Compute credit caps. Count beneficiaries without DoB as adults
+        caps = {
+            family_head.id: family_head.nr_adults * base.balance_cap_for_adult
+            + family_head.nr_children * base.balance_cap_for_child
+            + family_head.nr_nodobs * base.balance_cap_for_adult
+            for family_head in beneficiaries
+        }
+        credit_charges = [
+            transaction(
+                family_head.id,
+                # Apply cap while taking existing balance into account
+                min(
+                    family_head.nr_adults * credit_per_adult
+                    + family_head.nr_children * credit_per_child
+                    + credit_per_family
+                    + (
+                        family_head.nr_nodobs * credit_per_adult
+                        if treat_beneficiary_without_dob_as_adult
+                        else 0
+                    ),
+                    max(0, caps[family_head.id] - family_head.balance),
+                ),
+                description,
+            )
+            for family_head in beneficiaries
+        ]
+        for chunk in chunked(credit_charges, BATCH_SIZE):
+            Transaction.insert_many(chunk).execute()
+
+        if for_all:
+            update_base(
+                id=base.id,
+                base=base,
+                cyclic_credit_per_adult=credit_per_adult,
+                cyclic_credit_per_child=credit_per_child,
+                user_id=user_id,
+                now=now,
+            )
+
+    return beneficiaries

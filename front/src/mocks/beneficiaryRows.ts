@@ -14,7 +14,7 @@ export const beneficiaryRow = (overrides: Record<string, any> = {}) => ({
   familyHeadId: null,
   familyHeadLastName: overrides.lastName ?? "Abel",
   groupIdentifier: "1001",
-  tokens: 5,
+  balance: 5,
   tagIds: [],
   comment: null,
   lastActiveOn: "2024-05-01",

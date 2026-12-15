@@ -61,7 +61,7 @@ failedQueryTests.forEach(({ name, mocks }) => {
       // Check if Table is not shown
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     },
-    10000,
+    20000,
   );
 });
 

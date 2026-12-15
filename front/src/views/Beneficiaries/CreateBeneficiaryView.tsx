@@ -19,7 +19,7 @@ import {
   EMPTY_BENEFICIARY_FORM_VALUES,
   IBeneficiaryFormData,
   toBeneficiaryCreationInput,
-} from "./components/beneficiaryForm";
+} from "./components/beneficiaryFormUtils";
 import { useBeneficiaryFormBase } from "./hooks/useBeneficiaryFormBase";
 
 function CreateBeneficiaryView() {
@@ -74,7 +74,7 @@ function CreateBeneficiaryView() {
         linkPath={`/bases/${baseId}/beneficiaries`}
       />
       <Heading fontWeight="bold" mb={4} as="h2">
-        Create New Beneficiary
+        Add Beneficiary
       </Heading>
       <BeneficiaryForm
         key={formKey}

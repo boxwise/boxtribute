@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Button,
   Box,
+  Checkbox,
+  CheckboxGroup,
   FormControl,
   FormLabel,
+  HStack,
   Input,
   SimpleGrid,
   Text,
@@ -14,6 +17,7 @@ import type { IFilterValue } from "@boxtribute/shared-components/statviz/compone
 import TabbedTagDropdown from "@boxtribute/shared-components/statviz/components/filter/TabbedTagDropdown";
 import type { ITagFilterValue } from "@boxtribute/shared-components/statviz/state/filter";
 import {
+  AGE_RANGE_LABELS,
   BeneficiaryGender,
   GENDERS,
   IBeneficiaryFilters,
@@ -49,6 +53,7 @@ const EMPTY_FILTERS: IBeneficiaryFilters = {
   createdFrom: "",
   createdTo: "",
   quickFilters: [],
+  ageRanges: [],
 };
 
 const dateInputStyle = {
@@ -115,6 +120,22 @@ export function BeneficiariesFilter({
           }
           placeholder="All"
         />
+
+        <FormControl>
+          <FormLabel>Age</FormLabel>
+          <CheckboxGroup
+            value={staged.ageRanges}
+            onChange={(values) => setStaged((prev) => ({ ...prev, ageRanges: values as string[] }))}
+          >
+            <HStack spacing={4} flexWrap="wrap">
+              {AGE_RANGE_LABELS.map((label) => (
+                <Checkbox key={label} value={label}>
+                  {label}
+                </Checkbox>
+              ))}
+            </HStack>
+          </CheckboxGroup>
+        </FormControl>
 
         <FormControl>
           <FormLabel>Tags</FormLabel>
