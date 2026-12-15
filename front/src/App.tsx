@@ -223,7 +223,7 @@ function App() {
                 <Protected
                   component={<GiveCreditView />}
                   redirectPath={prevLocation}
-                  requiredAbps={["manage_tokens"]}
+                  requiredAbps={["manage_tokens", "manage_base_settings"]}
                 />
               }
             />

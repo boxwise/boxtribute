@@ -129,8 +129,8 @@ function HeaderMenuContainer() {
           },
           {
             link: `/bases/${baseId}/freeshop/give`,
-            name: "Give Tokens To All",
-            requiredAbps: ["manage_tokens"],
+            name: "Give To All",
+            requiredAbps: ["manage_tokens", "manage_base_settings"],
           },
         ],
       },
