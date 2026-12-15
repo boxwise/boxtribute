@@ -71,7 +71,14 @@ function AdjustCreditForm({
       <Heading fontWeight="bold" mb={4} as="h2" size="lg">
         {title}
       </Heading>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form
+        onSubmit={(event) => {
+          // The modal is rendered in a portal, but React events bubble to the form around the BalanceTab
+          event.stopPropagation();
+          void handleSubmit(onSubmit)(event);
+        }}
+        noValidate
+      >
         <FormControl mb={4}>
           <FormLabel htmlFor="families">Families</FormLabel>
           {typeof families === "string" ? (

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { graphql } from "../../../../../graphql/graphql";
 import { useNotification } from "hooks/useNotification";
-import { NO_PERMISSION_MESSAGE, evictBeneficiaryCaches } from "../beneficiaryMutations";
+import { NO_PERMISSION_MESSAGE } from "../beneficiaryMutations";
 import { IAdjustCreditFormData, toAdjustCreditInput } from "../components/adjustCreditFormUtils";
 
 export const ADJUST_CREDIT_FOR_BENEFICIARIES = graphql(`
@@ -52,8 +52,9 @@ export function useAdjustCredit(baseId: string, currencyName: string) {
           });
           return false;
         }
-        // Balances and transactions have changed. Mounted queries are refetched by their views.
-        evictBeneficiaryCaches(cache, baseId, { broadcast: false });
+        // Balances have changed. Mounted queries are refetched by their views, which must not be
+        // reloaded by evicting their data (the form of the beneficiary would lose its state).
+        cache.evict({ id: "ROOT_QUERY", fieldName: "beneficiaryRows", broadcast: false });
         createToast({
           type: "info",
           message: successMessage(currencyName, result.updatedBeneficiaries.length),

@@ -574,6 +574,15 @@ describe("Tabs of the EditBeneficiaryView", () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    // The form around the tab is not submitted, so the view is not left
+    expect(
+      screen.queryByRole("heading", { name: "/bases/2/beneficiaries" }),
+    ).not.toBeInTheDocument();
+    expect(mockedCreateToast).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("tab", { name: "TOKENS (5)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("lists the purchases with the gender of the product unless it is none", async () => {
