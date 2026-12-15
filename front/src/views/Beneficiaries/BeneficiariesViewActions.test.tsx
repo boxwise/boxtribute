@@ -31,6 +31,7 @@ import {
   BENEFICIARY_IDS_QUERY,
   DEACTIVATE_BENEFICIARIES,
   DETACH_BENEFICIARIES_FROM_FAMILY,
+  FAMILY_HEADS_FOR_CREDIT_QUERY,
   MERGE_BENEFICIARIES_INTO_FAMILY,
 } from "./hooks/useBeneficiariesActions";
 
@@ -454,15 +455,46 @@ describe("Actions", () => {
     result: { data: { adjustCreditForBeneficiaries: result } },
   });
 
+  const familyHeadsMock = {
+    request: {
+      query: FAMILY_HEADS_FOR_CREDIT_QUERY,
+      variables: { baseId: "2", filters: { deactivated: false } },
+    },
+    result: {
+      data: {
+        base: {
+          __typename: "Base",
+          id: "2",
+          familyHeads: [
+            {
+              __typename: "Beneficiary",
+              id: "4",
+              firstName: "Mia",
+              lastName: "Miller",
+              groupIdentifier: "1001",
+            },
+            {
+              __typename: "Beneficiary",
+              id: "1",
+              firstName: "Sam",
+              lastName: "Smith",
+              groupIdentifier: "1001",
+            },
+          ],
+        },
+      },
+    },
+  };
+
   const openGiveCreditModal = async (user: ReturnType<typeof userEvent.setup>) => {
     await screen.findByText("Select all 3 beneficiaries");
     await selectBeneficiary(user, "Mia");
-    // The family head Sam is credited when his child is selected
+    // The family of a selected child is named after its head Sam
     await selectBeneficiary(user, "Alma");
     await user.click(screen.getByTestId("give-tokens-button"));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("1001 Mia Miller")).toBeInTheDocument();
-    expect(within(dialog).getByText("1001 Alma Smith")).toBeInTheDocument();
+    expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText("Give Tokens per adult"), "5");
     return dialog;
   };
@@ -471,6 +503,7 @@ describe("Actions", () => {
     const user = userEvent.setup();
     renderBeneficiaries([
       ...loadMocks(),
+      familyHeadsMock,
       adjustCreditMock({
         __typename: "BeneficiariesResult",
         updatedBeneficiaries: [
@@ -498,7 +531,11 @@ describe("Actions", () => {
     ["InvalidCreditError", "The action failed. Please try again."],
   ])("shows an error for %s and keeps the modal open", async (typename, message) => {
     const user = userEvent.setup();
-    renderBeneficiaries([...loadMocks(), adjustCreditMock({ __typename: typename })]);
+    renderBeneficiaries([
+      ...loadMocks(),
+      familyHeadsMock,
+      adjustCreditMock({ __typename: typename }),
+    ]);
     const dialog = await openGiveCreditModal(user);
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
@@ -508,7 +545,7 @@ describe("Actions", () => {
 
   it("closes the modal with the close button without giving credit", async () => {
     const user = userEvent.setup();
-    renderBeneficiaries(loadMocks());
+    renderBeneficiaries([...loadMocks(), familyHeadsMock]);
     await openGiveCreditModal(user);
     await user.click(screen.getByRole("button", { name: "Close" }));
 

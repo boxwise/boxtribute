@@ -398,37 +398,42 @@ export function useBeneficiariesActions({
 
   /** Credit is given to the families of the selected beneficiaries, i.e. their family heads */
   const resolveFamilies = useCallback(async (): Promise<IGiveCreditRecipient[] | null> => {
-    if (isSelectAll && totalCount > PAGE_SIZE) {
-      try {
-        const { data } = await client.query({
-          query: FAMILY_HEADS_FOR_CREDIT_QUERY,
-          variables: { baseId, filters },
-          fetchPolicy: "no-cache",
-        });
-        if (!data?.base) throw new Error("Could not fetch the families of the beneficiaries");
-        return (data.base.familyHeads ?? []).map(
-          ({ id, firstName, lastName, groupIdentifier }) => ({
-            id: Number(id),
-            label: `${groupIdentifier} ${firstName} ${lastName}`,
-          }),
-        );
-      } catch (error) {
-        createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
-        return null;
-      }
+    const loadedRows = !isSelectAll || totalCount <= PAGE_SIZE;
+    const headIds = new Set(
+      selectedRows.map(({ original }) => Number(original.familyHeadId ?? original.id)),
+    );
+    const knownHeads = new Map(
+      selectedRows
+        .filter(({ original }) => original.isFamilyHead)
+        .map(({ original: row }) => [
+          Number(row.id),
+          `${row.groupIdentifier} ${row.firstName} ${row.lastName}`,
+        ]),
+    );
+    if (loadedRows && [...headIds].every((id) => knownHeads.has(id))) {
+      return [...headIds].map((id) => ({ id, label: knownHeads.get(id)! }));
     }
-    const families = new Map<number, IGiveCreditRecipient & { isHead: boolean }>();
-    selectedRows.forEach(({ original: row }) => {
-      const id = Number(row.familyHeadId ?? row.id);
-      // A family is represented by its head if selected, otherwise by its first selected member
-      if (families.get(id)?.isHead || (families.has(id) && !row.isFamilyHead)) return;
-      families.set(id, {
-        id,
-        label: `${row.groupIdentifier} ${row.firstName} ${row.lastName}`,
-        isHead: row.isFamilyHead,
+
+    // Family heads that are not selected (or selected beneficiaries that are not loaded) are
+    // requested, so that the families are named after their heads
+    try {
+      const { data } = await client.query({
+        query: FAMILY_HEADS_FOR_CREDIT_QUERY,
+        variables: { baseId, filters: loadedRows ? { deactivated: false } : filters },
+        fetchPolicy: "no-cache",
       });
-    });
-    return [...families.values()].map(({ id, label }) => ({ id, label }));
+      if (!data?.base) throw new Error("Could not fetch the families of the beneficiaries");
+      const heads = (data.base.familyHeads ?? []).map(
+        ({ id, firstName, lastName, groupIdentifier }) => ({
+          id: Number(id),
+          label: `${groupIdentifier} ${firstName} ${lastName}`,
+        }),
+      );
+      return loadedRows ? heads.filter(({ id }) => headIds.has(id)) : heads;
+    } catch (error) {
+      createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
+      return null;
+    }
   }, [client, createToast, baseId, filters, isSelectAll, totalCount, selectedRows]);
 
   const onGiveCredit = useCallback(async () => {
