@@ -356,6 +356,7 @@ type Base {
   id: ID!
   name: String!
   organisation: Organisation!
+  lastModifiedOn: Datetime
   deletedOn: Datetime
   " List of all [family heads]({{Types.Beneficiary}}) and individuals registered in this base. Optionally pass filters "
   familyHeads(filterInput: FilterBeneficiaryInput): [Beneficiary!]
@@ -505,7 +506,7 @@ type Transaction {
   product: Product
   " Number of purchased products. 0 when receiving/resetting credit "
   amount: Int
-  " Value of the transaction. Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
+  " Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
   value: Int
   description: String
   createdBy: User
@@ -926,8 +927,8 @@ type FamilyHeadSelfReferenceError {
 type BeneficiaryAlreadySignedError {
   _: Boolean
 }
-type InvalidInitialCreditError {
-  initialCredit: Int!
+type InvalidCreditError {
+  credit: Int!
 }
 type InvalidEmailError {
   email: String!
@@ -950,7 +951,7 @@ union EnableStandardProductsResult = ProductsResult | InsufficientPermissionErro
 union EditStandardProductInstantiationResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidPriceError | ProductTypeMismatchError | DeletedProductError
 union DisableStandardProductResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | BoxesStillAssignedToProductError | ProductTypeMismatchError
 union CreateBeneficiariesResult = BeneficiariesResults | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ResourceDoesNotExistError
-union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidInitialCreditError | InvalidEmailError | EmptyNameError
+union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidCreditError | InvalidEmailError | EmptyNameError
 union UpdateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | FamilyHeadSelfReferenceError | FamilyHeadHasMembersError | BeneficiaryAlreadySignedError | InvalidEmailError | EmptyNameError | DeletedBeneficiaryError
 union AssignTagsToBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union UnassignTagsFromBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
@@ -959,6 +960,7 @@ union ReactivateBeneficiariesResult = BeneficiariesResult | InsufficientPermissi
 union RegisterBeneficiariesForServicesResult = BeneficiariesServicesOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union MergeBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError | SingleBeneficiaryForMergeError
 union DetachBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
+union AdjustBeneficiariesCreditResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | InvalidCreditError | DeletedBaseError | ResourceDoesNotExistError
 union BeneficiaryIdsResult = BeneficiaryIds | InsufficientPermissionError | UnauthorizedForBaseError
 union CreateBoxesResult = BoxesResult | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ProductLocationBaseMismatchError | InvalidBaseError
 

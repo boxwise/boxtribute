@@ -585,6 +585,22 @@ input BeneficiaryBulkCreationInput {
   tagIds: [Int!]
 }
 
+input BeneficiariesAdjustCreditInput {
+  baseId: Int!
+  " Adjust credit for the families of the given heads in the given base. Passing null means adjusting credit for all active members of families in the base. "
+  familyHeadIds: [Int!]
+  " Non-negative credit for each adult (age greater or equal than ``Base.adultAge``) "
+  creditPerAdult: Int!
+  " Non-negative credit for each child (age smaller than ``Base.adultAge``) "
+  creditPerChild: Int!
+  " Optional, additional non-negative credit for each family "
+  creditPerFamily: Int
+  " If true, beneficiaries without date of birth count as adults. Otherwise they're ignored "
+  treatBeneficiaryWithoutDobAsAdult: Boolean
+  " Additional notes about why credit was adjusted "
+  description: String
+}
+
 input TransferAgreementCreationInput {
   initiatingOrganisationId: Int!
   partnerOrganisationId: Int!
@@ -693,6 +709,8 @@ type Mutation {
   mergeBeneficiariesIntoFamily(ids: [Int!]!): MergeBeneficiariesResult
   " Detach one or more family members (in the same base) from their resp. families. No credit balance is transferred. Any beneficiaries that are non-existing, deactivated, already individuals or family heads, and/or in base that the user must not access are returned in the `BeneficiariesResult.invalidBeneficiaryIds` list. "
   detachBeneficiariesFromFamily(ids: [Int!]!): DetachBeneficiariesResult
+  " Adjust credits for beneficiaries in a base. If family heads are specified, raise their balances acc. to the adult and child family constellation. If no family heads specified, the action can only be performed by users with coordinator role or higher. Then balances of all active families are raised (after reset to zero, if configured in the base settings), and base settings for beneficiary per-capita credits and the cycle start are updated. In general, credits are capped. Any family members specified to adjust credit for are ignored and returned in `invalidBeneficiaryIds`. "
+  adjustCreditForBeneficiaries(updateInput: BeneficiariesAdjustCreditInput!): AdjustBeneficiariesCreditResult
 
   " Create a new tag for a base, described by name, color and type. "
   createTag(creationInput: TagCreationInput): CreateTagResult
@@ -1191,6 +1209,7 @@ type Base {
   id: ID!
   name: String!
   organisation: Organisation!
+  lastModifiedOn: Datetime
   deletedOn: Datetime
   " List of all [family heads]({{Types.Beneficiary}}) and individuals registered in this base. Optionally pass filters "
   familyHeads(filterInput: FilterBeneficiaryInput): [Beneficiary!]
@@ -1340,7 +1359,7 @@ type Transaction {
   product: Product
   " Number of purchased products. 0 when receiving/resetting credit "
   amount: Int
-  " Value of the transaction. Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
+  " Positive for credit charging, negative for credit resetting, negative or 0 for purchase "
   value: Int
   description: String
   createdBy: User
@@ -1761,8 +1780,8 @@ type FamilyHeadSelfReferenceError {
 type BeneficiaryAlreadySignedError {
   _: Boolean
 }
-type InvalidInitialCreditError {
-  initialCredit: Int!
+type InvalidCreditError {
+  credit: Int!
 }
 type InvalidEmailError {
   email: String!
@@ -1785,7 +1804,7 @@ union EnableStandardProductsResult = ProductsResult | InsufficientPermissionErro
 union EditStandardProductInstantiationResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidPriceError | ProductTypeMismatchError | DeletedProductError
 union DisableStandardProductResult = Product | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | BoxesStillAssignedToProductError | ProductTypeMismatchError
 union CreateBeneficiariesResult = BeneficiariesResults | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ResourceDoesNotExistError
-union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidInitialCreditError | InvalidEmailError | EmptyNameError
+union CreateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | InvalidCreditError | InvalidEmailError | EmptyNameError
 union UpdateBeneficiaryResult = Beneficiary | InsufficientPermissionError | ResourceDoesNotExistError | UnauthorizedForBaseError | InvalidDateError | TagBaseMismatchError | TagTypeMismatchError | DeletedTagError | FamilyHeadBaseMismatchError | DeactivatedFamilyHeadError | FamilyHeadIsMemberError | FamilyHeadSelfReferenceError | FamilyHeadHasMembersError | BeneficiaryAlreadySignedError | InvalidEmailError | EmptyNameError | DeletedBeneficiaryError
 union AssignTagsToBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union UnassignTagsFromBeneficiariesResult = BeneficiariesTagsOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
@@ -1794,6 +1813,7 @@ union ReactivateBeneficiariesResult = BeneficiariesResult | InsufficientPermissi
 union RegisterBeneficiariesForServicesResult = BeneficiariesServicesOperationResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
 union MergeBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError | SingleBeneficiaryForMergeError
 union DetachBeneficiariesResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | BeneficiaryBaseMismatchError
+union AdjustBeneficiariesCreditResult = BeneficiariesResult | InsufficientPermissionError | UnauthorizedForBaseError | InvalidCreditError | DeletedBaseError | ResourceDoesNotExistError
 union BeneficiaryIdsResult = BeneficiaryIds | InsufficientPermissionError | UnauthorizedForBaseError
 union CreateBoxesResult = BoxesResult | InsufficientPermissionError | UnauthorizedForBaseError | DeletedBaseError | ProductLocationBaseMismatchError | InvalidBaseError
 

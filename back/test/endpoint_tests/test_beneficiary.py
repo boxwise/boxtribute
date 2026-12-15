@@ -25,6 +25,8 @@ from boxtribute_server.models.utils import (
 from peewee import OperationalError
 from utils import assert_internal_server_error, assert_successful_request
 
+today = date.today().isoformat()
+
 
 def _generate_beneficiary_query(id):
     return f"""query {{
@@ -246,7 +248,6 @@ def test_beneficiary_mutations(
     assert created_beneficiary["createdBy"] == created_beneficiary["lastModifiedBy"]
 
     # Test case 9.2.9
-    today = date.today().isoformat()
     new_last_name = "Body"
     new_dos = today
     language = "nl"
@@ -1005,6 +1006,22 @@ def _create_beneficiary(client, **overrides):
     return assert_successful_request(client, mutation)
 
 
+def _adjust_input(**overrides):
+    fields = {"baseId": "1", "creditPerAdult": "0", "creditPerChild": "0"}
+    fields.update(overrides)
+    return ", ".join(f"{k}: {v}" for k, v in fields.items())
+
+
+def _adjust_credit(client, **overrides):
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+            updateInput: {{ {_adjust_input(**overrides)} }} ) {{
+                ...on BeneficiariesResult {{
+                    updatedBeneficiaries {{ id balance }}
+                    invalidBeneficiaryIds
+                }} }} }}"""
+    return assert_successful_request(client, mutation)
+
+
 def _transactions(beneficiary_id):
     return list(
         Transaction.select(Transaction.value, Transaction.description)
@@ -1026,7 +1043,7 @@ def _transactions(beneficiary_id):
         ({"familyHeadId": "4"}, "FamilyHeadBaseMismatchError"),
         ({"familyHeadId": "2"}, "DeactivatedFamilyHeadError"),
         ({"familyHeadId": "5"}, "FamilyHeadIsMemberError"),
-        ({"initialCredit": "-1"}, "InvalidInitialCreditError"),
+        ({"initialCredit": "-1"}, "InvalidCreditError"),
         ({"email": '"not-an-email"'}, "InvalidEmailError"),
         ({"firstName": '"  "'}, "EmptyNameError"),
         ({"lastName": '""'}, "EmptyNameError"),
@@ -1064,7 +1081,7 @@ def test_create_beneficiary_with_all_fields(client):
     assert response["registered"] is True
     assert response["isVolunteer"] is False
     assert response["signed"] is True
-    assert response["dateOfSignature"] == date.today().isoformat()
+    assert response["dateOfSignature"] == today
     assert response["familyHead"] == {"id": "3"}
     assert response["tags"] == [{"id": "1"}, {"id": "3"}]
     # Credit is attributed to the family head
@@ -1671,3 +1688,156 @@ def test_transfer_balances_waits_for_beneficiary_lock(client, setup_testing_data
         )
         other_connection.rollback()
         other_connection.close()
+
+
+def test_adjust_credit_for_beneficiaries(client, default_beneficiary):
+    base_id = 1
+    beneficiary_id = str(default_beneficiary["id"])
+    # Beneficiary 1 is adult and has one non-deactivated family member without DoB
+    # Beneficiary 3 has no-dob and no members
+    # Beneficiary 6 is adult and has no members
+    # Existing balances: 149 for beneficiary 1, 30 for beneficiary 3
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        creditPerAdult=10,
+        creditPerChild=1,
+        creditPerFamily=20,
+    )
+    assert response == {
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149 + 20 + 10}],
+        "invalidBeneficiaryIds": [],
+    }
+
+    response = _adjust_credit(
+        client, creditPerAdult=10, creditPerChild=1, creditPerFamily=20
+    )
+    assert response == {
+        "updatedBeneficiaries": [
+            {"id": beneficiary_id, "balance": 179 + 20 + 10},
+            {"id": "3", "balance": 30 + 20 + 0},
+            {"id": "6", "balance": 0 + 20 + 10},
+        ],
+        "invalidBeneficiaryIds": [],
+    }
+
+    Base.update(
+        reset_balance_at_cycle_start=1,
+        balance_cap_for_adult=100,
+        balance_cap_for_child=100,
+    ).where(Base.id == base_id).execute()
+    response = _adjust_credit(
+        client,
+        treatBeneficiaryWithoutDobAsAdult="true",
+        description='"cycle start"',
+        creditPerAdult=15,
+        creditPerChild=1,
+        creditPerFamily=25,
+    )
+    assert response == {
+        "updatedBeneficiaries": [
+            {"id": beneficiary_id, "balance": 0 + 25 + 15 + 15},
+            {"id": "3", "balance": 0 + 25 + 15},
+            {"id": "6", "balance": 0 + 25 + 15},
+        ],
+        "invalidBeneficiaryIds": [],
+    }
+    query = """query { base(id: 1) {
+                cyclicCreditPerAdult cyclicCreditPerChild lastModifiedOn } }"""
+    response = assert_successful_request(client, query)
+    assert response.pop("lastModifiedOn").startswith(today)
+    assert response == {"cyclicCreditPerAdult": 15, "cyclicCreditPerChild": 1}
+
+    # Verify capping
+    beneficiary_id = "6"
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        description='"special credit"',
+        creditPerAdult=50,
+        creditPerChild=10,
+        creditPerFamily=100,
+    )
+    assert response == {
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 100}],
+        "invalidBeneficiaryIds": [],
+    }
+    assert _transactions(beneficiary_id) == [
+        {"description": "", "value": 30},
+        {
+            "description": "Reset of remaining balance (cycle start)",
+            "value": -30,
+        },
+        {"description": "cycle start", "value": 40},
+        # The last credit is: cap - balance (100 - 40)
+        {"description": "special credit", "value": 60},
+    ]
+
+    # Credit is only given to family heads
+    beneficiary_id = "2"
+    response = _adjust_credit(
+        client, creditPerFamily=100, familyHeadIds=f"[{beneficiary_id}]"
+    )
+    assert response == {"updatedBeneficiaries": [], "invalidBeneficiaryIds": [2]}
+
+
+def test_adjust_credit_for_beneficiaries_balance_above_cap(client, default_beneficiary):
+    base_id = 1
+    beneficiary_id = str(default_beneficiary["id"])
+    # Beneficiary 1 has balance 149; with caps of 50 the family cap is 2*50
+    Base.update(balance_cap_for_adult=50, balance_cap_for_child=50).where(
+        Base.id == base_id
+    ).execute()
+    response = _adjust_credit(
+        client,
+        familyHeadIds=f"[{beneficiary_id}]",
+        creditPerAdult=10,
+        creditPerChild=1,
+        creditPerFamily=20,
+    )
+    assert response == {
+        "updatedBeneficiaries": [{"id": beneficiary_id, "balance": 149}],
+        "invalidBeneficiaryIds": [],
+    }
+
+    # Reset without description keeps the plain reset label
+    Base.update(reset_balance_at_cycle_start=1).where(Base.id == base_id).execute()
+    response = _adjust_credit(client, creditPerAdult=0, creditPerChild=0)
+    beneficiary = next(
+        b for b in response["updatedBeneficiaries"] if b["id"] == beneficiary_id
+    )
+    assert beneficiary["balance"] == 0
+    assert {
+        "description": "Reset of remaining balance",
+        "value": -149,
+    } in _transactions(beneficiary["id"])
+
+
+@pytest.mark.parametrize(
+    "overrides,error",
+    [
+        ({"creditPerChild": 0, "creditPerAdult": -1}, "InvalidCreditError"),
+        ({"creditPerChild": -1, "creditPerAdult": 0}, "InvalidCreditError"),
+        (
+            {"creditPerFamily": -1, "creditPerAdult": 0, "creditPerChild": 0},
+            "InvalidCreditError",
+        ),
+    ],
+)
+def test_adjust_credit_for_beneficiaries_errors(client, overrides, error):
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput: {{ {_adjust_input(**overrides)} }} ) {{
+                    __typename
+                    }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {"__typename": error}
+
+
+def test_adjust_credit_for_beneficiaries_deleted_base(client, mocker, deleted_base):
+    base_id = deleted_base["id"]
+    mock_user_for_request(mocker, base_ids=[base_id])
+    inputs = _adjust_input(baseId=base_id, creditPerChild=5, creditPerAdult=10)
+    mutation = f"""mutation {{ adjustCreditForBeneficiaries(
+                updateInput: {{ {inputs} }} ) {{ __typename }} }}"""
+    response = assert_successful_request(client, mutation)
+    assert response == {"__typename": "DeletedBaseError"}
