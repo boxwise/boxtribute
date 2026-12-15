@@ -223,19 +223,16 @@ jobs:
           flags: frontend
           files: coverage/coverage-final.json
           plugins: noop
-          use_pypi: true
       - codecov/upload:
           flags: sharedComponents
           files: ../shared-components/coverage/coverage-final.json
           excludes: coverage
           plugins: noop
-          use_pypi: true
       - codecov/upload:
           flags: sharedFront
           files: ../shared-front/coverage/coverage-final.json
           excludes: coverage
           plugins: noop
-          use_pypi: true
       - slack/notify-on-failure:
           only_for_branches: master,production
 
