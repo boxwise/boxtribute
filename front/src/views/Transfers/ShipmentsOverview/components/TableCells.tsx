@@ -1,7 +1,8 @@
 import { chakra, VStack } from "@chakra-ui/react";
-import { CellProps } from "react-table";
+import { CellContext } from "@tanstack/react-table";
 
-export function BaseOrgCell({ value }: CellProps<any>) {
+export function BaseOrgCell({ getValue }: CellContext<any, any>) {
+  const value = getValue();
   return (
     <VStack align="start">
       <chakra.span as="b">{value.base}</chakra.span>
@@ -10,7 +11,8 @@ export function BaseOrgCell({ value }: CellProps<any>) {
   );
 }
 
-export function StateCell({ value }: CellProps<any>) {
+export function StateCell({ getValue }: CellContext<any, any>) {
+  const value = getValue();
   let color = "inherit";
 
   // TODO: infer types
@@ -29,6 +31,7 @@ export function StateCell({ value }: CellProps<any>) {
   );
 }
 
-export function BoxesCell({ value }: CellProps<any>) {
+export function BoxesCell({ getValue }: CellContext<any, any>) {
+  const value = getValue();
   return <chakra.span>{value ? (value === 1 ? "1 box" : `${value} boxes`) : ""}</chakra.span>;
 }
