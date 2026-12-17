@@ -138,7 +138,7 @@ Auth0 is the source of truth because dropapp already authenticates through Auth0
 ### Write path
 
 1. A GraphQL mutation `updateUserLanguage(language: String!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials.
-2. v2 re-fetches the user's ID token claims after the write (e.g. `getAccessTokenSilently({ cacheMode: 'off' })`, then reading the user again) so the new `language` claim takes effect immediately.
+2. v2 refreshes the tokens with `getAccessTokenSilently({ cacheMode: 'off' })`, then reads the new `language` claim with `getIdTokenClaims()` from `useAuth0()`, so the change takes effect immediately.
 3. dropapp's settings page calls the same backend mutation and updates the PHP session.
 
 ### Migration
