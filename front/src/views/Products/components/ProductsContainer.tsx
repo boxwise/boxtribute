@@ -1,9 +1,12 @@
 import { useSuspenseQuery } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
 import { Badge, Button } from "@chakra-ui/react";
-import { SelectColumnFilter } from "components/Table/Filter";
+import {
+  SelectColumnFilter,
+  includesOneOfMultipleStringsFilterFn,
+} from "components/Table/v8/Filter";
 import { useMemo } from "react";
-import { Column, CellProps } from "react-table";
+import { CellContext, ColumnDef } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
 import {
   PRODUCT_BASIC_FIELDS_FRAGMENT,
@@ -14,7 +17,7 @@ import { useTableConfig } from "hooks/useTableConfig";
 import { useDisableOrDeleteProducts } from "hooks/useDisableOrDeleteProducts";
 import { ProductRow, productsRawToTableDataTransformer, createOptions } from "./transformers";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
-import { DateCell, ProductWithSPCheckmarkCell } from "components/Table/Cells";
+import { DateCellV8, ProductWithSPCheckmarkCellV8 } from "components/Table/v8/Cells";
 import ProductsTable from "./ProductsTable";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
 
@@ -82,27 +85,28 @@ function ProductsContainer() {
     variables: { baseId },
   });
 
-  const availableColumns: Column<ProductRow>[] = useMemo(
+  const availableColumns: ColumnDef<ProductRow, any>[] = useMemo(
     () => [
       {
-        Header: "Name",
-        accessor: "name",
+        header: "Name",
+        accessorKey: "name",
         id: "name",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
-        Cell: ProductWithSPCheckmarkCell,
-        sortType: (rowA, rowB) => {
-          const a = (rowA.values.name ?? "").toLowerCase();
-          const b = (rowB.values.name ?? "").toLowerCase();
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
+        cell: ProductWithSPCheckmarkCellV8,
+        sortingFn: (rowA, rowB, columnId) => {
+          const a = (rowA.getValue<string>(columnId) ?? "").toLowerCase();
+          const b = (rowB.getValue<string>(columnId) ?? "").toLowerCase();
           return a.localeCompare(b);
         },
       },
       {
-        Header: "",
+        header: "",
         id: "actionButton",
-        disableFilters: true,
-        disableSortBy: true,
-        Cell: ({ row }: CellProps<ProductRow, any>) => (
+        enableColumnFilter: false,
+        enableSorting: false,
+        enableHiding: false,
+        cell: ({ row }: CellContext<ProductRow, any>) => (
           <Button
             onClick={(e) => {
               e.stopPropagation();
@@ -135,86 +139,87 @@ function ProductsContainer() {
       },
       // category is used for grouping only (hidden via hiddenColumns)
       {
-        Header: "Category",
-        accessor: "category",
+        header: "Category",
+        accessorKey: "category",
         id: "category",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
+        enableHiding: false,
       },
       {
-        Header: "Gender",
-        accessor: "gender",
+        header: "Gender",
+        accessorKey: "gender",
         id: "gender",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Size Range",
-        accessor: "sizeRange",
+        header: "Size Range",
+        accessorKey: "sizeRange",
         id: "sizeRange",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Items in Use",
-        accessor: "inUseItemsCount",
+        header: "Items in Use",
+        accessorKey: "inUseItemsCount",
         id: "inUseItemsCount",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Price",
-        accessor: "price",
+        header: "Price",
+        accessorKey: "price",
         id: "price",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "In Shop?",
-        accessor: "inShop",
+        header: "In Shop?",
+        accessorKey: "inShop",
         id: "inShop",
-        disableFilters: true,
-        sortType: (rowA, rowB) => {
-          const a = rowA.values.inShop;
-          const b = rowB.values.inShop;
+        enableColumnFilter: false,
+        sortingFn: (rowA, rowB, columnId) => {
+          const a = rowA.getValue<boolean | null | undefined>(columnId);
+          const b = rowB.getValue<boolean | null | undefined>(columnId);
           return a === b ? 0 : a ? -1 : 1;
         },
-        Cell: ({ value }: CellProps<ProductRow, boolean>) =>
-          value && <Badge colorScheme="green">Yes</Badge>,
+        cell: ({ getValue }: CellContext<ProductRow, boolean | null | undefined>) =>
+          getValue() && <Badge colorScheme="green">Yes</Badge>,
       },
       {
-        Header: "Description",
-        accessor: "comment",
+        header: "Description",
+        accessorKey: "comment",
         id: "comment",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Last Modified On",
-        accessor: "lastModified",
+        header: "Last Modified On",
+        accessorKey: "lastModified",
         id: "lastModified",
-        Cell: DateCell,
-        disableFilters: true,
-        sortType: "datetime",
+        cell: DateCellV8,
+        enableColumnFilter: false,
+        sortingFn: "datetime",
       },
       {
-        Header: "Last Modified By",
-        accessor: "lastModifiedBy",
+        header: "Last Modified By",
+        accessorKey: "lastModifiedBy",
         id: "lastModifiedBy",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Created On",
-        accessor: "created",
+        header: "Created On",
+        accessorKey: "created",
         id: "created",
-        Cell: DateCell,
-        disableFilters: true,
-        sortType: "datetime",
+        cell: DateCellV8,
+        enableColumnFilter: false,
+        sortingFn: "datetime",
       },
       {
-        Header: "Created By",
-        accessor: "createdBy",
+        header: "Created By",
+        accessorKey: "createdBy",
         id: "createdBy",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
     ],
     [disableStandardProductMutationLoading, handleDisableOrDeleteProduct],

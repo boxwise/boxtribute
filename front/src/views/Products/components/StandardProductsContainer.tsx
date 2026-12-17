@@ -1,12 +1,15 @@
 import { useQuery } from "@apollo/client";
 import { Button, Badge } from "@chakra-ui/react";
 import { TableSkeleton } from "components/Skeletons";
-import { SelectColumnFilter } from "components/Table/Filter";
+import {
+  SelectColumnFilter,
+  includesOneOfMultipleStringsFilterFn,
+} from "components/Table/v8/Filter";
 import { useTableConfig } from "hooks/useTableConfig";
 import { useCallback, useMemo } from "react";
 import { FaCheckCircle } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { Column, CellProps } from "react-table";
+import { CellContext, ColumnDef } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
 
 import {
@@ -21,7 +24,7 @@ import {
   createOptions,
 } from "./transformers";
 import StandardProductsTable from "./StandardProductsTable";
-import { DateCell } from "components/Table/Cells";
+import { DateCellV8 } from "components/Table/v8/Cells";
 import { useDisableOrDeleteProducts } from "../../../hooks/useDisableOrDeleteProducts";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
 
@@ -102,29 +105,29 @@ function StandardProductsContainer() {
     [navigate, baseId],
   );
 
-  const availableColumns: Column<StandardProductRow>[] = useMemo(
+  const availableColumns: ColumnDef<StandardProductRow, any>[] = useMemo(
     () => [
       {
-        Header: "Enabled",
-        accessor: "enabled",
+        header: "Enabled",
+        accessorKey: "enabled",
         id: "enabled",
-        disableFilters: true,
-        sortType: (rowA, rowB) => {
-          const a = rowA.values.enabled;
-          const b = rowB.values.enabled;
+        enableColumnFilter: false,
+        sortingFn: (rowA, rowB, columnId) => {
+          const a = rowA.getValue<boolean>(columnId);
+          const b = rowB.getValue<boolean>(columnId);
           return a === b ? 0 : a ? -1 : 1;
         },
-        Cell: ({ value }: CellProps<StandardProductRow, any>) => (
-          <>{value && <FaCheckCircle style={{ margin: "auto" }} color="#659A7E" />}</>
+        cell: ({ getValue }: CellContext<StandardProductRow, boolean>) => (
+          <>{getValue() && <FaCheckCircle style={{ margin: "auto" }} color="#659A7E" />}</>
         ),
       },
       {
-        Header: "",
-        accessor: "enabled",
+        header: "",
         id: "actionButton",
-        disableFilters: true,
-        disableSortBy: true,
-        Cell: ({ row }: CellProps<StandardProductRow, any>) => (
+        enableColumnFilter: false,
+        enableSorting: false,
+        enableHiding: false,
+        cell: ({ row }: CellContext<StandardProductRow, any>) => (
           <>
             {row.original.enabled ? (
               <Button
@@ -162,91 +165,92 @@ function StandardProductsContainer() {
         ),
       },
       {
-        Header: "Name",
-        accessor: "name",
+        header: "Name",
+        accessorKey: "name",
         id: "name",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       // "category" kept in columns array for groupBy, hidden via hiddenColumns
       {
-        Header: "Category",
-        accessor: "category",
+        header: "Category",
+        accessorKey: "category",
         id: "category",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
+        enableHiding: false,
       },
       {
-        Header: "Gender",
-        accessor: "gender",
+        header: "Gender",
+        accessorKey: "gender",
         id: "gender",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Size Range",
-        accessor: "sizeRange",
+        header: "Size Range",
+        accessorKey: "sizeRange",
         id: "sizeRange",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Items in Use",
-        accessor: "inUseItemsCount",
+        header: "Items in Use",
+        accessorKey: "inUseItemsCount",
         id: "inUseItemsCount",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Price",
-        accessor: "price",
+        header: "Price",
+        accessorKey: "price",
         id: "price",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "In Shop?",
-        accessor: "inShop",
+        header: "In Shop?",
+        accessorKey: "inShop",
         id: "inShop",
-        disableFilters: true,
-        sortType: (rowA, rowB) => {
-          const a = rowA.values.inShop;
-          const b = rowB.values.inShop;
+        enableColumnFilter: false,
+        sortingFn: (rowA, rowB, columnId) => {
+          const a = rowA.getValue<boolean | null | undefined>(columnId);
+          const b = rowB.getValue<boolean | null | undefined>(columnId);
           return a === b ? 0 : a ? -1 : 1;
         },
-        Cell: ({ value }: CellProps<StandardProductRow, boolean>) =>
-          value && <Badge colorScheme="green">Yes</Badge>,
+        cell: ({ getValue }: CellContext<StandardProductRow, boolean | null | undefined>) =>
+          getValue() && <Badge colorScheme="green">Yes</Badge>,
       },
       {
-        Header: "Description",
-        accessor: "comment",
+        header: "Description",
+        accessorKey: "comment",
         id: "comment",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Version",
-        accessor: "version",
+        header: "Version",
+        accessorKey: "version",
         id: "version",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Enabled On",
-        accessor: "enabledOn",
+        header: "Enabled On",
+        accessorKey: "enabledOn",
         id: "enabledOn",
-        disableFilters: true,
-        Cell: DateCell,
+        enableColumnFilter: false,
+        cell: DateCellV8,
       },
       {
-        Header: "Enabled By",
-        accessor: "enabledBy",
+        header: "Enabled By",
+        accessorKey: "enabledBy",
         id: "enabledBy",
-        Filter: SelectColumnFilter,
-        filter: "includesOneOfMultipleStrings",
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Disabled On",
-        accessor: "disabledOn",
+        header: "Disabled On",
+        accessorKey: "disabledOn",
         id: "disabledOn",
-        disableFilters: true,
-        Cell: DateCell,
+        enableColumnFilter: false,
+        cell: DateCellV8,
       },
     ],
     [disableStandardProductMutationLoading, handleDisableOrDeleteProduct, handleEnableProduct],
