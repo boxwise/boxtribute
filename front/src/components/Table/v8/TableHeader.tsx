@@ -39,7 +39,7 @@ export function FilteringSortingTableHeader({
                       {flexRender(column.columnDef.header, header.getContext())}
                     </div>
                     {!hideColumnFilters && Filter && column.getCanFilter() && (
-                      <chakra.span>{Filter({ column, table })}</chakra.span>
+                      <chakra.span>{flexRender(Filter, { column, table })}</chakra.span>
                     )}
                   </HStack>
                 )}
