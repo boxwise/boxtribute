@@ -130,15 +130,15 @@ Auth0 is the source of truth because dropapp already authenticates through Auth0
 
 ### Read path
 
-1. A Post-Login Action copies `user_metadata.language` into the namespaced claim `https://boxwise.app/language` on the ID token and the access token.
-2. **v2 (React):** the language is read from the ID token on login and passed to i18next as the initial language. The `me` GraphQL query returns `language` from the validated access token in the Flask backend. The backend does not cache the value.
+1. A Post-Login Action copies `user_metadata.language` into the namespaced claim `https://boxwise.app/language` on the ID token.
+2. **v2 (React):** the frontend reads the claim from the ID token via `@auth0/auth0-react` and passes it to i18next as the initial language. The backend does not read the ID token and needs no language query.
 3. **dropapp (PHP):** the claim is read from the ID token on login and stored in the PHP session. Translation lookups use the session value.
 4. Resolution order: Auth0 claim → browser locale → `en`. Unsupported values are treated as missing.
 
 ### Write path
 
 1. A GraphQL mutation `updateUserLanguage(language: String!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials.
-2. v2 refreshes its token with `getAccessTokenSilently({ cacheMode: 'off' })` so the new claim takes effect immediately.
+2. v2 re-fetches the user's ID token claims after the write (e.g. `getAccessTokenSilently({ cacheMode: 'off' })`, then reading the user again) so the new `language` claim takes effect immediately.
 3. dropapp's settings page calls the same backend mutation and updates the PHP session.
 
 ### Migration
@@ -149,7 +149,7 @@ Auth0 is the source of truth because dropapp already authenticates through Auth0
 
 - Language reads need no extra network calls, because they come from tokens.
 - Language writes depend on the Auth0 Management API. Its rate limits apply to writes only.
-- Claim changes only appear in a token after it is refreshed or re-issued, so the client must refresh after a write.
+- The claim only changes in the ID token after it is re-issued, so the client must re-fetch the user's token claims after a write.
 
 ## Consequences / effort estimation
 
