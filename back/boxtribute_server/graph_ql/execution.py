@@ -8,6 +8,7 @@ from flask import current_app, g, jsonify, request
 from ..authz import check_user_beta_level
 from ..exceptions import format_database_errors
 from .loaders import (
+    BalanceForBeneficiaryLoader,
     BaseLoader,
     BoxLoader,
     FamilyHeadForBeneficiaryLoader,
@@ -39,7 +40,6 @@ from .loaders import (
     TagsForBeneficiaryLoader,
     TagsForBoxLoader,
     TargetBasesForAgreementLoader,
-    TokensForBeneficiaryLoader,
     TransactionsForBeneficiaryLoader,
     TransferAgreementLoader,
     TransferItemsCountForProductLoader,
@@ -107,7 +107,7 @@ def execute_async(*, schema, introspection=None, data=None, check_beta_level=Fal
             "tags_for_box_loader": TagsForBoxLoader(),
             "tags_for_beneficiary_loader": TagsForBeneficiaryLoader(),
             "target_bases_for_agreement_loader": TargetBasesForAgreementLoader(),
-            "tokens_for_beneficiary_loader": TokensForBeneficiaryLoader(),
+            "balance_for_beneficiary_loader": BalanceForBeneficiaryLoader(),
             "transactions_for_beneficiary_loader": TransactionsForBeneficiaryLoader(),
             "transfer_agreement_loader": TransferAgreementLoader(),
             "units_for_dimension_loader": UnitsForDimensionLoader(),

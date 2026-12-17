@@ -128,10 +128,9 @@ function HeaderMenuContainer() {
             external: true,
           },
           {
-            link: `${oldAppUrlWithBase}&action=give2all`,
-            name: "Give Tokens To All",
-            requiredAbps: ["manage_tokens"],
-            external: true,
+            link: `/bases/${baseId}/freeshop/give`,
+            name: "Give Credit To All",
+            requiredAbps: ["manage_tokens", "manage_base_settings"],
           },
         ],
       },

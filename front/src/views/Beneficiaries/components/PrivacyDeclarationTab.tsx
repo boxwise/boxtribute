@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Button, FormControl, FormLabel, Select, Text } from "@chakra-ui/react";
 import ReactMarkdownBase from "react-markdown";
-import { Language } from "./beneficiaryForm";
+import { Language } from "./beneficiaryFormUtils";
 import SignatureCanvas from "./SignatureCanvas";
 import {
   PRIVACY_DECLARATION_LANGUAGE_NAMES,

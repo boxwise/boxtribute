@@ -57,6 +57,7 @@ import {
 
 interface IBeneficiariesTableProps {
   baseId: string;
+  currencyName: string;
   /** The state of the view derived from the URL */
   urlState: ReturnType<typeof useBeneficiariesViewUrlState>;
   tableConfig: IUseTableConfigReturnType;
@@ -73,6 +74,7 @@ const TAB_TITLES: Record<BeneficiariesTab, string> = {
 
 function BeneficiariesTable({
   baseId,
+  currencyName,
   urlState,
   tableConfig,
   columns,
@@ -94,6 +96,7 @@ function BeneficiariesTable({
     createdFrom,
     createdTo,
     quickFilters,
+    ageRanges,
     setTab,
     setFilters,
     setSearch,
@@ -102,8 +105,16 @@ function BeneficiariesTable({
   } = urlState;
 
   const filters: IBeneficiaryFilters = useMemo(
-    () => ({ genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters }),
-    [genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters],
+    () => ({
+      genders,
+      tagIds,
+      excludedTagIds,
+      createdFrom,
+      createdTo,
+      quickFilters,
+      ageRanges,
+    }),
+    [genders, tagIds, excludedTagIds, createdFrom, createdTo, quickFilters, ageRanges],
   );
 
   const viewOfTab = (deactivated: boolean) => ({
@@ -293,6 +304,7 @@ function BeneficiariesTable({
         createdFrom: "",
         createdTo: "",
         quickFilters: [],
+        ageRanges: [],
       }),
     [setFilters],
   );
@@ -330,6 +342,8 @@ function BeneficiariesTable({
           onClear={resetSelection}
         />
         <BeneficiariesSecondaryActions
+          baseId={baseId}
+          currencyName={currencyName}
           tab={tab}
           selectedRows={selectedFlatRows}
           selectedCount={selectedCount}

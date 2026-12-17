@@ -155,7 +155,7 @@ The following diagram shows the responsibilities of and the relationships among 
 - No index.ts files, besides the entry file for the app
 - Ideally only one component per file
 - Files and folders which export a component/view are written UpperCamelCase, with the same name as the actual exported component/view
-- Other files (like types.ts, helpers.ts etc) and folders (like providers, utilities etc) are written in lowerCamelCase
+- Other files (like types.ts, helpers.ts etc) and folders (like providers, utilities etc) are written in lowerCamelCase. However, file names must not clash on case-insensitive file systems.
 - Config constants should be UPPERCASE_SNAKES
 - GraphQL queries, mutation and subscription **string** have the format UPPERCASE_SNAKES\_<QUERY|MUTATION|SUBSCRIPTION>
 

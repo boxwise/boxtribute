@@ -48,8 +48,8 @@ function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFami
     {
       id: "gender",
       header: "Gender",
-      render: (member) => (member.gender === "Diverse" ? "" : member.gender),
-      sortValue: (member) => (member.gender === "Diverse" ? null : member.gender),
+      render: (member) => member.gender,
+      sortValue: (member) => member.gender,
     },
     {
       id: "age",

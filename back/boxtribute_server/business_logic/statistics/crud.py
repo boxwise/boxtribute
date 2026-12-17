@@ -397,8 +397,8 @@ def compute_top_products_checked_out(base_id):
         fn.DATE(Transaction.created_on).alias("checked_out_on"),
         Transaction.product.alias("product_id"),
         Product.category.alias("category_id"),
-        fn.SUM(Transaction.count).alias("items_count"),
-        fn.RANK().over(order_by=[fn.SUM(Transaction.count).desc()]).alias("rank"),
+        fn.SUM(Transaction.amount).alias("items_count"),
+        fn.RANK().over(order_by=[fn.SUM(Transaction.amount).desc()]).alias("rank"),
     ).join(
         Product, on=((Product.base == base_id) & (Transaction.product == Product.id))
     )

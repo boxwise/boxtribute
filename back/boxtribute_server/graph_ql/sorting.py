@@ -116,10 +116,10 @@ def derive_beneficiary_sorting(selection, sort_by):
         sort_field = Beneficiary.custom_text_field_1
     elif sort_by == BeneficiarySortField.CustomTextField2:
         sort_field = Beneficiary.custom_text_field_2
-    elif sort_by == BeneficiarySortField.Tokens:
+    elif sort_by == BeneficiarySortField.Balance:
         sort_transaction = Transaction.alias("sort_transaction")
         sort_field = fn.COALESCE(
-            sort_transaction.select(fn.SUM(sort_transaction.tokens)).where(
+            sort_transaction.select(fn.SUM(sort_transaction.value)).where(
                 sort_transaction.beneficiary == Beneficiary.id
             ),
             0,
