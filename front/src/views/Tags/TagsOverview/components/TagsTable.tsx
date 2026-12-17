@@ -1,5 +1,6 @@
 import {
   ColumnDef,
+  FilterFn,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -11,6 +12,7 @@ import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
 import ColumnSelector from "components/Table/v8/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
+import { formatDateText } from "components/Table/Cells";
 import { TagRow } from "./transformers";
 import IndeterminateCheckbox from "views/Boxes/components/Checkbox";
 import { TagsActions } from "views/Tags/TagsOverview/components/TagsActions";
@@ -22,6 +24,13 @@ type TagsTableProps = {
   tableData: TagRow[];
   columns: ColumnDef<TagRow, any>[];
   onRowClick: (tagId: string) => void;
+};
+
+// Matches against displayed text so that date cells are searchable as rendered
+const globalFilterFn: FilterFn<TagRow> = (row, columnId, filterValue) => {
+  const value = row.getValue<unknown>(columnId);
+  const text = value instanceof Date ? formatDateText(value) : String(value ?? "");
+  return text.toLowerCase().includes(String(filterValue).toLowerCase());
 };
 
 const selectionColumn: ColumnDef<TagRow, any> = {
@@ -55,7 +64,8 @@ export function TagsTable({ tableConfig, tableData, columns, onRowClick }: TagsT
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    globalFilterFn: "includesString",
+    globalFilterFn,
+    getColumnCanGlobalFilter: (column) => column.id !== "selection",
     // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState: {
