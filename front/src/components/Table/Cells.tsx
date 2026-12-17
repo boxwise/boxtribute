@@ -33,9 +33,24 @@ export function DateText({ value }: { value: unknown }) {
 
 export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
   return (
+    <ProductNameWithSPCheckmark
+      name={value?.name || value}
+      isPartOfStandard={Boolean(row.original.isStandard || row.original.containsStandardProduct)}
+    />
+  );
+}
+
+export function ProductNameWithSPCheckmark({
+  name,
+  isPartOfStandard,
+}: {
+  name: string;
+  isPartOfStandard: boolean;
+}) {
+  return (
     <chakra.span display="flex" gap={2}>
-      {value?.name || value}{" "}
-      {(row.original.isStandard || row.original.containsStandardProduct) && (
+      {name}{" "}
+      {isPartOfStandard && (
         <Popover closeOnEsc closeOnBlur isLazy>
           <PopoverTrigger>
             <Box onClick={(e) => e.stopPropagation()}>

@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { Flex, Tag, TagLabel, TagCloseButton, Button } from "@chakra-ui/react";
-import { Filters } from "react-table";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 
 interface ProductsFilterChipsProps {
-  filters: Filters<any>;
+  filters: ColumnFiltersState;
   categoryOptions: IFilterValue[];
   genderOptions: IFilterValue[];
   sizeRangeOptions: IFilterValue[];
