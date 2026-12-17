@@ -122,6 +122,35 @@ For `react-i18next`, an experimental integration into v2 can be found [here](htt
 
 Using a TMS might not be worth the additional cost and maintenance effort, given that boxtribute (v2) is a fairly small application.
 
+## User language preference
+
+The user's preferred language is stored in exactly one place: Auth0 `user_metadata.language` (BCP 47 codes such as `en`, `fr`, `nl`). Neither dropapp nor v2 keeps its own copy in a database.
+
+Auth0 is the source of truth because dropapp already authenticates through Auth0 and `user_metadata` is user-editable.
+
+### Read path
+
+1. A Post-Login Action copies `user_metadata.language` into the namespaced claim `https://boxwise.app/language` on the ID token and the access token.
+2. **v2 (React):** the language is read from the ID token on login and passed to i18next as the initial language. The `me` GraphQL query returns `language` from the validated access token in the Flask backend. The backend does not cache the value.
+3. **dropapp (PHP):** the claim is read from the ID token on login and stored in the PHP session. Translation lookups use the session value.
+4. Resolution order: Auth0 claim → browser locale → `en`. Unsupported values are treated as missing.
+
+### Write path
+
+1. A GraphQL mutation `updateUserLanguage(language: String!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials.
+2. v2 refreshes its token with `getAccessTokenSilently({ cacheMode: 'off' })` so the new claim takes effect immediately.
+3. dropapp's settings page calls the same backend mutation and updates the PHP session.
+
+### Migration
+
+- Existing dropapp language settings are copied once to Auth0 `user_metadata.language`, then the old DB setting is removed or ignored.
+
+### Consequences
+
+- Language reads need no extra network calls, because they come from tokens.
+- Language writes depend on the Auth0 Management API. Its rate limits apply to writes only.
+- Claim changes only appear in a token after it is refreshed or re-issued, so the client must refresh after a write.
+
 ## Consequences / effort estimation
 
 ### Initial steps
