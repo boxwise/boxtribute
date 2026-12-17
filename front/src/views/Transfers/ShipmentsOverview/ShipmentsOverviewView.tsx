@@ -23,13 +23,22 @@ import { useAtom, useAtomValue } from "jotai";
 import { ALL_SHIPMENTS_QUERY } from "queries/queries";
 import { AddIcon } from "@chakra-ui/icons";
 import { TableSkeleton } from "components/Skeletons";
-import { Column, Row, useFilters, useGlobalFilter, useSortBy, useTable } from "react-table";
 import {
-  includesSomeObjectFilterFn,
-  includesOneOfMultipleStringsFilterFn,
-} from "components/Table/Filter";
-import { FilteringSortingTableHeader } from "components/Table/TableHeader";
-import ColumnSelector from "components/Table/ColumnSelector";
+  CellContext,
+  ColumnDef,
+  FilterFn,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  Row,
+  useReactTable,
+} from "@tanstack/react-table";
+import { createOptions } from "utils/filterOptions";
+import { formatWeight, formatMonetaryValue, removeFilter } from "utils/helpers";
+import { useAuthorization } from "hooks/useAuthorization";
+import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
+import ColumnSelector from "components/Table/v8/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import { BaseOrgCell, BoxesCell, StateCell } from "./components/TableCells";
@@ -39,14 +48,11 @@ import { shipmentsDirectionAtom } from "stores/globalCacheStore";
 import { SendingIcon } from "components/Icon/Transfer/SendingIcon";
 import { ReceivingIcon } from "components/Icon/Transfer/ReceivingIcon";
 import { ShipmentState } from "queries/types";
-import { DateCell } from "components/Table/Cells";
+import { DateCellV8 } from "components/Table/v8/Cells";
 import ShipmentExportButton from "./components/ShipmentExportButton";
 import { ShipmentFilter } from "./components/ShipmentFilter";
 import { ShipmentFilterChips } from "./components/ShipmentFilterChips";
 import type { ShipmentColumnFilter, ShipmentFilterId } from "./components/types";
-import { createOptions } from "utils/filterOptions";
-import { formatWeight, formatMonetaryValue, removeFilter } from "utils/helpers";
-import { useAuthorization } from "hooks/useAuthorization";
 
 // TODO: Revisit this after gql.tada merge
 type ShipmentRow = {
@@ -65,43 +71,54 @@ type ShipmentRow = {
   href: string;
 };
 
-// Custom global filter that knows how to search inside complex cell values:
-// - sourceBaseOrg / targetBaseOrg: search the displayed base name and organisation
-// - boxes: match against the rendered "X box(es)" text
-// - all other columns: plain string comparison
-const shipmentGlobalFilterFn = (
-  rows: Row<ShipmentRow>[],
-  _columnIds: string[],
-  filterValue: unknown,
-): Row<ShipmentRow>[] => {
-  const search = String(filterValue).toLowerCase();
-  return rows.filter((row) => {
-    const { labelIdentifier, sourceBaseOrg, targetBaseOrg, state, boxes } = row.values;
-    const boxText = boxes === 1 ? "1 box" : boxes > 1 ? `${boxes} boxes` : "";
-    return (
-      String(labelIdentifier ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      String(sourceBaseOrg?.base ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      String(sourceBaseOrg?.organisation ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      String(targetBaseOrg?.base ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      String(targetBaseOrg?.organisation ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      String(state ?? "")
-        .toLowerCase()
-        .includes(search) ||
-      boxText.includes(search)
-    );
-  });
+type ShipmentFilterMatcher = (row: ShipmentRow, selected: string[]) => boolean;
+
+// Column filters: each matcher checks a row against the selected values of one filter dimension
+const shipmentFilterMatchers: Record<string, ShipmentFilterMatcher> = {
+  direction: (row, selected) => selected.includes(row.direction),
+  sourceBaseOrg: (row, selected) => selected.includes(row.sourceBaseOrg.id),
+  targetBaseOrg: (row, selected) => selected.includes(row.targetBaseOrg.id),
+  state: (row, selected) => row.state != null && selected.includes(row.state),
 };
+
+const matchesShipmentFilter = (columnId: string, row: ShipmentRow, value: unknown): boolean => {
+  const selected = Array.isArray(value) ? value.map(String) : [String(value)];
+  return selected.length === 0 || shipmentFilterMatchers[columnId](row, selected);
+};
+
+const shipmentColumnFilterFn: FilterFn<ShipmentRow> = (row, columnId, filterValue) =>
+  matchesShipmentFilter(columnId, row.original, filterValue);
+shipmentColumnFilterFn.autoRemove = (val: unknown) => !val || (Array.isArray(val) && !val.length);
+
+// Global search over the displayed text of the row (base/organisation names, status, box count)
+const matchesShipmentSearch = (row: ShipmentRow, search: string): boolean => {
+  const boxText = row.boxes === 1 ? "1 box" : row.boxes > 1 ? `${row.boxes} boxes` : "";
+  return [
+    row.labelIdentifier,
+    row.sourceBaseOrg.base,
+    row.sourceBaseOrg.organisation,
+    row.targetBaseOrg.base,
+    row.targetBaseOrg.organisation,
+    row.state ?? "",
+    boxText,
+  ].some((text) => String(text).toLowerCase().includes(search));
+};
+
+// Applied per globally filterable column by react-table; the row-level result is the same for each
+const shipmentGlobalFilterFn: FilterFn<ShipmentRow> = (row, _columnId, filterValue) =>
+  matchesShipmentSearch(row.original, String(filterValue).toLowerCase());
 shipmentGlobalFilterFn.autoRemove = (val: unknown) => !val;
+
+const filterShipmentRows = (
+  rows: ShipmentRow[],
+  columnFilters: ShipmentColumnFilter[],
+  globalFilter: string | undefined,
+): ShipmentRow[] =>
+  rows.filter(
+    (row) =>
+      columnFilters.every((filter) => matchesShipmentFilter(filter.id, row, filter.value)) &&
+      (!globalFilter || matchesShipmentSearch(row, globalFilter.toLowerCase())),
+  );
 
 function ShipmentsOverviewView() {
   const { isLoading: isGlobalStateLoading } = useLoadAndSetGlobalPreferences();
@@ -231,188 +248,147 @@ function ShipmentsOverviewView() {
     [rowData],
   );
 
-  const filterTypes = useMemo(
-    () => ({
-      includesSomeObject: includesSomeObjectFilterFn,
-      includesOneOfMultipleStrings: includesOneOfMultipleStringsFilterFn,
-    }),
-    [],
-  );
-
   // Define columns — source/target headers depend on current direction
-  const columns = useMemo<Column<ShipmentRow>[]>(
+  const columns = useMemo<ColumnDef<ShipmentRow, any>[]>(
     () => [
       {
         // Hidden column used as a filter dimension controlled by the direction tabs
-        Header: "Direction",
-        accessor: "direction",
+        header: "Direction",
+        accessorKey: "direction",
         id: "direction",
-        filter: "includesSome",
+        filterFn: shipmentColumnFilterFn,
+        enableHiding: false,
       },
       {
-        Header: "Shipment ID",
-        accessor: "labelIdentifier",
+        header: "Shipment ID",
+        accessorKey: "labelIdentifier",
         id: "labelIdentifier",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: direction === "Receiving" ? "Sent from" : "Base",
-        accessor: "sourceBaseOrg",
+        header: direction === "Receiving" ? "Sent from" : "Base",
+        accessorKey: "sourceBaseOrg",
         id: "sourceBaseOrg",
-        Cell: BaseOrgCell,
-        filter: "includesSomeObject",
+        cell: BaseOrgCell,
+        filterFn: shipmentColumnFilterFn,
       },
       {
-        Header: direction === "Receiving" ? "Base" : "Sent to",
-        accessor: "targetBaseOrg",
+        header: direction === "Receiving" ? "Base" : "Sent to",
+        accessorKey: "targetBaseOrg",
         id: "targetBaseOrg",
-        Cell: BaseOrgCell,
-        filter: "includesSomeObject",
+        cell: BaseOrgCell,
+        filterFn: shipmentColumnFilterFn,
       },
       {
-        Header: "Status",
-        accessor: "state",
+        header: "Status",
+        accessorKey: "state",
         id: "state",
-        Cell: StateCell,
-        filter: "includesSome",
+        cell: StateCell,
+        filterFn: shipmentColumnFilterFn,
       },
       {
-        Header: "Last Updated",
-        accessor: "lastUpdated",
+        header: "Last Updated",
+        accessorKey: "lastUpdated",
         id: "lastUpdated",
-        disableFilters: true,
-        Cell: DateCell,
-        sortType: "datetime",
+        enableColumnFilter: false,
+        cell: DateCellV8,
+        sortingFn: "datetime",
       },
       {
-        Header: "Contains",
-        accessor: "boxes",
+        header: "Contains",
+        accessorKey: "boxes",
         id: "boxes",
-        Cell: BoxesCell,
-        disableFilters: true,
+        cell: BoxesCell,
+        enableColumnFilter: false,
       },
-      ...((showWeightAndValue
+      ...(showWeightAndValue
         ? [
             {
-              Header: "Est. weight",
-              accessor: "estimatedWeight",
+              header: "Est. weight",
+              accessorKey: "estimatedWeight",
               id: "estimatedWeight",
-              disableFilters: true,
-              Cell: ({ value, row }) => formatWeight(value, row.original.weightUnit),
-              sortType: (rowA, rowB) =>
-                (rowA.values.estimatedWeight ?? -1) - (rowB.values.estimatedWeight ?? -1),
+              enableColumnFilter: false,
+              cell: ({ getValue, row }: CellContext<ShipmentRow, number | null>) =>
+                formatWeight(getValue(), row.original.weightUnit),
+              sortingFn: (rowA: Row<ShipmentRow>, rowB: Row<ShipmentRow>, columnId: string) =>
+                (rowA.getValue<number | null>(columnId) ?? -1) -
+                (rowB.getValue<number | null>(columnId) ?? -1),
             },
             {
-              Header: "Est. value",
-              accessor: "estimatedMonetaryValue",
+              header: "Est. value",
+              accessorKey: "estimatedMonetaryValue",
               id: "estimatedMonetaryValue",
-              disableFilters: true,
-              Cell: ({ value, row }) => formatMonetaryValue(value, row.original.currency),
-              sortType: (rowA, rowB) =>
-                (rowA.values.estimatedMonetaryValue ?? -1) -
-                (rowB.values.estimatedMonetaryValue ?? -1),
+              enableColumnFilter: false,
+              cell: ({ getValue, row }: CellContext<ShipmentRow, number | null>) =>
+                formatMonetaryValue(getValue(), row.original.currency),
+              sortingFn: (rowA: Row<ShipmentRow>, rowB: Row<ShipmentRow>, columnId: string) =>
+                (rowA.getValue<number | null>(columnId) ?? -1) -
+                (rowB.getValue<number | null>(columnId) ?? -1),
             },
           ]
-        : []) as Column<ShipmentRow>[]),
+        : []),
     ],
     [direction, showWeightAndValue],
   );
 
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-    allColumns,
-    state: { globalFilter, filters },
-    setGlobalFilter,
-    setAllFilters,
-    setFilter,
-  } = useTable<ShipmentRow>(
-    {
-      columns,
-      data: rowData,
-      filterTypes,
-      globalFilter: shipmentGlobalFilterFn,
-      initialState: {
-        hiddenColumns: ["direction"],
-        filters: [{ id: "direction", value: [direction] }],
-        sortBy: [{ id: "lastUpdated", desc: true }],
-      },
+  const table = useReactTable({
+    columns,
+    data: rowData,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    globalFilterFn: shipmentGlobalFilterFn,
+    // v7 sorted ascending first on every column
+    defaultColumn: { sortDescFirst: false, sortUndefined: false },
+    initialState: {
+      columnVisibility: { direction: false },
+      columnFilters: [{ id: "direction", value: [direction] }],
+      sorting: [{ id: "lastUpdated", desc: true }],
     },
-    useFilters,
-    useGlobalFilter,
-    useSortBy,
-  );
+  });
+
+  const { globalFilter } = table.getState();
+  const columnFilters = table.getState().columnFilters;
 
   const handleDirectionChange = useCallback(() => {
     const newDir = direction === "Receiving" ? "Sending" : "Receiving";
     setDirection(newDir);
-    setFilter("direction", [newDir]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [direction, setFilter]);
+    table.getColumn("direction")?.setFilterValue([newDir]);
+  }, [direction, setDirection, table]);
 
   const handleApplyFilters = useCallback(
     (newFilters: ShipmentColumnFilter[]) => {
       // Preserve the direction filter when applying panel filters
-      const directionFilter = { id: "direction" as const, value: [direction] };
-      setAllFilters([directionFilter, ...newFilters]);
+      table.setColumnFilters([{ id: "direction", value: [direction] }, ...newFilters]);
     },
-    [direction, setAllFilters],
+    [direction, table],
   );
 
   const handleRemoveFilter = useCallback(
     (filterId: ShipmentFilterId, valueToRemove?: string) => {
-      removeFilter(filterId, valueToRemove, filters, setAllFilters);
+      removeFilter(filterId, valueToRemove, columnFilters, table.setColumnFilters);
     },
-    [filters, setAllFilters],
+    [columnFilters, table],
   );
 
   const handleClearFilters = useCallback(() => {
     // Clear all panel filters but keep the direction filter
-    setAllFilters([{ id: "direction", value: [direction] }]);
-  }, [direction, setAllFilters]);
+    table.setColumnFilters([{ id: "direction", value: [direction] }]);
+  }, [direction, table]);
 
   // Filters without the hidden direction dimension (shown in FilterChips and passed to ShipmentFilter)
   const visibleFilters = useMemo<ShipmentColumnFilter[]>(
-    () => filters.filter((f) => f.id !== "direction") as ShipmentColumnFilter[],
-    [filters],
+    () => columnFilters.filter((f) => f.id !== "direction") as ShipmentColumnFilter[],
+    [columnFilters],
   );
 
   // Rows filtered by all active panel/column filters and global filter, but NOT by direction.
   // Passed to ShipmentExportButton so the export covers both Sending and Receiving shipments
   // that match the current filter state, with direction determined by the export popover checkboxes.
-  // Reuses the same filter functions as useTable (single source of truth for filter behavior).
-  const nonDirectionFilteredData = useMemo(() => {
-    // Build minimal row-like objects compatible with the react-table filter function signatures.
-    // react-table filter functions operate on `row.values[id]`, which for ShipmentRow maps
-    // directly to the raw data fields since the column accessors are identical field names.
-    const rowShims = rowData.map((row) => ({ values: row, original: row }));
-
-    let filtered: typeof rowShims = rowShims;
-
-    for (const filter of visibleFilters) {
-      const filterValue = filter.value;
-      if (!filterValue || (Array.isArray(filterValue) && filterValue.length === 0)) continue;
-
-      if (filter.id === "sourceBaseOrg" || filter.id === "targetBaseOrg") {
-        filtered = includesSomeObjectFilterFn(filtered, [filter.id], filterValue);
-      } else if (filter.id === "state") {
-        filtered = includesOneOfMultipleStringsFilterFn(filtered, [filter.id], filterValue);
-      }
-    }
-
-    if (globalFilter) {
-      filtered = shipmentGlobalFilterFn(
-        filtered as unknown as Row<ShipmentRow>[],
-        [],
-        globalFilter,
-      ) as unknown as typeof rowShims;
-    }
-
-    return filtered.map((r) => r.original);
-  }, [rowData, visibleFilters, globalFilter]);
+  const nonDirectionFilteredData = useMemo(
+    () => filterShipmentRows(rowData, visibleFilters, globalFilter),
+    [rowData, visibleFilters, globalFilter],
+  );
 
   // Tab counts reflect all active column/search filters but exclude completed/canceled/lost states
   const receivingCount = nonDirectionFilteredData.filter(
@@ -436,28 +412,21 @@ function ShipmentsOverviewView() {
   } else {
     shipmentsTable = (
       <TableContainer>
-        <Table {...getTableProps()}>
-          <FilteringSortingTableHeader headerGroups={headerGroups} hideColumnFilters={true} />
-          <Tbody {...getTableBodyProps()}>
-            {rows.map((row) => {
-              prepareRow(row);
-              const { key, ...rowProps } = row.getRowProps();
-              return (
-                <Tr
-                  key={key}
-                  {...rowProps}
-                  onClick={() => navigate(row.original.href)}
-                  _hover={{ bg: "gray.100" }}
-                  cursor="pointer"
-                >
-                  {row.cells.map((cell) => (
-                    <Td {...cell.getCellProps()} key={cell.column.id}>
-                      {cell.render("Cell")}
-                    </Td>
-                  ))}
-                </Tr>
-              );
-            })}
+        <Table>
+          <FilteringSortingTableHeader table={table} hideColumnFilters={true} />
+          <Tbody>
+            {table.getRowModel().rows.map((row) => (
+              <Tr
+                key={row.id}
+                onClick={() => navigate(row.original.href)}
+                _hover={{ bg: "gray.100" }}
+                cursor="pointer"
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <Td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</Td>
+                ))}
+              </Tr>
+            ))}
           </Tbody>
         </Table>
       </TableContainer>
@@ -481,9 +450,12 @@ function ShipmentsOverviewView() {
         <Spacer />
         <HStack spacing={2}>
           <ColumnSelector
-            availableColumns={allColumns.filter((column) => column.id !== "direction")}
+            availableColumns={table.getAllLeafColumns().filter((column) => column.getCanHide())}
           />
-          <GlobalFilter globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} />
+          <GlobalFilter
+            globalFilter={table.getState().globalFilter ?? ""}
+            setGlobalFilter={table.setGlobalFilter}
+          />
           <FilterPanel
             isOpen={filterDisclosure.isOpen}
             onOpen={filterDisclosure.onOpen}
