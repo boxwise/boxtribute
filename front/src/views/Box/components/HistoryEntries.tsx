@@ -5,6 +5,7 @@ import { MdCheckCircle, MdSettings, MdHistory } from "react-icons/md";
 
 import { HISTORY_FIELDS_FRAGMENT } from "queries/fragments";
 import { prepareBoxHistoryEntryText } from "utils/helpers";
+import { formatDateText } from "components/Table/Cells";
 
 interface IHistoryEntriesProps {
   data: ResultOf<typeof HISTORY_FIELDS_FRAGMENT>[];
@@ -22,14 +23,7 @@ function getHistoryIcon(changes: string): IconType {
 }
 
 function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleString("en-GB", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateText(new Date(date));
 }
 
 function HistoryEntries({ data, total }: IHistoryEntriesProps) {

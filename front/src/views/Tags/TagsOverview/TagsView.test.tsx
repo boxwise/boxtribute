@@ -1,5 +1,5 @@
 import { vi, it, describe, expect, beforeEach } from "vitest";
-import { screen, render, waitFor, waitForElementToBeRemoved } from "tests/test-utils";
+import { screen, render, waitFor, waitForElementToBeRemoved, within } from "tests/test-utils";
 import { userEvent } from "@testing-library/user-event";
 import { TagsView } from "./TagsView";
 import { TAGS_QUERY } from "./components/TagsContainer";
@@ -340,6 +340,53 @@ describe("TagsView", () => {
       expect(screen.queryByText("Family")).not.toBeInTheDocument();
     });
     expect(searchInput).toHaveValue("Priority");
+  });
+
+  it("sorts tags by name ascending and descending when clicking the column header", async () => {
+    const user = userEvent.setup();
+    render(<TagsView />, {
+      routePath: "/bases/:baseId/tags",
+      initialUrl: "/bases/1/tags",
+      mocks: [tagsQuery],
+      addTypename: true,
+    });
+
+    await screen.findByRole("heading", { name: /manage tags/i });
+    await waitForTableSkeletonToBeRemoved();
+    await screen.findByText("Priority");
+
+    const tagNames = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[1].textContent);
+
+    await user.click(screen.getByRole("button", { name: "Name" }));
+    expect(tagNames()).toEqual(["Family", "Priority", "Urgent"]);
+    expect(screen.getByLabelText("sorted ascending")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Name" }));
+    expect(tagNames()).toEqual(["Urgent", "Priority", "Family"]);
+    expect(screen.getByLabelText("sorted descending")).toBeInTheDocument();
+  });
+
+  it("hides the created and last modified columns by default", async () => {
+    render(<TagsView />, {
+      routePath: "/bases/:baseId/tags",
+      initialUrl: "/bases/1/tags",
+      mocks: [tagsQuery],
+      addTypename: true,
+    });
+
+    await screen.findByRole("heading", { name: /manage tags/i });
+    await waitForTableSkeletonToBeRemoved();
+    await screen.findByText("Priority");
+
+    expect(screen.getByRole("columnheader", { name: /last used on/i })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: /created on/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: /last modified on/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("handles empty tags list", async () => {

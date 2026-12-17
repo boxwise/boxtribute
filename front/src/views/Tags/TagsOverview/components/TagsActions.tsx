@@ -1,6 +1,6 @@
 import { Button, ButtonGroup } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { AddIcon } from "@chakra-ui/icons";
 import { TagRow } from "./transformers";
 import { RemoveTagsButton } from "./RemoveTagsButton";

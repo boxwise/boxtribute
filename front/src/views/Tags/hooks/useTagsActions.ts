@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { TagRow } from "../TagsOverview/components/transformers";
 import { useDeleteTags } from "hooks/useDeleteTags";
 
