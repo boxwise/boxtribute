@@ -130,16 +130,32 @@ Auth0 is the source of truth because dropapp already authenticates through Auth0
 
 ### Read path
 
-1. A Post-Login Action copies `user_metadata.language` into the namespaced claim `https://boxwise.app/language` on the ID token.
+1. An Auth0 Post-Login Action copies `user_metadata.language` into the namespaced claim `https://www.boxtribute.com/language` on the ID token.
 2. **v2 (React):** the frontend reads the claim from the ID token via `@auth0/auth0-react` and passes it to i18next as the initial language. The backend does not read the ID token and needs no language query.
-3. **dropapp (PHP):** the claim is read from the ID token on login and stored in the PHP session. Translation lookups use the session value.
+3. **dropapp (PHP):** the claim is read from the ID token on login and stored in the PHP session (`_SESSION["auth0_user"]["user_metadata"]`). Translation lookups use the session value.
 4. Resolution order: Auth0 claim → browser locale → `en`. Unsupported values are treated as missing.
 
 ### Write path
 
-1. A GraphQL mutation `updateUserLanguage(language: String!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials.
-2. v2 refreshes the tokens with `getAccessTokenSilently({ cacheMode: 'off' })`, then reads the new `language` claim with `getIdTokenClaims()` from `useAuth0()`, so the change takes effect immediately.
-3. dropapp's settings page calls the same backend mutation and updates the PHP session.
+1. The user switches to a different language in the v2 frontend. The change is immediately passed to i18next such that all texts are immediately updated.
+2. For storing the selection as new language preference, a GraphQL mutation `updateUserLanguage(language: Language!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials. Potential errors on Auth0 side are handled but don't result in resetting the language switch.
+3. v2 refreshes the tokens with `getAccessTokenSilently({ cacheMode: 'off' })`, then reads the new `language` claim with `getIdTokenClaims()` from `useAuth0()`, so the change takes effect immediately.
+4. When switching language in dropapp's settings page, call the same backend mutation (using `_SESSION['auth0_accessToken']` for bearer) and updates the PHP session.
+
+<details>
+  <summary>GraphQL API</summary>
+
+```graphql
+type Mutation {
+  updateUserLanguage(language: Language!): UpdateUserLanguageResult
+}
+
+# enum Language and type User already exist
+
+union UpdateUserLanguageResult = User | InsufficientPermissionError | UnsupportedLanguageError | UserManagementServiceError
+```
+
+</details>
 
 ### Migration
 
@@ -150,6 +166,7 @@ Auth0 is the source of truth because dropapp already authenticates through Auth0
 - Language reads need no extra network calls, because they come from tokens.
 - Language writes depend on the Auth0 Management API. Its rate limits apply to writes only.
 - The claim only changes in the ID token after it is re-issued, so the client must re-fetch the user's token claims after a write.
+- When switching user language in one system (dropapp or v2), it must be made sure that after moving to the other system, the language is already updated there.
 
 ## Consequences / effort estimation
 
