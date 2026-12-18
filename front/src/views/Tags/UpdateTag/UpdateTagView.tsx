@@ -15,6 +15,7 @@ import { graphql } from "../../../../../graphql/graphql";
 import { TagForm } from "../components/TagForm";
 import { ICreateTagFormOutput } from "../CreateTag/CreateTagView";
 import { TAG_QUERY } from "../TagsOverview/components/TagsContainer";
+import { useTranslation } from "react-i18next";
 
 const updateTagQueryErrorText = "Something went wrong! Please try reloading the page.";
 
@@ -67,6 +68,7 @@ interface IUpdateTagFormContainerProps {
 }
 
 function UpdateTagFormContainer(props: IUpdateTagFormContainerProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { createToast } = useNotification();
@@ -115,7 +117,7 @@ function UpdateTagFormContainer(props: IUpdateTagFormContainerProps) {
           switch (result.__typename) {
             case "Tag":
               createToast({
-                message: `The tag was successfully updated.`,
+                message: t("theTagWasSuccessfullyUpdated", "The tag was successfully updated."),
               });
               navigate(`..`);
 
@@ -123,12 +125,15 @@ function UpdateTagFormContainer(props: IUpdateTagFormContainerProps) {
             case "InsufficientPermissionError":
             case "UnauthorizedForBaseError":
               triggerError({
-                message: "You don't have permission to update a tag!",
+                message: t(
+                  "youDontHavePermissionToUpdateATag",
+                  "You don't have permission to update a tag!",
+                ),
               });
               break;
             case "InvalidColorError":
               triggerError({
-                message: "Color must be a valid color string.",
+                message: t("colorMustBeAValidColorString", "Color must be a valid color string."),
               });
               break;
             default:
@@ -145,7 +150,7 @@ function UpdateTagFormContainer(props: IUpdateTagFormContainerProps) {
           });
         });
     },
-    [updateTag, baseId, props.tagId, triggerError, createToast, navigate],
+    [updateTag, baseId, props.tagId, triggerError, createToast, navigate, t],
   );
 
   return (
@@ -167,15 +172,16 @@ function UpdateTagFormContainer(props: IUpdateTagFormContainerProps) {
 }
 
 export function UpdateTagView() {
+  const { t } = useTranslation();
   const tagId = useParams<{ tagId: string }>().tagId;
 
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Tags" linkPath=".." />
+      <MobileBreadcrumbButton label={t("backToManageTags", "Back to Manage Tags")} linkPath=".." />
       <Center>
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Update Tag
+            {t("updateTag", "Update Tag")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

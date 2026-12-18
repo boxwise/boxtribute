@@ -4,6 +4,7 @@ import { Select } from "chakra-react-select";
 import { IDropdownOption } from "components/Form/SelectField";
 import { ShipmentOption } from "components/Form/ShipmentOption";
 import { BoxByLabelIdentifier } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IAssignBoxToShipmentProps {
   boxData: BoxByLabelIdentifier;
@@ -20,6 +21,7 @@ function AssignBoxToShipment({
   onUnassignBoxesToShipment,
   isAssignBoxesToShipmentLoading,
 }: IAssignBoxToShipmentProps) {
+  const { t } = useTranslation();
   const [selectedShipmentOption, setSelectedShipmentOption] = useState<IDropdownOption>({
     value: "",
     label: "",
@@ -43,7 +45,7 @@ function AssignBoxToShipment({
   const allShipmentsDropDown = (
     <FormControl isRequired mt={2}>
       <Select
-        placeholder="Please select a shipment ..."
+        placeholder={t("pleaseSelectAShipment", "Please select a shipment ...")}
         isSearchable
         isDisabled={!!boxData?.deletedOn}
         tagVariant="outline"
@@ -79,7 +81,7 @@ function AssignBoxToShipment({
         setSelectedShipmentOption({ value: "", label: "", subTitle: "" });
       }}
     >
-      {currentShipmentId ? "Reassign" : "Assign"} Box
+      {currentShipmentId ? t("reassign", "Reassign") : t("assign", "Assign")} {t("box2", "Box")}
     </Button>
   );
 
@@ -87,13 +89,18 @@ function AssignBoxToShipment({
     <>
       {!currentShipmentId && (
         <Flex alignItems="center" direction="column" alignContent="space-between">
-          <Text>Assign this box to one of the following shipments under preparation:</Text>
+          <Text>
+            {t(
+              "assignThisBoxToOneOfTheFollowing",
+              "Assign this box to one of the following shipments under preparation:",
+            )}
+          </Text>
           {allShipmentsDropDown}
           <Flex mt={3}>
             <Text fontSize={16}>
-              Box status will change to{" "}
+              {t("boxStatusWillChangeTo", "Box status will change to")}{" "}
               <chakra.span color="blue.500" fontWeight="bold">
-                Marked for Shipment
+                {t("markedForShipment", "Marked for Shipment")}
               </chakra.span>
             </Text>
           </Flex>
@@ -115,17 +122,20 @@ function AssignBoxToShipment({
                 boxData.state === "Receiving" ||
                 !!boxData?.deletedOn
               }
-              aria-label="remove to shipment"
+              aria-label={t("removeToShipment", "remove to shipment")}
               onClick={() => {
                 onUnassignBoxesToShipment(currentShipmentId);
                 setSelectedShipmentOption({ value: "", label: "", subTitle: "" });
               }}
               px={10}
             >
-              Remove from Shipment
+              {t("removeFromShipment", "Remove from Shipment")}
             </Button>
             <Text fontSize={12} fontStyle="italic">
-              This will revert the box status back to Instock
+              {t(
+                "thisWillRevertTheBoxStatusBackToInstock",
+                "This will revert the box status back to Instock",
+              )}
             </Text>
           </Flex>
           {/*

@@ -33,6 +33,7 @@ import {
   selectedBaseIdAtom,
 } from "stores/globalPreferenceStore";
 import { useMobileWalkthrough } from "components/Walkthrough";
+import { useTranslation } from "react-i18next";
 
 function SubItemBox({ children, py = 1 }: { children: ReactNode | ReactNode[]; py?: number }) {
   return (
@@ -52,6 +53,7 @@ function SubItemBox({ children, py = 1 }: { children: ReactNode | ReactNode[]; p
 }
 
 function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { handleLogout } = useHandleLogout();
   const baseId = useAtomValue(selectedBaseIdAtom);
@@ -73,7 +75,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
             <>
               <MenuButton
                 as={IconButton}
-                aria-label="Options"
+                aria-label={t("options", "Options")}
                 data-testid="menu-button"
                 icon={<HamburgerIcon />}
                 bg="transparent"
@@ -83,7 +85,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
               <MenuList zIndex={1300} py={0}>
                 <MenuItem
                   key="qr-code-menu"
-                  aria-label="Scan QR code"
+                  aria-label={t("scanQrCode2", "Scan QR code")}
                   data-testid="qr-code-button"
                   px={2}
                   pb={0}
@@ -93,7 +95,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                 >
                   <SubItemBox py={3}>
                     <MenuIcon icon="QRCode" />
-                    <Text fontWeight="bold">Scan QR Label</Text>
+                    <Text fontWeight="bold">{t("scanQrLabel", "Scan QR Label")}</Text>
                   </SubItemBox>
                 </MenuItem>
                 <MenuDivider />
@@ -122,7 +124,9 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                           onClick={onClose}
                         >
                           {subMenu.name}&nbsp;
-                          {subMenu.beta && <sup style={{ marginTop: "0.5rem" }}>beta</sup>}
+                          {subMenu.beta && (
+                            <sup style={{ marginTop: "0.5rem" }}>{t("beta", "beta")}</sup>
+                          )}
                         </AccordionPanel>
                       ))}
                     </AccordionItem>
@@ -139,7 +143,8 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                   }}
                 >
                   <SubItemBox>
-                    <MenuIcon icon="Base" /> You are in: {baseName}
+                    <MenuIcon icon="Base" />{" "}
+                    {t("youAreInBaseName", "You are in: {{baseName}}", { baseName })}
                   </SubItemBox>
                 </MenuItem>
                 <MenuItem
@@ -152,7 +157,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                 >
                   <SubItemBox>
                     <MenuIcon icon="Account" />
-                    Account
+                    {t("account", "Account")}
                   </SubItemBox>
                 </MenuItem>
                 <MenuItem
@@ -167,7 +172,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                   }}
                 >
                   <SubItemBox>
-                    <MenuIcon icon="Open walkthrough" /> Open walkthrough
+                    <MenuIcon icon="Open walkthrough" /> {t("openWalkthrough", "Open walkthrough")}
                   </SubItemBox>
                 </MenuItem>
                 <MenuItem
@@ -178,7 +183,7 @@ function MenuMobile({ onClickScanQrCode, menuItemsGroups }: IHeaderMenuProps) {
                 >
                   <SubItemBox>
                     <MenuIcon icon="Logout" />
-                    Logout
+                    {t("logout", "Logout")}
                   </SubItemBox>
                 </MenuItem>
               </MenuList>

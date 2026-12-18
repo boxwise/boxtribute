@@ -38,6 +38,7 @@ import { availableBasesAtom } from "stores/globalPreferenceStore";
 import { User } from "../../../../../graphql/types";
 import { ShipmentDetail, ShipmentDetailWithAutomatchProduct, ShipmentState } from "queries/types";
 import { MOVED_BOXES_QUERY } from "@boxtribute/shared-components/statviz/queries/queries";
+import { useTranslation } from "react-i18next";
 
 enum ShipmentActionEvent {
   ShipmentStarted = "Shipment Started",
@@ -142,16 +143,18 @@ function MissingWeightOrMonetaryValueAlert({
   show,
   onClick,
 }: IMissingWeightOrMonetaryValueAlertProps) {
+  const { t } = useTranslation();
   if (!show) return null;
   return (
     <Alert status="warning" onClick={onClick} cursor="pointer">
       <AlertIcon />
-      Add missing box weight/value (optional)
+      {t("addMissingBoxWeightvalueOptional", "Add missing box weight/value (optional)")}
     </Alert>
   );
 }
 
 function ShipmentView() {
+  const { t } = useTranslation();
   const apolloClient = useApolloClient();
   const { triggerError } = useErrorHandling();
   const { createToast } = useNotification();
@@ -230,31 +233,47 @@ function ShipmentView() {
                 createToast({
                   type: "success",
                   message:
-                    successMessage !== "" ? successMessage : `Successfully ${kind}ed the shipment.`,
+                    successMessage !== ""
+                      ? successMessage
+                      : t(
+                          "successfullyKindEdTheShipment",
+                          "Successfully {{kind}}ed the shipment.",
+                          { kind },
+                        ),
                 });
               }
             } else {
               triggerError({
-                message: failedMessage !== "" ? failedMessage : `Could not ${kind} the shipment.`,
+                message:
+                  failedMessage !== ""
+                    ? failedMessage
+                    : t("couldNotKindTheShipment", "Could not {{kind}} the shipment.", { kind }),
               });
             }
           })
           .catch(() => {
             triggerError({
-              message: failedMessage !== "" ? failedMessage : `Could not ${kind} the shipment.`,
+              message:
+                failedMessage !== ""
+                  ? failedMessage
+                  : t("couldNotKindTheShipment", "Could not {{kind}} the shipment.", { kind }),
             });
           });
       },
-    [onShipmentOverlayClose, createToast, triggerError, shipmentId],
+    [onShipmentOverlayClose, createToast, triggerError, shipmentId, t],
   );
 
   const onCancel = handleShipment(cancelShipment, "cancel");
-  const onSend = handleShipment(sendShipment, "send", "Shipment was Sent Successfully");
+  const onSend = handleShipment(
+    sendShipment,
+    "send",
+    t("shipmentWasSentSuccessfully", "Shipment was Sent Successfully"),
+  );
   const onLost = handleShipment(
     lostShipment,
     "lost",
-    "Successfully marked the shipment as Lost.",
-    "Could not marking the shipment as Lost.",
+    t("successfullyMarkedTheShipmentAsLost", "Successfully marked the shipment as Lost."),
+    t("couldNotMarkingTheShipmentAsLost", "Could not marking the shipment as Lost."),
   );
   const onReceive = handleShipment(startReceivingShipment, "receive", "", "", false);
 
@@ -310,21 +329,32 @@ function ShipmentView() {
       .then((mutationResult) => {
         if (mutationResult?.errors) {
           triggerError({
-            message: "Error: Could not change state of remaining boxes.",
+            message: t(
+              "errorCouldNotChangeStateOfRemainingBoxes",
+              "Error: Could not change state of remaining boxes.",
+            ),
           });
         } else {
           onShipmentOverlayClose();
           createToast({
-            title: `Box ${lostBoxLabelIdentifiers}`,
+            title: t("boxLostBoxLabelIdentifiers", "Box {{lostBoxLabelIdentifiers}}", {
+              lostBoxLabelIdentifiers,
+            }),
             type: "success",
-            message: "Changed the state of remaining boxes to undelivered",
+            message: t(
+              "changedTheStateOfRemainingBoxesTo",
+              "Changed the state of remaining boxes to undelivered",
+            ),
           });
           refetchMovedBoxes();
         }
       })
       .catch(() => {
         triggerError({
-          message: "Could not remove the box from the shipment.",
+          message: t(
+            "couldNotRemoveTheBoxFromTheShipment",
+            "Could not remove the box from the shipment.",
+          ),
         });
       });
   }, [
@@ -335,6 +365,7 @@ function ShipmentView() {
     shipmentId,
     onShipmentOverlayClose,
     refetchMovedBoxes,
+    t,
   ]);
 
   const onRemoveBox = useCallback(
@@ -347,23 +378,29 @@ function ShipmentView() {
         .then((mutationResult) => {
           if (mutationResult?.errors) {
             triggerError({
-              message: "Error: Could not remove box.",
+              message: t("errorCouldNotRemoveBox", "Error: Could not remove box."),
             });
           } else {
             createToast({
-              title: `Box ${boxLabelIdentifier}`,
+              title: t("boxLabelIdentifier2", "Box {{boxLabelIdentifier}}", { boxLabelIdentifier }),
               type: "success",
-              message: "Successfully removed the box from the shipment.",
+              message: t(
+                "successfullyRemovedTheBoxFromTheShipment",
+                "Successfully removed the box from the shipment.",
+              ),
             });
           }
         })
         .catch(() => {
           triggerError({
-            message: "Could not remove the box from the shipment.",
+            message: t(
+              "couldNotRemoveTheBoxFromTheShipment",
+              "Could not remove the box from the shipment.",
+            ),
           });
         });
     },
-    [triggerError, createToast, removeBoxesFromShipments],
+    [triggerError, createToast, removeBoxesFromShipments, t],
   );
 
   const onBulkRemoveBox = useCallback(
@@ -377,23 +414,31 @@ function ShipmentView() {
         .then((mutationResult) => {
           if (mutationResult?.errors) {
             triggerError({
-              message: "Error: Could not remove box.",
+              message: t("errorCouldNotRemoveBox", "Error: Could not remove box."),
             });
           } else {
             createToast({
-              title: `Box ${boxLabelIdentifiers}`,
+              title: t("boxLabelIdentifiers", "Box {{boxLabelIdentifiers}}", {
+                boxLabelIdentifiers,
+              }),
               type: "success",
-              message: "Successfully removed the box from the shipment.",
+              message: t(
+                "successfullyRemovedTheBoxFromTheShipment",
+                "Successfully removed the box from the shipment.",
+              ),
             });
           }
         })
         .catch(() => {
           triggerError({
-            message: "Could not remove the box from the shipment.",
+            message: t(
+              "couldNotRemoveTheBoxFromTheShipment",
+              "Could not remove the box from the shipment.",
+            ),
           });
         });
     },
-    [triggerError, createToast, removeBoxesFromShipments],
+    [triggerError, createToast, removeBoxesFromShipments, t],
   );
 
   const onUpdateBox = useCallback(
@@ -408,23 +453,23 @@ function ShipmentView() {
         .then((mutationResult) => {
           if (mutationResult?.errors) {
             triggerError({
-              message: "Error: Could not update box.",
+              message: t("errorCouldNotUpdateBox", "Error: Could not update box."),
             });
           } else {
             createToast({
-              title: `Box ${labelIdentifier}`,
+              title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
               type: "success",
-              message: "Successfully updated the box.",
+              message: t("successfullyUpdatedTheBox", "Successfully updated the box."),
             });
           }
         })
         .catch(() => {
           triggerError({
-            message: "Could not update the box.",
+            message: t("couldNotUpdateTheBox", "Could not update the box."),
           });
         });
     },
-    [triggerError, createToast, updateMarkedForShipmentBox],
+    [triggerError, createToast, updateMarkedForShipmentBox, t],
   );
 
   const isLoadingFromMutation =
@@ -497,13 +542,16 @@ function ShipmentView() {
         ShipmentActionEvent.ShipmentStarted,
       ].includes(history.action)
     ) {
-      changes = `Shipment is ${history.action.toLowerCase().replace("shipment", "")} by ${
-        history.createdBy?.name
-      }`;
+      changes = t("shipmentIsActionByVal", "Shipment is {{action}} by {{val}}", {
+        action: history.action.toLowerCase().replace("shipment", ""),
+        val: history.createdBy?.name,
+      });
     } else {
-      changes = `Box ${history.box}  is ${history.action
-        .toLowerCase()
-        .replace("box", "")} by ${history.createdBy?.name}`;
+      changes = t("boxIsActionByVal", "Box {{box}}  is {{action}} by {{val}}", {
+        box: history.box,
+        action: history.action.toLowerCase().replace("box", ""),
+        val: history.createdBy?.name,
+      });
     }
 
     return changes;
@@ -606,7 +654,7 @@ function ShipmentView() {
       ? availableBases.some((b) => b.id === data.shipment?.sourceBase.id)
       : undefined;
 
-  let shipmentTitle = <Heading>View Shipment</Heading>;
+  let shipmentTitle = <Heading>{t("viewShipment", "View Shipment")}</Heading>;
   let shipmentTab;
   let shipmentCard;
   let canUpdateShipment = false;
@@ -618,7 +666,10 @@ function ShipmentView() {
     shipmentTab = (
       <Alert status="error" data-testid="ErrorAlert">
         <AlertIcon />
-        Could not fetch Shipment data! Please try reloading the page.
+        {t(
+          "couldNotFetchShipmentDataPleaseTry2",
+          "Could not fetch Shipment data! Please try reloading the page.",
+        )}
       </Alert>
     );
   } else if (loading || isGlobalStateLoading || isSender === undefined) {
@@ -631,14 +682,14 @@ function ShipmentView() {
       canUpdateShipment = true;
       canCancelShipment = true;
 
-      shipmentTitle = <Heading>Prepare Shipment</Heading>;
+      shipmentTitle = <Heading>{t("prepareShipment", "Prepare Shipment")}</Heading>;
     } else if ("Sent" === shipmentState && isSender) {
       canLooseShipment = true;
     } else if ("Sent" === shipmentState && !isSender) {
       canLooseShipment = true;
     } else if ("Receiving" === shipmentState && !isSender) {
       canLooseShipment = true;
-      shipmentTitle = <Heading>Receiving Shipment</Heading>;
+      shipmentTitle = <Heading>{t("receivingShipment", "Receiving Shipment")}</Heading>;
     } else if ("Preparing" === shipmentState && !isSender) {
       canCancelShipment = true;
     }
@@ -698,7 +749,7 @@ function ShipmentView() {
     shipmentViewComponents = data?.shipment ? (
       <>
         <Flex direction="column" gap={2} paddingBottom={5}>
-          <Heading>Receiving Shipment</Heading>
+          <Heading>{t("receivingShipment", "Receiving Shipment")}</Heading>
           <ShipmentReceivingCard shipment={data?.shipment} />
           <ShipmentReceivingContent
             items={shipmentContents}
@@ -731,7 +782,10 @@ function ShipmentView() {
 
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Shipments" linkPath=".." />
+      <MobileBreadcrumbButton
+        label={t("backToManageShipments", "Back to Manage Shipments")}
+        linkPath=".."
+      />
       {shipmentViewComponents}
       <ShipmentOverlay
         isOpen={isShipmentOverlayOpen}

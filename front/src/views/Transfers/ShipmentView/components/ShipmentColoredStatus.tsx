@@ -1,11 +1,13 @@
 import { Box, Wrap, WrapItem } from "@chakra-ui/react";
 import { ShipmentState } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IShipmentColoredStatusProps {
   state: ShipmentState;
 }
 
 function ShipmentColoredStatus({ state }: IShipmentColoredStatusProps) {
+  const { t } = useTranslation();
   let stateColor;
   switch (state) {
     case "Preparing":
@@ -33,7 +35,7 @@ function ShipmentColoredStatus({ state }: IShipmentColoredStatusProps) {
   return (
     <Box fontSize={16} fontWeight="semibold">
       <Wrap>
-        <WrapItem>Status:</WrapItem>
+        <WrapItem>{t("status", "Status:")}</WrapItem>
         <WrapItem color={stateColor}>{state?.toUpperCase()}</WrapItem>
       </Wrap>
     </Box>

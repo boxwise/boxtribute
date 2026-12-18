@@ -14,6 +14,7 @@ import {
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { IDropdownOption } from "components/Form/SelectField";
 import { ReactElement } from "react";
+import { useTranslation } from "react-i18next";
 
 interface ISelectButtonProps {
   label: string;
@@ -30,6 +31,7 @@ export function SelectButton({
   isDisabled = false,
   icon = undefined,
 }: ISelectButtonProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
   return (
@@ -57,7 +59,7 @@ export function SelectButton({
                     <WrapItem>{secondPart.trim()}</WrapItem>
                   </Wrap>
                   <chakra.span style={{ fontSize: "0.8em", color: "gray" }}>
-                    ID: {subTitle}
+                    {t("idSubTitle", "ID: {{subTitle}}", { subTitle })}
                   </chakra.span>
                 </VStack>
               )}

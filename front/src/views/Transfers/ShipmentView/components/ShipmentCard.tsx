@@ -26,6 +26,7 @@ import ShipmentColoredStatus from "./ShipmentColoredStatus";
 import { Shipment } from "queries/types";
 import { useAuthorization } from "hooks/useAuthorization";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
+import { useTranslation } from "react-i18next";
 
 export interface IShipmentProps {
   canCancelShipment: boolean;
@@ -58,6 +59,7 @@ function ShipmentCard({
   onCancel,
   onLost,
 }: IShipmentProps) {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   const totalLostBoxes = (
@@ -99,7 +101,7 @@ function ShipmentCard({
               isLoading={isLoadingMutation}
               onClick={onCancel}
               style={{ background: "white" }}
-              aria-label="cancel shipment"
+              aria-label={t("cancelShipment", "cancel shipment")}
             />
           )}
           {canLooseShipment && (
@@ -113,7 +115,7 @@ function ShipmentCard({
                 background: "white",
                 color: shipment.state === "Lost" ? "red" : "black",
               }}
-              aria-label="cannot locate shipment"
+              aria-label={t("cannotLocateShipment2", "cannot locate shipment")}
             />
           )}
         </Flex>
@@ -187,7 +189,7 @@ function ShipmentCard({
               {estimatedWeight != null && (
                 <Flex justifyContent="space-between" gap={2}>
                   <Text fontSize="md" fontWeight="bold">
-                    Est. shipment weight:
+                    {t("estShipmentWeight", "Est. shipment weight:")}
                   </Text>
                   <Text fontSize="md">{formatWeight(estimatedWeight, weightUnit)}</Text>
                 </Flex>
@@ -195,19 +197,24 @@ function ShipmentCard({
               {estimatedMonetaryValue != null && (
                 <Flex justifyContent="space-between" gap={2}>
                   <Text fontSize="md" fontWeight="bold">
-                    Est. shipment value:{" "}
+                    {t("estShipmentValue", "Est. shipment value:")}{" "}
                   </Text>
                   <Text fontSize="md">{formatMonetaryValue(estimatedMonetaryValue, currency)}</Text>
                 </Flex>
               )}
             </VStack>
             {showWeightAndValue && canUpdateShipment && hasMissingWeightOrMonetaryValue && (
-              <Tooltip label="Some boxes are missing weight or value.">
+              <Tooltip
+                label={t(
+                  "someBoxesAreMissingWeightOrValue",
+                  "Some boxes are missing weight or value.",
+                )}
+              >
                 <WarningIcon
                   ml={4}
                   boxSize={6}
                   color="orange.400"
-                  aria-label="missing weight or value"
+                  aria-label={t("missingWeightOrValue", "missing weight or value")}
                 />
               </Tooltip>
             )}
@@ -218,7 +225,7 @@ function ShipmentCard({
           <Flex minWidth="max-content" alignItems="center" p={0}>
             <Box bg="black" px={1} mt={-10}>
               <Text fontSize={16} fontWeight="semibold" color="white">
-                TOTAL
+                {t("total2", "TOTAL")}
               </Text>
             </Box>
             <Spacer />
@@ -256,7 +263,7 @@ function ShipmentCard({
                         selectedShipmentId: shipment?.id,
                       })
                     }
-                    aria-label="add box"
+                    aria-label={t("addBox", "add box")}
                     style={{ background: "white" }}
                   />
 
@@ -267,14 +274,19 @@ function ShipmentCard({
                     isDisabled={shipment.details?.length === 0}
                     onClick={onRemove}
                     isLoading={isLoadingMutation}
-                    aria-label="remove box"
+                    aria-label={t("removeBox", "remove box")}
                     style={{ background: "white" }}
                   />
                 </VStack>
               )}
               {shipment.state === "Completed" && totalLostBoxes > 0 && (
                 <VStack align="stretch" mr={1}>
-                  <Tooltip label="the number of boxes that didn't arrive">
+                  <Tooltip
+                    label={t(
+                      "theNumberOfBoxesThatDidntArrive",
+                      "the number of boxes that didn't arrive",
+                    )}
+                  >
                     <Wrap spacing={0} align="center" style={{ color: "#909090" }}>
                       <WrapItem>
                         <Text as="p" fontSize={16} fontWeight="extrabold" color="red">

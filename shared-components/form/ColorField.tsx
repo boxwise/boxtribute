@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { Controller } from "react-hook-form";
 import { useState, useRef, useEffect, MouseEvent, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 export interface ColorFieldProps {
   fieldId: string;
@@ -151,6 +152,7 @@ interface ColorPickerWidgetProps {
 }
 
 function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [showFullPicker, setShowFullPicker] = useState(false);
   const [colorQuery, setColorQuery] = useState("");
@@ -311,7 +313,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                   }
                 }
               }}
-              placeholder="Any hex color code (e.g., #FF5733)"
+              placeholder={t("anyHexColorCodeEgFf5733", "Any hex color code (e.g., #FF5733)")}
               fontWeight="medium"
             />
           </HStack>
@@ -351,7 +353,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                   onClick={() => setShowFullPicker(true)}
                   color="gray.600"
                 >
-                  More
+                  {t("more", "More")}
                 </Button>
               ) : (
                 <Button
@@ -360,7 +362,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                   onClick={() => setShowFullPicker(false)}
                   color="gray.600"
                 >
-                  Less
+                  {t("less", "Less")}
                 </Button>
               )}
             </VStack>
@@ -458,7 +460,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                       }
                     }
                   }}
-                  placeholder="Any hex color code (e.g., #FF5733)"
+                  placeholder={t("anyHexColorCodeEgFf5733", "Any hex color code (e.g., #FF5733)")}
                   textAlign="center"
                   fontWeight="medium"
                 />
@@ -489,7 +491,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                 onClose();
               }}
             >
-              Cancel
+              {t("cancel", "Cancel")}
             </Button>
             <Button
               size="sm"
@@ -503,7 +505,7 @@ function ColorPickerWidget({ field }: ColorPickerWidgetProps) {
                 onClose();
               }}
             >
-              Choose
+              {t("choose", "Choose")}
             </Button>
           </HStack>
         </PopoverFooter>

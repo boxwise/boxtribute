@@ -15,6 +15,7 @@ import { AlertWithoutAction } from "components/Alerts";
 import { QrReader } from "./components/QrReader";
 import { QrReaderSkeleton } from "components/Skeletons";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 interface IQrReaderContainerProps {
   onSuccess: () => void;
@@ -26,6 +27,7 @@ const CAMERA_NOT_PERMITED_TEXT_SAFARI_IOS =
   'Camera access was denied. Please allow camera access in the address bar by selecting AA > Website Settings > Camera > "Allow". Then, reload the page.';
 
 function QrReaderContainer({ onSuccess }: IQrReaderContainerProps) {
+  const { t } = useTranslation();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
@@ -54,13 +56,18 @@ function QrReaderContainer({ onSuccess }: IQrReaderContainerProps) {
 
         if (error.name === "NotFoundError") {
           triggerError({
-            userMessage: "No camera is available on your device.",
-            message: `getUserMedia error: ${error.name}`,
+            userMessage: t(
+              "noCameraIsAvailableOnYourDevice",
+              "No camera is available on your device.",
+            ),
+            message: t("getusermediaErrorName", "getUserMedia error: {{name}}", {
+              name: error.name,
+            }),
           });
         }
       })
       .finally(() => setCameraPermissionChecked(true));
-  }, [triggerError]);
+  }, [triggerError, t]);
 
   // handle a scan depending on if the solo box or multi box tab is active
   const onScan = async (qrReaderResultText: string, multiScan: boolean) => {
@@ -74,7 +81,11 @@ function QrReaderContainer({ onSuccess }: IQrReaderContainerProps) {
       switch (qrResolvedValue.kind) {
         case IQrResolverResultKind.NOT_AUTHORIZED_FOR_BASE: {
           setBoxNotOwned(
-            `This box is at base ${qrResolvedValue.box?.baseName}, which belongs to organization ${qrResolvedValue.box?.organisationName}.`,
+            t(
+              "thisBoxIsAtBaseValWhichBelongsTo",
+              "This box is at base {{val}}, which belongs to organization {{val2}}.",
+              { val: qrResolvedValue.box?.baseName, val2: qrResolvedValue.box?.organisationName },
+            ),
           );
           setIsProcessingQrCode(false);
           break;
@@ -101,7 +112,7 @@ function QrReaderContainer({ onSuccess }: IQrReaderContainerProps) {
             navigate(`/bases/${baseId}/boxes/create/${qrResolvedValue?.qrHash}`);
           } else {
             triggerError({
-              message: "No box associated to this QR code!",
+              message: t("noBoxAssociatedToThisQrCode", "No box associated to this QR code!"),
             });
           }
           setIsProcessingQrCode(false);
@@ -131,33 +142,44 @@ function QrReaderContainer({ onSuccess }: IQrReaderContainerProps) {
         }
         case ILabelIdentifierResolverResultKind.NOT_AUTHORIZED: {
           triggerError({
-            message: "You don't have permission to access this box!",
+            message: t(
+              "youDontHavePermissionToAccessThisBox",
+              "You don't have permission to access this box!",
+            ),
           });
           break;
         }
         case ILabelIdentifierResolverResultKind.NOT_FOUND: {
           triggerError({
-            message: "A box with this label number doesn't exist!",
+            message: t(
+              "aBoxWithThisLabelNumberDoesntExist",
+              "A box with this label number doesn't exist!",
+            ),
           });
           break;
         }
         case ILabelIdentifierResolverResultKind.FAIL: {
           triggerError({
-            message: "The search for this label failed. Please try again.",
+            message: t(
+              "theSearchForThisLabelFailedPleaseTry",
+              "The search for this label failed. Please try again.",
+            ),
             statusCode: labelIdentifierResolvedValue?.error.code,
           });
           break;
         }
         default: {
           triggerError({
-            message: `The resolved value of the qr-code does not match
-            any case of the ILabelIdentifierResolverResultKind.`,
-            userMessage: "Something went wrong!",
+            message: t(
+              "theResolvedValueOfTheQrcodeDoesNotMatch",
+              "The resolved value of the qr-code does not match\n            any case of the ILabelIdentifierResolverResultKind.",
+            ),
+            userMessage: t("somethingWentWrong", "Something went wrong!"),
           });
         }
       }
     },
-    [checkLabelIdentifier, navigate, triggerError, onSuccess],
+    [checkLabelIdentifier, navigate, triggerError, onSuccess, t],
   );
 
   useEffect(() => {

@@ -25,6 +25,7 @@ import {
   toBeneficiaryUpdateInput,
 } from "./components/beneficiaryFormUtils";
 import { useBeneficiaryFormBase } from "./hooks/useBeneficiaryFormBase";
+import { useTranslation } from "react-i18next";
 
 export const BENEFICIARY_DETAILS_QUERY = graphql(`
   query BeneficiaryDetails($id: ID!) {
@@ -107,6 +108,7 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
 `);
 
 function EditBeneficiaryView() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { cache } = useApolloClient();
   const { createToast } = useNotification();
@@ -179,14 +181,22 @@ function EditBeneficiaryView() {
         createToast({ type: "error", message: getBeneficiaryErrorMessage(typename) });
         return;
       }
-      createToast({ type: "success", message: "The services were successfully registered." });
+      createToast({
+        type: "success",
+        message: t(
+          "theServicesWereSuccessfullyRegistered",
+          "The services were successfully registered.",
+        ),
+      });
       try {
         await refetch();
       } catch {
         createToast({
           type: "warning",
-          message:
+          message: t(
+            "servicesWereRegisteredButTheHistoryCould",
             "Services were registered, but the history could not be refreshed. Reload the page to update the history; do not register the services again.",
+          ),
         });
       }
     } catch {
@@ -198,12 +208,22 @@ function EditBeneficiaryView() {
   // Switching bases keeps the beneficiary id in the URL; never edit a person of another base
   if (beneficiary && beneficiary.base?.id !== baseId) {
     return (
-      <AlertWithoutAction alertText="This beneficiary does not belong to the selected base. Please go back to the list of beneficiaries." />
+      <AlertWithoutAction
+        alertText={t(
+          "thisBeneficiaryDoesNotBelongToThe",
+          "This beneficiary does not belong to the selected base. Please go back to the list of beneficiaries.",
+        )}
+      />
     );
   }
   if (baseError || beneficiaryError || !formBase || !beneficiary || !initialValues) {
     return (
-      <AlertWithoutAction alertText="Could not fetch the beneficiary data! Please try reloading the page." />
+      <AlertWithoutAction
+        alertText={t(
+          "couldNotFetchTheBeneficiaryDataPleaseTry",
+          "Could not fetch the beneficiary data! Please try reloading the page.",
+        )}
+      />
     );
   }
 
@@ -220,7 +240,11 @@ function EditBeneficiaryView() {
       evictBeneficiaryCaches(cache, baseId, { broadcast: false });
       createToast({
         type: "success",
-        message: `${values.firstName} ${values.lastName} was successfully updated.`,
+        message: t(
+          "firstNameLastNameWasSuccessfullyUpdated",
+          "{{firstName}} {{lastName}} was successfully updated.",
+          { firstName: values.firstName, lastName: values.lastName },
+        ),
       });
       navigate(`/bases/${baseId}/beneficiaries`);
     } catch {
@@ -230,7 +254,7 @@ function EditBeneficiaryView() {
 
   // Ages are given in days
   const titleDetails = [
-    beneficiary.familyHead == null ? "Head of Household" : null,
+    beneficiary.familyHead == null ? t("headOfHousehold", "Head of Household") : null,
     beneficiary.age == null ? null : Math.floor(beneficiary.age / 365.25),
     beneficiary.gender,
   ]
@@ -240,7 +264,7 @@ function EditBeneficiaryView() {
   return (
     <>
       <MobileBreadcrumbButton
-        label="Back to Manage Beneficiaries"
+        label={t("backToManageBeneficiaries", "Back to Manage Beneficiaries")}
         linkPath={`/bases/${baseId}/beneficiaries`}
       />
       <Heading mb={4} as="h2">

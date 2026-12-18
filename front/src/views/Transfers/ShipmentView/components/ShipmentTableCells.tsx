@@ -4,6 +4,7 @@ import { AiFillMinusCircle } from "react-icons/ai";
 import { Row } from "react-table";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
 import { currencySymbol } from "utils/currencySymbol";
+import { useTranslation } from "react-i18next";
 
 interface IRemoveBoxCellProps {
   row: Row<any>;
@@ -39,6 +40,7 @@ interface IWeightCellProps {
 }
 
 export function WeightCell({ row, onSave, canEdit }: IWeightCellProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -94,7 +96,7 @@ export function WeightCell({ row, onSave, canEdit }: IWeightCellProps) {
             }
           }}
         >
-          Save
+          {t("save", "Save")}
         </Button>
       </HStack>
     );
@@ -141,6 +143,7 @@ interface IMonetaryValueCellProps {
 }
 
 export function MonetaryValueCell({ row, onSave, canEdit, currency }: IMonetaryValueCellProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -195,7 +198,7 @@ export function MonetaryValueCell({ row, onSave, canEdit, currency }: IMonetaryV
             }
           }}
         >
-          Save
+          {t("save", "Save")}
         </Button>
       </HStack>
     );

@@ -11,6 +11,7 @@ import { Select } from "chakra-react-select";
 import { FC, ReactNode, useMemo } from "react";
 import { MdFilterList, MdFilterListAlt } from "react-icons/md";
 import { FilterValue } from "react-table";
+import { useTranslation } from "react-i18next";
 
 // Fix for https://github.com/chakra-ui/chakra-ui/issues/5896
 export const PopoverTrigger: FC<{ children: ReactNode }> = OrigPopoverTrigger;
@@ -84,6 +85,7 @@ export function SelectColumnFilterUI({
   setFilter: any;
   id: string;
 }) {
+  const { t } = useTranslation();
   // Render a multi-select box
   return (
     <Popover isLazy={true}>
@@ -92,7 +94,7 @@ export function SelectColumnFilterUI({
           size="xs"
           background="inherit"
           icon={filterValue ? <MdFilterListAlt /> : <MdFilterList />}
-          aria-label={`Filter for '${render("Header")}'`}
+          aria-label={t("filterForRender", "Filter for '{{render}}'", { render: render("Header") })}
           data-testid={`filter-${id}`}
         />
       </PopoverTrigger>
@@ -104,7 +106,7 @@ export function SelectColumnFilterUI({
               size="sm"
               // filterValue is an array of IDs; display the matching options
               value={options.filter((o) => filterValue?.includes(o.value))}
-              placeholder="All"
+              placeholder={t("all", "All")}
               onChange={(selectedOptions) => {
                 setFilter(
                   selectedOptions.map((selectedOption) => selectedOption.value) || undefined,

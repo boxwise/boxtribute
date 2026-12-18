@@ -3,6 +3,7 @@ import { gql, useApolloClient } from "@apollo/client";
 import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
 import { FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const ASSIGN_TAGS_TO_BOXES = gql`
   mutation AssignTagsToBoxes(
@@ -82,9 +83,11 @@ export const useAssignTags = () => {
         if ((errors?.length || 0) > 0) {
           if (showToastMessage)
             triggerError({
-              message: `Could not assign tags to ${
-                labelIdentifiers.length === 1 ? "box" : "boxes"
-              }. Try again?`,
+              message: i18next.t("couldNotAssignTagsToBoxesTryAgain", {
+                defaultValue_one: "Could not assign tags to box. Try again?",
+                defaultValue_other: "Could not assign tags to boxes. Try again?",
+                count: labelIdentifiers.length,
+              }),
             });
           return {
             kind: IAssignTagsResultKind.FAIL,
@@ -101,11 +104,11 @@ export const useAssignTags = () => {
 
         if (showToastMessage && successfulLabelIdentifiers.length > 0) {
           createToast({
-            message: `${
-              successfulLabelIdentifiers.length === 1
-                ? "A Box was"
-                : `${successfulLabelIdentifiers.length} Boxes were`
-            } successfully assigned tags.`,
+            message: i18next.t("countBoxesWereSuccessfullyAssignedTags", {
+              defaultValue_one: "A Box was successfully assigned tags.",
+              defaultValue_other: "{{count}} Boxes were successfully assigned tags.",
+              count: successfulLabelIdentifiers.length,
+            }),
           });
         }
 
@@ -127,9 +130,11 @@ export const useAssignTags = () => {
         setIsLoading(false);
         if (showToastMessage)
           triggerError({
-            message: `Network issue: could not assign tags to ${
-              labelIdentifiers.length === 1 ? "box" : "boxes"
-            }. Try again?`,
+            message: i18next.t("networkIssueCouldNotAssignTagsToBoxesTry", {
+              defaultValue_one: "Network issue: could not assign tags to box. Try again?",
+              defaultValue_other: "Network issue: could not assign tags to boxes. Try again?",
+              count: labelIdentifiers.length,
+            }),
           });
         return {
           kind: IAssignTagsResultKind.NETWORK_FAIL,

@@ -14,6 +14,7 @@ import {
   writeCalendarFiltersToUrl,
 } from "../../../utils/dashboardFilters";
 import { date2String } from "../../../../utils/helpers";
+import { useTranslation } from "react-i18next";
 
 interface BoxCreationCalendarProps {
   width: string;
@@ -28,6 +29,7 @@ export default function BoxCreationCalendar({
   data,
   boxesOrItems,
 }: BoxCreationCalendarProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(CalendarChart);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -68,7 +70,9 @@ export default function BoxCreationCalendar({
     ) as { day: string; value: number }[];
   }, [data, boxesOrItems]);
 
-  const heading = `${boxesOrItems === "boxesCount" ? "Box" : "Item"} Creation over Time`;
+  const heading = t("valCreationOverTime", "{{val}} Creation over Time", {
+    val: boxesOrItems === "boxesCount" ? t("box2", "Box") : t("item", "Item"),
+  });
 
   if (calendarData.length === 0) {
     return <NoDataCard header={heading} />;
@@ -94,7 +98,7 @@ export default function BoxCreationCalendar({
       <CardBody>
         <Wrap mb={4} spacing={2} align="center">
           <Text>
-            <strong>From</strong>
+            <strong>{t("from", "From")}</strong>
           </Text>
           <Input
             type="date"
@@ -105,7 +109,7 @@ export default function BoxCreationCalendar({
             width="auto"
           />
           <Text>
-            <strong>to</strong>
+            <strong>{t("to2", "to")}</strong>
           </Text>
           <Input
             type="date"

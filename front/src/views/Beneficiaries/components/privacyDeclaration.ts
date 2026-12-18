@@ -1,74 +1,26 @@
 import { Language } from "./beneficiaryFormUtils";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 // Templates for Francais, العربية (Arabic), فارسی (Farsi), Somali and Italian will be added
 export const PRIVACY_DECLARATION_TEMPLATES: Partial<Record<Language, string>> = {
-  en: `## Information about privacy policies
-
-{ORGANIZATION_NAME} wish to reassert you that we are protecting your private information, with reference to the new privacy policies that applies to EU/EES countries.
-
-For refugees that receive aid/assistance/ from {ORGANIZATION_NAME} (clothes/shoes/food/other assistance or activities), the following information is retained:
-- Name
-- Age (date of birth)
-- Nationality (in some cases)
-- Address (e.g. container number in the refugee camp)
-- Telephone number (in some cases)
-- Email address (in some cases)
-- Gender
-
-You do on your own provide us with your personal information in conversation with representatives from {ORGANIZATION_NAME}. We need this information to ensure that you are part of our distribution and/or other services provided by the organisation, and to make sure that we have enough equipment for our beneficiaries.
-
-{ORGANIZATION_NAME} does not share your personal information with other parties.
-
-To access the mentioned services provided by {ORGANIZATION_NAME}, you must agree that we can continue to process and retain this information about you.
-
-I, **{BENEFICIARY_FULL_NAME}**, agree that my personal information is stored and processed as described in the Privacy Policy of {ORGANIZATION_NAME}.
-
-I also agree that my family's personal information is stored and processed as described above.
-`,
-  it: `## Informazioni sulla privacy policy
-
-{ORGANIZATION_NAME} desidera informarti che stiamo proteggendo le tue informazioni private, con riferimento alle nuove politiche sulla privacy che si applicano ai paesi dell'UE / SEE.
-
-Per i beneficiari che usufruiscono dei servizi di {ORGANIZATION_NAME} (fornitura vestiti / scarpe / altro), vengono conservate le seguenti informazioni:
-
-- Nome
-- Età (data di nascita)
-- Nazionalità (se comunicata)
-- Numero di telefono (se comunicato)
-- Indirizzo email (se comunicato)
-- Genere
-
-Queste informazioni vengono fornite durante un colloquio con i rappresentanti di {ORGANIZATION_NAME}. Abbiamo bisogno di queste informazioni per assicurarci che tu possa usufruire dei servizi forniti dall'organizzazione e per assicurarci di avere attrezzature sufficienti per i nostri beneficiari.
-
-{ORGANIZATION_NAME} non condivide le tue informazioni personali con altre parti.
-
-Per accedere ai servizi menzionati forniti da {ORGANIZATION_NAME}, devi accettare che possiamo elaborare e conservare queste informazioni su di te.
-
-Io sottoscritto, **{BENEFICIARY_FULL_NAME}**, accetto che le mie informazioni personali siano archiviate ed elaborate come descritto nella Privacy Policy di {ORGANIZATION_NAME}.
-
-Accetto inoltre che le informazioni personali della mia famiglia (ove fornite) siano archiviate ed elaborate come descritto sopra.
-`,
-  fr: `## Informations sur les nouvelles règles de confidentialité
-{ORGANIZATION_NAME} souhaite vous réaffirmer que nous protégeons vos données privées, conformément nouvelles règles de confidentialité applicables aux pays de UE/EEA.
-
-Pour les réfugiés qui reçoivent aide/assistance de {ORGANIZATION_NAME} (vêtements/ chaussures/nourriture/autre assistance ou activités), les données suivantes sont gardées:
-- Nom
-- Âge
-- Nationalité
-- Adresse (par exemple: numéro de conteneur dans le camp de réfugiés)
-- Numéro de téléphone (dans certains cas)
-- Le genre (dans certain cas)
-
-Si vous choisissez de communiquer des données personnelles, vous acceptez l’utilisation de ces données par des représentants de {ORGANIZATION_NAME}. Nous avons besoin de ces données pour assurer que vous faites partie de notre distribution et/ou des autres services fournis, et pour assurer que nous avons suffisamment d'équipement pour nos bénéficiaires.
-
-{ORGANIZATION_NAME} ne partage pas des données personnelle avec des tierces parties.
-
-Pour accéder aux services mentionnés fournis par {ORGANIZATION_NAME} vous devez accepter que nous pouvons continuer à traiter et garder ces données à votre sujet.
-
-Je suis d’accord pour que mes données personnelles soient gardées et traitées comme décrit dans les règles de confidentialité de {ORGANIZATION_NAME}.
-
-J’approuve également que les données personnelles de ma famille soient stockées et traitées ainsi que décrit ci-dessus.
-`,
+  get en() {
+    return i18next.t(
+      "informationAboutPrivacyPolicies",
+      "## Information about privacy policies\n\n{ORGANIZATION_NAME} wish to reassert you that we are protecting your private information, with reference to the new privacy policies that applies to EU/EES countries.\n\nFor refugees that receive aid/assistance/ from {ORGANIZATION_NAME} (clothes/shoes/food/other assistance or activities), the following information is retained:\n- Name\n- Age (date of birth)\n- Nationality (in some cases)\n- Address (e.g. container number in the refugee camp)\n- Telephone number (in some cases)\n- Email address (in some cases)\n- Gender\n\nYou do on your own provide us with your personal information in conversation with representatives from {ORGANIZATION_NAME}. We need this information to ensure that you are part of our distribution and/or other services provided by the organisation, and to make sure that we have enough equipment for our beneficiaries.\n\n{ORGANIZATION_NAME} does not share your personal information with other parties.\n\nTo access the mentioned services provided by {ORGANIZATION_NAME}, you must agree that we can continue to process and retain this information about you.\n\nI, **{BENEFICIARY_FULL_NAME}**, agree that my personal information is stored and processed as described in the Privacy Policy of {ORGANIZATION_NAME}.\n\nI also agree that my family's personal information is stored and processed as described above.",
+    );
+  },
+  get it() {
+    return i18next.t(
+      "informazioniSullaPrivacyPolicy",
+      "## Informazioni sulla privacy policy\n\n{ORGANIZATION_NAME} desidera informarti che stiamo proteggendo le tue informazioni private, con riferimento alle nuove politiche sulla privacy che si applicano ai paesi dell'UE / SEE.\n\nPer i beneficiari che usufruiscono dei servizi di {ORGANIZATION_NAME} (fornitura vestiti / scarpe / altro), vengono conservate le seguenti informazioni:\n\n- Nome\n- Età (data di nascita)\n- Nazionalità (se comunicata)\n- Numero di telefono (se comunicato)\n- Indirizzo email (se comunicato)\n- Genere\n\nQueste informazioni vengono fornite durante un colloquio con i rappresentanti di {ORGANIZATION_NAME}. Abbiamo bisogno di queste informazioni per assicurarci che tu possa usufruire dei servizi forniti dall'organizzazione e per assicurarci di avere attrezzature sufficienti per i nostri beneficiari.\n\n{ORGANIZATION_NAME} non condivide le tue informazioni personali con altre parti.\n\nPer accedere ai servizi menzionati forniti da {ORGANIZATION_NAME}, devi accettare che possiamo elaborare e conservare queste informazioni su di te.\n\nIo sottoscritto, **{BENEFICIARY_FULL_NAME}**, accetto che le mie informazioni personali siano archiviate ed elaborate come descritto nella Privacy Policy di {ORGANIZATION_NAME}.\n\nAccetto inoltre che le informazioni personali della mia famiglia (ove fornite) siano archiviate ed elaborate come descritto sopra.",
+    );
+  },
+  get fr() {
+    return i18next.t(
+      "informationsSurLesNouvellesReglesDe",
+      "## Informations sur les nouvelles règles de confidentialité\n{ORGANIZATION_NAME} souhaite vous réaffirmer que nous protégeons vos données privées, conformément nouvelles règles de confidentialité applicables aux pays de UE/EEA.\n\nPour les réfugiés qui reçoivent aide/assistance de {ORGANIZATION_NAME} (vêtements/ chaussures/nourriture/autre assistance ou activités), les données suivantes sont gardées:\n- Nom\n- Âge\n- Nationalité\n- Adresse (par exemple: numéro de conteneur dans le camp de réfugiés)\n- Numéro de téléphone (dans certains cas)\n- Le genre (dans certain cas)\n\nSi vous choisissez de communiquer des données personnelles, vous acceptez l’utilisation de ces données par des représentants de {ORGANIZATION_NAME}. Nous avons besoin de ces données pour assurer que vous faites partie de notre distribution et/ou des autres services fournis, et pour assurer que nous avons suffisamment d'équipement pour nos bénéficiaires.\n\n{ORGANIZATION_NAME} ne partage pas des données personnelle avec des tierces parties.\n\nPour accéder aux services mentionnés fournis par {ORGANIZATION_NAME} vous devez accepter que nous pouvons continuer à traiter et garder ces données à votre sujet.\n\nJe suis d’accord pour que mes données personnelles soient gardées et traitées comme décrit dans les règles de confidentialité de {ORGANIZATION_NAME}.\n\nJ’approuve également que les données personnelles de ma famille soient stockées et traitées ainsi que décrit ci-dessus.",
+    );
+  },
   ar: `## معلومات حول سياسات الخصوصية الجديدة
 
 ترغب منظمة
@@ -137,29 +89,12 @@ J’approuve également que les données personnelles de ma famille soient stock
 
 من همچنان موافقم که اطلاعات شخصی خانواده ام طبق پروسه شرح داده شده فوق ثبت گردد.
 `,
-  so: `## Warbixin ku saabsan Qaanunka xog qarinteena cusub.
-
-{ORGANIZATION_NAME} Waxay jeclaan laheyd inaan ku damaanaad qaadno inaan ilaalino maclaamaadkaaga shaqsiga ah anagoo ku dhaqmeyna xeerarka cusub ee dhowrista xogta shaqsiyaad ee wadamada Miwodaga Yurub (EU) iyo Wadamada Dhaqaale Wadaaga Yurub (EES).
-
-Ka faa’ideysteyaasha gargaaka ka helaya Xarunta Qeybinta Ee {ORGANIZATION_NAME}. Waxaa looga baahan yahay waxyaabahan soo socda:
-
-- Magaca
-- Da’da (taariikh dhalashada)
-- Wadanka dhalashada (Mararka qaar)
-- Adreyska aad degan tahay: (Kaamka magaciisa)
-- Telefoon number (mararka qaar)
-- Lab/ Dhedig
-
-Adiga ayaa lagaa rabaa inaad macluumaadkaaga shaqsiga ah u soo sheegto wakiilada {ORGANIZATION_NAME}. Waxan ugu baahanahay macluumaadkaan si aan u xaqiijino inaad qeyb ka tahay barnaamijkeena wax qeybinta ee ah hey’adu sameyso, sidoo kale waxay muhuum u yihiin si loo qorsheeyo balamaha si aan u xaqiijino inaan u heyno ka faa’ideysteyaasheena alaab ku filan.
-
-{ORGANIZATION_NAME} lama wadaageyso macluumaadkaaga shaqsiga ah qeybaha kale.
-
-Si ay xarumaha qeybinta {ORGANIZATION_NAME} ugu shaqeyaan si sax ah, fadlan aqbal inaan qorno oo aana keydino macluumaadkaaga shaqsiga ah.
-
-Anigoo ah, **{BENEFICIARY_FULL_NAME}**, Waxaan aqbalayaa in macluumaadkeyga shaqsiga ah lagu qoro laguna keydiyo sida ay qabaan Qawaaniinta Xog Dhowristaf {ORGANIZATION_NAME}.
-
-Sidoo kale waxaan aqbalayaa in macluumaadka shaqsiga ah ee qoyskeyga lagu qoro looguna keediyo sida kor ku xusan.
-`,
+  get so() {
+    return i18next.t(
+      "warbixinKuSaabsanQaanunkaXogQarinteena",
+      "## Warbixin ku saabsan Qaanunka xog qarinteena cusub.\n\n{ORGANIZATION_NAME} Waxay jeclaan laheyd inaan ku damaanaad qaadno inaan ilaalino maclaamaadkaaga shaqsiga ah anagoo ku dhaqmeyna xeerarka cusub ee dhowrista xogta shaqsiyaad ee wadamada Miwodaga Yurub (EU) iyo Wadamada Dhaqaale Wadaaga Yurub (EES).\n\nKa faa’ideysteyaasha gargaaka ka helaya Xarunta Qeybinta Ee {ORGANIZATION_NAME}. Waxaa looga baahan yahay waxyaabahan soo socda:\n\n- Magaca\n- Da’da (taariikh dhalashada)\n- Wadanka dhalashada (Mararka qaar)\n- Adreyska aad degan tahay: (Kaamka magaciisa)\n- Telefoon number (mararka qaar)\n- Lab/ Dhedig\n\nAdiga ayaa lagaa rabaa inaad macluumaadkaaga shaqsiga ah u soo sheegto wakiilada {ORGANIZATION_NAME}. Waxan ugu baahanahay macluumaadkaan si aan u xaqiijino inaad qeyb ka tahay barnaamijkeena wax qeybinta ee ah hey’adu sameyso, sidoo kale waxay muhuum u yihiin si loo qorsheeyo balamaha si aan u xaqiijino inaan u heyno ka faa’ideysteyaasheena alaab ku filan.\n\n{ORGANIZATION_NAME} lama wadaageyso macluumaadkaaga shaqsiga ah qeybaha kale.\n\nSi ay xarumaha qeybinta {ORGANIZATION_NAME} ugu shaqeyaan si sax ah, fadlan aqbal inaan qorno oo aana keydino macluumaadkaaga shaqsiga ah.\n\nAnigoo ah, **{BENEFICIARY_FULL_NAME}**, Waxaan aqbalayaa in macluumaadkeyga shaqsiga ah lagu qoro laguna keydiyo sida ay qabaan Qawaaniinta Xog Dhowristaf {ORGANIZATION_NAME}.\n\nSidoo kale waxaan aqbalayaa in macluumaadka shaqsiga ah ee qoyskeyga lagu qoro looguna keediyo sida kor ku xusan.",
+    );
+  },
 };
 
 export const PRIVACY_DECLARATION_LANGUAGE_NAMES: Partial<Record<Language, string>> = {

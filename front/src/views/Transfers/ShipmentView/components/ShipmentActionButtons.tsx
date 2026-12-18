@@ -4,6 +4,7 @@ import { SendingIcon } from "components/Icon/Transfer/SendingIcon";
 import { BiTrash } from "react-icons/bi";
 import { TbMapOff } from "react-icons/tb";
 import { ShipmentDetail, ShipmentState } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IShipmentActionButtonsProps {
   isLoadingFromMutation: boolean | undefined;
@@ -27,6 +28,7 @@ function ShipmentActionButtons({
   onReceive,
   openShipmentOverlay,
 }: IShipmentActionButtonsProps) {
+  const { t } = useTranslation();
   const sendButtonProps = {
     leftIcon: <SendingIcon />,
     colorScheme: "green",
@@ -80,22 +82,28 @@ function ShipmentActionButtons({
   };
 
   if ("Preparing" === shipmentState && isSender) {
-    return <Button {...sendButtonProps}>Finalize & Send</Button>;
+    return <Button {...sendButtonProps}>{t("finalizeSend", "Finalize & Send")}</Button>;
   }
   if ("Sent" === shipmentState && isSender) {
-    return <Button {...lostButtonProps}>Cannot Locate Shipment</Button>;
+    return (
+      <Button {...lostButtonProps}>{t("cannotLocateShipment", "Cannot Locate Shipment")}</Button>
+    );
   }
   if ("Preparing" === shipmentState && !isSender) {
-    return <Button {...cancelButtonProps}>Reject</Button>;
+    return <Button {...cancelButtonProps}>{t("reject", "Reject")}</Button>;
   }
   if ("Receiving" === shipmentState && !isSender) {
-    return <Button {...remainingBoxesUndeliveredButtonProps}>Remaining Boxes Not Delivered</Button>;
+    return (
+      <Button {...remainingBoxesUndeliveredButtonProps}>
+        {t("remainingBoxesNotDelivered", "Remaining Boxes Not Delivered")}
+      </Button>
+    );
   }
   if ("Sent" === shipmentState && !isSender) {
     return (
       <VStack align="stretch" spacing={1}>
-        <Button {...receiveButtonProps}>Receive Shipment</Button>
-        <Button {...lostButtonProps}>Cannot Locate Shipment</Button>
+        <Button {...receiveButtonProps}>{t("receiveShipment", "Receive Shipment")}</Button>
+        <Button {...lostButtonProps}>{t("cannotLocateShipment", "Cannot Locate Shipment")}</Button>
       </VStack>
     );
   }

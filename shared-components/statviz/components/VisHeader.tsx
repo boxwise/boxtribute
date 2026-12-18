@@ -32,6 +32,7 @@ import { ImageFormat } from "../utils/chartExport";
 import { date2String } from "../utils/chart";
 import { trackDownloadByGraph } from "../utils/analytics/heap";
 import LinkSharingSection from "./LinkSharingSection";
+import { useTranslation } from "react-i18next";
 
 const randomId = () => (Math.random() + 1).toString(36).substring(2);
 
@@ -65,6 +66,7 @@ export default function VisHeader({
   customIncludes = [],
   view,
 }: IVisHeaderProps) {
+  const { t } = useTranslation();
   const [inputWidth, setInputWidth] = useState(defaultWidth);
   const [inputHeight, setInputHeight] = useState(defaultHeight);
   const isExporting = useReactiveVar(isChartExporting);
@@ -115,7 +117,7 @@ export default function VisHeader({
             <Flex>
               <Heading size="md">{heading}</Heading>
               <Spacer />
-              <AccordionButton w="auto" aria-label="Download options">
+              <AccordionButton w="auto" aria-label={t("downloadOptions", "Download options")}>
                 <DownloadIcon boxSize={5} />
               </AccordionButton>
             </Flex>
@@ -123,7 +125,7 @@ export default function VisHeader({
               <FormControl>
                 <Wrap>
                   <Box width="100px">
-                    <FormLabel>Width</FormLabel>
+                    <FormLabel>{t("width", "Width")}</FormLabel>
                     <NumberInput
                       id={randomId()}
                       max={5000}
@@ -141,7 +143,7 @@ export default function VisHeader({
                     </NumberInput>
                   </Box>
                   <Box width="100px">
-                    <FormLabel>Height</FormLabel>
+                    <FormLabel>{t("height", "Height")}</FormLabel>
                     <NumberInput
                       id={randomId()}
                       max={5000}
@@ -162,20 +164,20 @@ export default function VisHeader({
                   <Center>
                     <CheckboxGroup defaultValue={["heading", "timerange"]}>
                       <Box>
-                        <FormLabel>Options</FormLabel>
+                        <FormLabel>{t("options", "Options")}</FormLabel>
                         <HStack spacing="24px">
                           <Checkbox
                             id={randomId()}
                             checked
                             {...getCheckboxProps({ value: "heading" })}
                           >
-                            Heading
+                            {t("heading", "Heading")}
                           </Checkbox>
                           <Checkbox id={randomId()} {...getCheckboxProps({ value: "timerange" })}>
-                            Time Range
+                            {t("timeRange", "Time Range")}
                           </Checkbox>
                           <Checkbox {...getCheckboxProps({ value: "timestamp" })}>
-                            Timestamp
+                            {t("timestamp", "Timestamp")}
                           </Checkbox>
                           {customIncludes!.map((option) => (
                             <Checkbox
@@ -193,7 +195,7 @@ export default function VisHeader({
                   <Spacer />
                   <Center>
                     <Box>
-                      <FormLabel>Downloads</FormLabel>
+                      <FormLabel>{t("downloads", "Downloads")}</FormLabel>
                       <HStack>
                         <Button
                           borderRadius="0px"
@@ -203,7 +205,7 @@ export default function VisHeader({
                           value="jpg"
                           onClick={download}
                         >
-                          JPG
+                          {t("jpg", "JPG")}
                           <DownloadIcon marginLeft="10px" />
                         </Button>
                         <Button
@@ -214,7 +216,7 @@ export default function VisHeader({
                           value="svg"
                           onClick={download}
                         >
-                          SVG
+                          {t("svg", "SVG")}
                           <DownloadIcon marginLeft="10px" />
                         </Button>
                       </HStack>

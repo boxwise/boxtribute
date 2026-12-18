@@ -32,6 +32,7 @@ import { BeneficiaryRow } from "./types";
 import { FilterBeneficiaryInput } from "./transformers";
 import MultiSelectActionButton from "./MultiSelectActionButton";
 import BeneficiariesStatusDialog from "./BeneficiariesStatusDialog";
+import { useTranslation } from "react-i18next";
 
 type IActions = ReturnType<typeof useBeneficiariesActions>;
 
@@ -116,6 +117,7 @@ function ExportButton({
   IBeneficiariesActionsProps,
   "baseId" | "selectedRows" | "selectedCount" | "isSelectAll" | "filters" | "columns"
 >) {
+  const { t } = useTranslation();
   const filename = `Beneficiaries_${new Date().toJSON().slice(0, 10)}_${new Date().valueOf()}`;
   const exportedColumns = useMemo(
     () => [
@@ -125,21 +127,21 @@ function ExportButton({
         ),
         key: "groupIdentifier",
       },
-      { label: "Firstname", key: "firstName" },
-      { label: "Surname", key: "lastName" },
-      { label: "Gender", key: "gender" },
-      { label: "Age", key: "age" },
-      { label: "Tags", key: "tags" },
-      { label: "Comments", key: "comment" },
-      { label: "Boxtribute family ID", key: "familyId" },
-      { label: "Head of family", key: "headOfFamily" },
+      { label: t("firstname", "Firstname"), key: "firstName" },
+      { label: t("surname", "Surname"), key: "lastName" },
+      { label: t("gender", "Gender"), key: "gender" },
+      { label: t("age", "Age"), key: "age" },
+      { label: t("tags", "Tags"), key: "tags" },
+      { label: t("comments", "Comments"), key: "comment" },
+      { label: t("boxtributeFamilyId", "Boxtribute family ID"), key: "familyId" },
+      { label: t("headOfFamily", "Head of family"), key: "headOfFamily" },
       // Optional fields are only exported if they are enabled for the base, i.e. if their column exists
       ...OPTIONAL_EXPORT_COLUMN_IDS.flatMap((id) => {
         const column = columns.find((c) => c.id === id);
         return column ? [{ label: String(column.Header), key: id }] : [];
       }),
     ],
-    [columns],
+    [columns, t],
   );
   const data = useMemo(
     () =>
@@ -164,8 +166,14 @@ function ExportButton({
               field: "exportBeneficiaryRowsToCsv",
             }
       }
-      emptyMessage="Please select a beneficiary for export"
-      errorMessage="Could not export the beneficiaries. Please try again."
+      emptyMessage={t(
+        "pleaseSelectABeneficiaryForExport",
+        "Please select a beneficiary for export",
+      )}
+      errorMessage={t(
+        "couldNotExportTheBeneficiariesPleaseTry",
+        "Could not export the beneficiaries. Please try again.",
+      )}
     />
   );
 }
@@ -174,6 +182,7 @@ function ExportButton({
 export function BeneficiariesPrimaryActions(
   props: Omit<IBeneficiariesActionsProps, "currencyName">,
 ) {
+  const { t } = useTranslation();
   const {
     baseId,
     tab,
@@ -205,7 +214,7 @@ export function BeneficiariesPrimaryActions(
       <Menu>
         <MenuButton
           as={IconButton}
-          aria-label="Beneficiary actions"
+          aria-label={t("beneficiaryActions", "Beneficiary actions")}
           icon={<SlOptions />}
           data-testid="beneficiary-actions-menu-button"
         />
@@ -218,28 +227,28 @@ export function BeneficiariesPrimaryActions(
       <Button
         leftIcon={<AddIcon />}
         iconSpacing={isLargerThan768 ? 2 : 0}
-        aria-label="New person"
+        aria-label={t("newPerson", "New person")}
         color="white"
         bg="blue.500"
         onClick={() => navigate(`/bases/${baseId}/beneficiaries/create`)}
         data-testid="new-person-button"
       >
-        {isLargerThan768 && "New Person"}
+        {isLargerThan768 && t("newPerson2", "New Person")}
       </Button>
       <MultiSelectActionButton
-        label="Add Tags"
+        label={t("addTags", "Add Tags")}
         icon={<BiTag />}
         testId="assign-tags-button"
-        placeholder="Type to find tags"
+        placeholder={t("typeToFindTags", "Type to find tags")}
         options={tagOptions}
         onConfirm={actions.onAssignTags}
         isDisabled={isDisabled}
       />
       <MultiSelectActionButton
-        label="Remove Tags"
+        label={t("removeTags", "Remove Tags")}
         icon={<BiSolidTagX />}
         testId="remove-tags-button"
-        placeholder="Type to find tags"
+        placeholder={t("typeToFindTags", "Type to find tags")}
         options={tagOptions}
         preselectedOptions={currentTagOptions}
         key={currentTagOptions.map((option) => option.value).join(",")}
@@ -248,10 +257,10 @@ export function BeneficiariesPrimaryActions(
         isDisabled={isDisabled}
       />
       <MultiSelectActionButton
-        label="Use Services"
+        label={t("useServices", "Use Services")}
         icon={<RiTeamLine />}
         testId="use-services-button"
-        placeholder="Type to find services"
+        placeholder={t("typeToFindServices", "Type to find services")}
         options={serviceOptions}
         onConfirm={actions.onRegisterServices}
         isDisabled={isDisabled}
@@ -273,6 +282,7 @@ export function BeneficiariesSecondaryActions({
   IBeneficiariesActionsProps,
   "baseId" | "currencyName" | "tab" | "selectedRows" | "selectedCount" | "isSelectAll" | "actions"
 >) {
+  const { t } = useTranslation();
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
   const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
@@ -304,7 +314,7 @@ export function BeneficiariesSecondaryActions({
             isDisabled={actionsAreLoading}
             onClick={() => setIsActivateDialogOpen(true)}
           >
-            {isLargerThan768 && "Reactivate"}
+            {isLargerThan768 && t("reactivate", "Reactivate")}
           </Button>
         </ButtonGroup>
         <BeneficiariesStatusDialog
@@ -340,21 +350,25 @@ export function BeneficiariesSecondaryActions({
         isDisabled={!canMerge || actionsAreLoading}
         onClick={actions.onMerge}
       >
-        {isLargerThan768 && "Merge"}
+        {isLargerThan768 && t("merge", "Merge")}
       </Button>
       <Button
         {...buttonProps("detach-button", "Detach", <RiUserUnfollowLine />)}
         isDisabled={!canDetach || actionsAreLoading}
         onClick={actions.onDetach}
       >
-        {isLargerThan768 && "Detach"}
+        {isLargerThan768 && t("detach", "Detach")}
       </Button>
       <Button
-        {...buttonProps("give-tokens-button", `Give ${currencyName}`, <RiCoinsLine />)}
+        {...buttonProps(
+          "give-tokens-button",
+          t("giveCurrencyName", "Give {{currencyName}}", { currencyName }),
+          <RiCoinsLine />,
+        )}
         isDisabled={actionsAreLoading}
         onClick={actions.onGiveCredit}
       >
-        {isLargerThan768 && `Give ${currencyName}`}
+        {isLargerThan768 && t("giveCurrencyName", "Give {{currencyName}}", { currencyName })}
       </Button>
       <Button
         {...buttonProps("deactivate-button", "Deactivate", <RiDeleteBin6Line />)}
@@ -362,7 +376,7 @@ export function BeneficiariesSecondaryActions({
         isDisabled={actionsAreLoading}
         onClick={() => setIsDeactivateDialogOpen(true)}
       >
-        {isLargerThan768 && "Deactivate"}
+        {isLargerThan768 && t("deactivate", "Deactivate")}
       </Button>
       <BeneficiariesStatusDialog
         mode="deactivate"

@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { ColumnInstance } from "react-table";
 import { RiLayoutColumnFill } from "react-icons/ri";
+import { useTranslation } from "react-i18next";
 
 const PopoverTrigger: React.FC<{ children: React.ReactNode }> = OrigPopoverTrigger;
 
@@ -22,6 +23,7 @@ interface IColumnSelectorProps<D extends object = Record<string, unknown>> {
 function ColumnSelector<D extends object = Record<string, unknown>>({
   availableColumns,
 }: IColumnSelectorProps<D>) {
+  const { t } = useTranslation();
   const selectedColumnsCount = availableColumns.filter(
     (column) => column.getToggleHiddenProps().checked,
   ).length;
@@ -30,7 +32,7 @@ function ColumnSelector<D extends object = Record<string, unknown>>({
     <Popover>
       <PopoverTrigger>
         <Box position="relative">
-          <Button aria-label="Columns Shown" leftIcon={<RiLayoutColumnFill />}>
+          <Button aria-label={t("columnsShown", "Columns Shown")} leftIcon={<RiLayoutColumnFill />}>
             {selectedColumnsCount}
           </Button>
         </Box>

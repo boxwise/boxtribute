@@ -40,6 +40,7 @@ import { DateCell, ProductWithSPCheckmarkCell } from "components/Table/Cells";
 import BoxesTable from "./components/BoxesTable";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
 import { useBoxesViewUrlState } from "./hooks/useBoxesViewUrlState";
+import { useTranslation, Trans } from "react-i18next";
 
 export const BOXES_QUERY_ELEMENT_FIELD_FRAGMENT = graphql(
   `
@@ -197,6 +198,7 @@ export const ACTION_OPTIONS_FOR_BOXESVIEW_QUERY = graphql(
 );
 
 function Boxes() {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   const baseId = useAtomValue(selectedBaseIdAtom);
@@ -333,7 +335,7 @@ function Boxes() {
           >
             <HStack>
               <PopoverAnchor>
-                <div>Age</div>
+                <div>{t("age", "Age")}</div>
               </PopoverAnchor>
               <PopoverTrigger>
                 <Box>
@@ -343,9 +345,11 @@ function Boxes() {
             </HStack>
             <PopoverContent minW={{ base: "100%", lg: "max-content", sm: "max-content" }}>
               <PopoverBody>
-                How old the box is from the time
-                <br />
-                it was first created in Boxtribute.
+                <Trans i18nKey="howOldTheBoxIsFromTheTimeitWasFirst">
+                  How old the box is from the time
+                  <br />
+                  it was first created in Boxtribute.
+                </Trans>
               </PopoverBody>
             </PopoverContent>
           </Popover>
@@ -355,13 +359,13 @@ function Boxes() {
         Cell: DaysCell,
       },
       {
-        Header: "Last Modified On",
+        Header: t("lastModifiedOn", "Last Modified On"),
         accessor: "lastModified",
         id: "lastModified",
         Cell: DateCell,
       },
       {
-        Header: "Last Modified By",
+        Header: t("lastModifiedBy", "Last Modified By"),
         accessor: "lastModifiedBy",
         id: "lastModifiedBy",
         disableSortBy: true,
@@ -379,7 +383,7 @@ function Boxes() {
         disableSortBy: true,
       },
     ],
-    [isPopoverOpen, setIsPopoverOpen.off, setIsPopoverOpen.on, showWeightAndValue],
+    [isPopoverOpen, setIsPopoverOpen.off, setIsPopoverOpen.on, showWeightAndValue, t],
   );
 
   const base = actionOptionsData.base;
@@ -406,7 +410,7 @@ function Boxes() {
   return (
     <>
       <Heading fontWeight="bold" mb={4} as="h2">
-        Manage Boxes
+        {t("manageBoxes", "Manage Boxes")}
       </Heading>
       <BoxesTable
         baseId={baseId}

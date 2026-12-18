@@ -10,6 +10,7 @@ import {
   fillPrivacyDeclaration,
 } from "./privacyDeclaration";
 import { formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 // Type cast needed due to peer @types/react version mismatch with react-markdown
 const ReactMarkdown = ReactMarkdownBase as unknown as React.FC<{ children: string }>;
@@ -38,13 +39,14 @@ function PrivacyDeclarationTab({
   signature,
   onSignatureChange,
 }: IPrivacyDeclarationTabProps) {
+  const { t } = useTranslation();
   const [language, setLanguage] = useState<Language>("en");
   const template = PRIVACY_DECLARATION_TEMPLATES[language] ?? "";
 
   return (
     <Box>
       <FormControl maxW="xs" mb={4}>
-        <FormLabel>Language</FormLabel>
+        <FormLabel>{t("language", "Language")}</FormLabel>
         <Select
           border="2px"
           borderColor="black"
@@ -74,7 +76,11 @@ function PrivacyDeclarationTab({
         </ReactMarkdown>
       </Box>
       {isSigned && dateOfSignature && (
-        <Text mb={2}>Signed on: {formatDisplayDate(dateOfSignature)}</Text>
+        <Text mb={2}>
+          {t("signedOnDateOfSignature", "Signed on: {{dateOfSignature}}", {
+            dateOfSignature: formatDisplayDate(dateOfSignature),
+          })}
+        </Text>
       )}
       {isSigned ? (
         <SignatureCanvas value={signedSignature ?? null} readOnly />
@@ -88,7 +94,7 @@ function PrivacyDeclarationTab({
               borderRadius={0}
               onClick={() => onSignatureChange(null)}
             >
-              Clear
+              {t("clear", "Clear")}
             </Button>
           </Box>
         </>

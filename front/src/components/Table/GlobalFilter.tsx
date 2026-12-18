@@ -7,6 +7,7 @@ import {
   useDisclosure,
   useMediaQuery,
 } from "@chakra-ui/react";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 interface IProps {
   globalFilter: string;
@@ -20,7 +21,7 @@ interface IProps {
 export function GlobalFilter({
   globalFilter,
   setGlobalFilter,
-  placeholder = "Search",
+  placeholder = i18next.t("search", "Search"),
   syncWithGlobalFilter = false,
 }: IProps) {
   const [value, setValue] = useState<string>(globalFilter);

@@ -2,6 +2,7 @@ import { Box, Button } from "@chakra-ui/react";
 import SortableTable, { ISortableColumn } from "./SortableTable";
 import { ITransaction } from "./BalanceTab";
 import { formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 interface IPurchasesTabProps {
   beneficiaryId: string;
@@ -20,6 +21,7 @@ const productName = (transaction: ITransaction) =>
     : "";
 
 function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabProps) {
+  const { t } = useTranslation();
   const columns: ISortableColumn<ITransaction>[] = [
     {
       id: "product",
@@ -36,7 +38,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
     },
     {
       id: "tokens",
-      header: `${currencyName} Spent`,
+      header: t("currencyNameSpent", "{{currencyName}} Spent", { currencyName }),
       render: (transaction) => Math.abs(transaction.value ?? 0),
       sortValue: (transaction) => Math.abs(transaction.value ?? 0),
       isNumeric: true,
@@ -49,7 +51,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
     },
     {
       id: "createdBy",
-      header: "Checked out by",
+      header: t("checkedOutBy", "Checked out by"),
       render: (transaction) => transaction.createdBy?.name,
       sortValue: (transaction) => transaction.createdBy?.name,
     },
@@ -70,7 +72,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
         borderRadius={0}
         mb={4}
       >
-        New Purchase
+        {t("newPurchase", "New Purchase")}
       </Button>
       <SortableTable
         testId="purchases-table"

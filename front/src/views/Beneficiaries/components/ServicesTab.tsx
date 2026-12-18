@@ -4,6 +4,7 @@ import { IDropdownOption } from "@boxtribute/shared-components/form/SelectField"
 import MultiSelectActionButton from "./MultiSelectActionButton";
 import SortableTable, { ISortableColumn } from "./SortableTable";
 import { formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 export interface IServiceUsage {
   service: { name: string };
@@ -39,14 +40,15 @@ const columns: ISortableColumn<IServiceUsage>[] = [
 ];
 
 function ServicesTab({ serviceOptions, serviceUsages, onRegisterServices }: IServicesTabProps) {
+  const { t } = useTranslation();
   return (
     <Box>
       <Box mb={4}>
         <MultiSelectActionButton
-          label="Use Services"
+          label={t("useServices", "Use Services")}
           icon={<RiTeamLine />}
           testId="use-services-button"
-          placeholder="Type to find services"
+          placeholder={t("typeToFindServices", "Type to find services")}
           options={serviceOptions}
           onConfirm={onRegisterServices}
         />

@@ -3,9 +3,11 @@ import { ChevronDownIcon } from "@chakra-ui/icons";
 import { useWalkthrough } from "./WalkthroughContext";
 import { useVisiblePaths } from "./useVisiblePaths";
 import MenuIcon from "components/HeaderMenu/MenuIcons";
+import { useTranslation } from "react-i18next";
 
 // In-tour fixed top-right controls (path switch + skip).
 function WalkthroughNav() {
+  const { t } = useTranslation();
   const { isWalkthroughActive, currentStep, closeWalkthrough, startPath } = useWalkthrough();
   const visiblePaths = useVisiblePaths();
 
@@ -25,7 +27,7 @@ function WalkthroughNav() {
             _hover={{ bg: "gray.50" }}
             _active={{ bg: "gray.100" }}
           >
-            Paths
+            {t("paths", "Paths")}
           </MenuButton>
           <MenuList minW="240px">
             {visiblePaths.map((p) => (
@@ -52,7 +54,7 @@ function WalkthroughNav() {
         _hover={{ bg: "gray.800" }}
         onClick={closeWalkthrough}
       >
-        Skip walkthrough
+        {t("skipWalkthrough", "Skip walkthrough")}
       </Button>
     </Flex>
   );

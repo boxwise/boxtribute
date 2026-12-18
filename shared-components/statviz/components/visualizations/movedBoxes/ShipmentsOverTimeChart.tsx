@@ -10,6 +10,7 @@ import VisHeader from "../../VisHeader";
 import getOnExport from "../../../utils/chartExport";
 import type { BoxesOrItemsCount, MovementDirection } from "../../../utils/dashboardFilters";
 import { SHIPMENT_PARTNER_COLORS } from "../../../data/colors";
+import { useTranslation } from "react-i18next";
 
 interface ShipmentsOverTimeChartProps {
   movedBoxes: Partial<MovedBoxes>;
@@ -22,8 +23,11 @@ export default function ShipmentsOverTimeChart({
   boxesOrItems,
   direction,
 }: ShipmentsOverTimeChartProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(LineChart);
-  const heading = `${direction === "out" ? "Outgoing" : "Incoming"} Shipments over Time`;
+  const heading = t("valShipmentsOverTime", "{{val}} Shipments over Time", {
+    val: direction === "out" ? t("outgoing", "Outgoing") : t("incoming", "Incoming"),
+  });
 
   const { chartData, colors } = useMemo(() => {
     const months = eachMonthOfInterval({

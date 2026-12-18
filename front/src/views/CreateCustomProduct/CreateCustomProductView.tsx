@@ -19,6 +19,7 @@ import { PRODUCTS_QUERY } from "views/Products/components/ProductsContainer";
 import { NonNullProductGender } from "../../../../graphql/types";
 import { CUSTOM_PRODUCT_FORM_OPTIONS_QUERY } from "queries/queries";
 import { ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY } from "views/BoxCreate/BoxCreateView";
+import { useTranslation } from "react-i18next";
 
 const createCustomProductQueryErrorText = "Something went wrong! Please try reloading the page.";
 
@@ -59,6 +60,7 @@ const CREATE_CUSTOM_PRODUCT_MUTATION = graphql(
 const createCustomProductErrorToastText = "Could not create this custom product! Try again?";
 
 function CreateCustomProductFormContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { createToast } = useNotification();
@@ -111,7 +113,10 @@ function CreateCustomProductFormContainer() {
           switch (result.__typename) {
             case "Product":
               createToast({
-                message: `The custom product was successfully created.`,
+                message: t(
+                  "theCustomProductWasSuccessfullyCreated",
+                  "The custom product was successfully created.",
+                ),
               });
               navigate(`..`);
 
@@ -119,22 +124,31 @@ function CreateCustomProductFormContainer() {
             case "InsufficientPermissionError":
             case "UnauthorizedForBaseError":
               triggerError({
-                message: "You don't have permission to create a custom product!",
+                message: t(
+                  "youDontHavePermissionToCreateACustom",
+                  "You don't have permission to create a custom product!",
+                ),
               });
               break;
             case "InvalidPriceError":
               triggerError({
-                message: "Price must be a positive integer number.",
+                message: t(
+                  "priceMustBeAPositiveIntegerNumber",
+                  "Price must be a positive integer number.",
+                ),
               });
               break;
             case "EmptyNameError":
               triggerError({
-                message: "The name of the product cannot be empty.",
+                message: t(
+                  "theNameOfTheProductCannotBeEmpty",
+                  "The name of the product cannot be empty.",
+                ),
               });
               break;
             case "ResourceDoesNotExistError":
               triggerError({
-                message: "The selected options do not exist.",
+                message: t("theSelectedOptionsDoNotExist", "The selected options do not exist."),
               });
               break;
 
@@ -152,7 +166,7 @@ function CreateCustomProductFormContainer() {
           });
         });
     },
-    [createCustomProduct, baseId, createToast, navigate, triggerError],
+    [createCustomProduct, baseId, createToast, navigate, triggerError, t],
   );
 
   // If Apollo encountered an error (like network error), throw it
@@ -175,13 +189,17 @@ function CreateCustomProductFormContainer() {
 }
 
 function CreateCustomProductView() {
+  const { t } = useTranslation();
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Products" linkPath=".." />
+      <MobileBreadcrumbButton
+        label={t("backToManageProducts", "Back to Manage Products")}
+        linkPath=".."
+      />
       <Center>
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Add New Product
+            {t("addNewProduct", "Add New Product")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

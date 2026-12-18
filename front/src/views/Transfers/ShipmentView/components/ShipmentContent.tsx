@@ -19,6 +19,7 @@ import { RemoveBoxCell, WeightCell, MonetaryValueCell } from "./ShipmentTableCel
 import { Product } from "../../../../../../graphql/types";
 import { Box as BoxType, ShipmentState } from "queries/types";
 import { useAuthorization } from "hooks/useAuthorization";
+import { useTranslation } from "react-i18next";
 
 export interface IShipmentContent {
   product: Product;
@@ -58,6 +59,7 @@ function ShipmentContent({
   canUpdateShipment,
   expandedIndices,
 }: IShipmentContentProps) {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   // Track which items are expanded internally so the user can still toggle freely.
@@ -217,7 +219,8 @@ function ShipmentContent({
                         {item?.product?.gender && item?.product?.gender !== "none"
                           ? item?.product?.gender
                           : ""}{" "}
-                        ({item.totalItems}x)
+                        ({item.totalItems}
+                        {t("x", "x)")}
                       </Text>
                     </Box>
                   </h2>
@@ -226,7 +229,10 @@ function ShipmentContent({
                 <Flex direction="row" alignItems="center">
                   <Text>{item.totalBoxes}</Text>
                   <Spacer />
-                  <Box pl={1}>box{item.totalBoxes > 1 && "es"}</Box>
+                  <Box pl={1}>
+                    {t("box", "box")}
+                    {item.totalBoxes > 1 && t("es", "es")}
+                  </Box>
                   {item.totalLosts > 0 && shipmentState === "Completed" && (
                     <Box pl={1} color="red.500">
                       (-{item.totalLosts})

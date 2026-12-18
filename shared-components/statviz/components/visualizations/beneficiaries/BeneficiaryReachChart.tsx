@@ -17,6 +17,8 @@ import VisHeader from "../../VisHeader";
 import getOnExport from "../../../utils/chartExport";
 import { BeneficiaryReachData } from "../../../../../graphql/types";
 import { AGE_GROUP_COLORS, HUMAN_GENDER_COLORS } from "../../../data/colors";
+import { useTranslation } from "react-i18next";
+import i18next from "../../../../utils/i18n";
 
 type BreakdownMode = "age" | "gender";
 type MetricMode = "unique" | "interactions";
@@ -29,7 +31,7 @@ interface BeneficiaryReachChartProps {
 function getAgeGroupLabel(age: number | null | undefined): string {
   if (age === null || age === undefined) return "Unknown";
   const range = AGE_RANGES.find((r) => age >= r.min && age <= r.max);
-  return range ? range.label : "Unknown";
+  return range ? range.label : i18next.t("unknown", "Unknown");
 }
 
 const heading = "Beneficiaries Reached over Time";
@@ -38,6 +40,7 @@ export default function BeneficiaryReachChart({
   reachData,
   appliedFilters,
 }: BeneficiaryReachChartProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(BarChart);
   const [breakdownMode, setBreakdownMode] = useState<BreakdownMode>("age");
   const [metricMode, setMetricMode] = useState<MetricMode>("unique");
@@ -229,7 +232,7 @@ export default function BeneficiaryReachChart({
         <HStack mb={4} spacing={4} justify="flex-end" flexWrap="wrap">
           <Wrap spacing={2} align="center">
             <Text>
-              <strong>From</strong>
+              <strong>{t("from", "From")}</strong>
             </Text>
             <Input
               type="date"
@@ -240,7 +243,7 @@ export default function BeneficiaryReachChart({
               width="auto"
             />
             <Text>
-              <strong>to</strong>
+              <strong>{t("to2", "to")}</strong>
             </Text>
             <Input
               type="date"
@@ -258,8 +261,8 @@ export default function BeneficiaryReachChart({
             onChange={(e) => setMetricMode(e.target.value as MetricMode)}
             width="210px"
           >
-            <option value="unique">Unique Beneficiaries</option>
-            <option value="interactions">Total Interactions</option>
+            <option value="unique">{t("uniqueBeneficiaries", "Unique Beneficiaries")}</option>
+            <option value="interactions">{t("totalInteractions", "Total Interactions")}</option>
           </Select>
           <Select
             size="md"
@@ -267,8 +270,8 @@ export default function BeneficiaryReachChart({
             onChange={(e) => setBreakdownMode(e.target.value as BreakdownMode)}
             width="110px"
           >
-            <option value="age">Age</option>
-            <option value="gender">Gender</option>
+            <option value="age">{t("age", "Age")}</option>
+            <option value="gender">{t("gender", "Gender")}</option>
           </Select>
         </HStack>
         <BarChart {...chartProps} />

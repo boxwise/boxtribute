@@ -2,8 +2,10 @@ import { Box, Button, Link, Text } from "@chakra-ui/react";
 import { useAtomValue } from "jotai";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { useMobileWalkthrough } from "./MobileWalkthroughContext";
+import { useTranslation, Trans } from "react-i18next";
 
 function FinalScreen() {
+  const { t } = useTranslation();
   const { step, closeWalkthrough, replayTour, isCoordinator } = useMobileWalkthrough();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -24,18 +26,22 @@ function FinalScreen() {
       {/* Green overlay card */}
       <Box bg="green.100" borderRadius="md" px={6} py={8} w="full" maxW="420px" textAlign="center">
         <Text fontWeight="bold" fontSize="xl" mb={4}>
-          You are all set!
+          {t("youAreAllSet", "You are all set!")}
         </Text>
 
         <Text color="black" lineHeight="tall" mb={4}>
-          You&apos;ve seen the key parts of Boxtribute on mobile, and you can revisit this tour
-          anytime from the <strong>Menu</strong>.{" "}
+          <Trans i18nKey="youveSeenTheKeyPartsOfBoxtributeOnMobile">
+            You&apos;ve seen the key parts of Boxtribute on mobile, and you can revisit this tour
+            anytime from the <strong>Menu</strong>.
+          </Trans>{" "}
           {isCoordinator && (
             <>
               <br />
-              Have a <strong>Coordinator</strong> role? Managing products, locations, users, and
-              full reports is much easier on <strong>Desktop</strong>, where tables and data have
-              the space they need. Head there for the expanded experience!
+              <Trans i18nKey="haveACoordinatorRoleManagingProducts">
+                Have a <strong>Coordinator</strong> role? Managing products, locations, users, and
+                full reports is much easier on <strong>Desktop</strong>, where tables and data have
+                the space they need. Head there for the expanded experience!
+              </Trans>
             </>
           )}
         </Text>
@@ -47,7 +53,10 @@ function FinalScreen() {
             textDecoration="underline"
             _hover={{ textDecoration: "underline" }}
           >
-            Learn more about Boxtribute by accessing the Guide.
+            {t(
+              "learnMoreAboutBoxtributeByAccessingThe",
+              "Learn more about Boxtribute by accessing the Guide.",
+            )}
           </Link>
         </Text>
 
@@ -61,7 +70,7 @@ function FinalScreen() {
           onClick={closeWalkthrough}
           data-testid="mobile-walkthrough-close"
         >
-          Close walkthrough
+          {t("closeWalkthrough", "Close walkthrough")}
         </Button>
 
         <Button
@@ -72,7 +81,7 @@ function FinalScreen() {
           onClick={replayTour}
           data-testid="mobile-walkthrough-replay"
         >
-          Replay
+          {t("replay", "Replay")}
         </Button>
       </Box>
     </Box>

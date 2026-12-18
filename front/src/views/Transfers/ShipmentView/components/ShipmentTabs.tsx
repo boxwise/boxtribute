@@ -4,6 +4,7 @@ import _ from "lodash";
 import ShipmentContent, { IShipmentContent } from "./ShipmentContent";
 import { User } from "../../../../../../graphql/types";
 import { Box, ShipmentDetail, ShipmentState } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export enum ShipmentActionEvent {
   ShipmentStarted = "Shipment Started",
@@ -61,6 +62,7 @@ function ShipmentTabs({
   shipmentState,
   expandedIndices,
 }: IShipmentTabsProps) {
+  const { t } = useTranslation();
   const boxGroupedByProductGender = _.values(
     _(details)
       .groupBy((detail) => `${detail?.sourceProduct?.name}_${detail?.sourceProduct?.gender}`)
@@ -90,13 +92,18 @@ function ShipmentTabs({
   return (
     <Tabs w="100%" isFitted variant="enclosed-colored">
       <TabList>
-        <Tab>Content</Tab>
-        <Tab>History</Tab>
+        <Tab>{t("content", "Content")}</Tab>
+        <Tab>{t("history2", "History")}</Tab>
       </TabList>
       <TabPanels>
         <TabPanel p={0}>
           {(details?.length || 0) === 0 && (
-            <Center p={8}>No boxes have been assigned to this shipment yet!</Center>
+            <Center p={8}>
+              {t(
+                "noBoxesHaveBeenAssignedToThisShipmentYet",
+                "No boxes have been assigned to this shipment yet!",
+              )}
+            </Center>
           )}
           <ShipmentContent
             shipmentState={shipmentState}

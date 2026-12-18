@@ -26,6 +26,7 @@ import { ProductGender } from "../../../../../graphql/types";
 import { NumberField } from "@boxtribute/shared-components";
 import { useAuthorization } from "hooks/useAuthorization";
 import { currencySymbol } from "utils/currencySymbol";
+import { useTranslation } from "react-i18next";
 
 export interface ICategoryData {
   name: string;
@@ -116,6 +117,7 @@ function BoxEdit({
   allTags,
   onSubmitBoxEditForm,
 }: IBoxEditProps) {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   const baseId = useAtomValue(selectedBaseIdAtom);
@@ -237,15 +239,18 @@ function BoxEdit({
     if (boxData?.product?.deletedOn !== null) {
       setError("productId", {
         type: "manual",
-        message: "The product assigned to this box no longer exists. Please select another one.",
+        message: t(
+          "theProductAssignedToThisBoxNoLonger",
+          "The product assigned to this box no longer exists. Please select another one.",
+        ),
       });
     }
-  }, [boxData?.product?.deletedOn, setError]);
+  }, [boxData?.product?.deletedOn, setError, t]);
 
   return (
     <Box w={["100%", "100%", "60%", "40%"]}>
       <Heading fontWeight="bold" mb={4} as="h2">
-        Box {boxData?.labelIdentifier}
+        {t("box2", "Box")} {boxData?.labelIdentifier}
       </Heading>
 
       <form onSubmit={handleSubmit(onSubmitBoxEditForm)}>
@@ -253,8 +258,8 @@ function BoxEdit({
           <ListItem>
             <SelectField
               fieldId="productId"
-              fieldLabel="Product"
-              placeholder="Please select a product"
+              fieldLabel={t("product", "Product")}
+              placeholder={t("pleaseSelectAProduct", "Please select a product")}
               options={productsForDropdownGroups}
               errors={errors}
               control={control}
@@ -263,8 +268,8 @@ function BoxEdit({
           <ListItem>
             <SelectField
               fieldId="sizeId"
-              fieldLabel="Size"
-              placeholder="Please select a size"
+              fieldLabel={t("size", "Size")}
+              placeholder={t("pleaseSelectASize", "Please select a size")}
               options={sizesOptionsForCurrentProduct}
               errors={errors}
               control={control}
@@ -273,7 +278,7 @@ function BoxEdit({
           <ListItem>
             <NumberField
               fieldId="numberOfItems"
-              fieldLabel="Number Of Items"
+              fieldLabel={t("numberOfItems2", "Number Of Items")}
               errors={errors}
               control={control}
             />
@@ -281,8 +286,8 @@ function BoxEdit({
           <ListItem>
             <SelectField
               fieldId="locationId"
-              fieldLabel="Location"
-              placeholder="Please select a location"
+              fieldLabel={t("location", "Location")}
+              placeholder={t("pleaseSelectALocation", "Please select a location")}
               options={locationsForDropdownGroups}
               errors={errors}
               control={control}
@@ -295,7 +300,7 @@ function BoxEdit({
                   <Box flex="1">
                     <NumberField
                       fieldId="weight"
-                      fieldLabel="Weight"
+                      fieldLabel={t("weight", "Weight")}
                       errors={errors}
                       control={control}
                       precision={2}
@@ -310,7 +315,7 @@ function BoxEdit({
                   <Box flex="1">
                     <NumberField
                       fieldId="monetaryValue"
-                      fieldLabel="Value"
+                      fieldLabel={t("value2", "Value")}
                       errors={errors}
                       control={control}
                     />
@@ -325,19 +330,22 @@ function BoxEdit({
           <ListItem>
             <SelectField
               fieldId="tags"
-              fieldLabel="Tags"
-              placeholder="Tags"
+              fieldLabel={t("tags", "Tags")}
+              placeholder={t("tags", "Tags")}
               options={tagsForDropdownGroups}
               errors={errors}
               isMulti
               isRequired={false}
               control={control}
               creatable
-              helperText="New Tags can be created by typing the name and pressing Enter"
+              helperText={t(
+                "newTagsCanBeCreatedByTypingTheNameAnd",
+                "New Tags can be created by typing the name and pressing Enter",
+              )}
             />
           </ListItem>
           <ListItem>
-            <FormLabel htmlFor="comment">Comment</FormLabel>
+            <FormLabel htmlFor="comment">{t("comment", "Comment")}</FormLabel>
             <Box border="2px" borderRadius={0}>
               <Input border="0" borderRadius={0} type="string" {...register("comment")} />
             </Box>
@@ -356,11 +364,11 @@ function BoxEdit({
               variant="link"
               onClick={() => navigate(`/bases/${baseId}/boxes/${labelIdentifier}`)}
             >
-              Cancel
+              {t("cancel", "Cancel")}
             </Button>
 
             <Button mt={4} isLoading={isSubmitting} type="submit" borderRadius="0" w="full">
-              Update Box
+              {t("updateBox", "Update Box")}
             </Button>
           </ButtonGroup>
         </Stack>

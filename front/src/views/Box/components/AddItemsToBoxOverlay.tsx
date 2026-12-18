@@ -13,6 +13,7 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import { IChangeNumberOfItemsBoxData } from "../BoxView";
 import { NumberField } from "@boxtribute/shared-components";
+import { useTranslation } from "react-i18next";
 
 interface IPropsAddItemsToBoxOverlay {
   isOpen: boolean;
@@ -27,6 +28,7 @@ function AddItemsToBoxOverlay({
   onSubmitAddItemstoBox,
   isLoading,
 }: IPropsAddItemsToBoxOverlay) {
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -42,14 +44,14 @@ function AddItemsToBoxOverlay({
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalOverlay />
       <ModalContent borderRadius="0">
-        <ModalHeader>Add Items to the Box</ModalHeader>
+        <ModalHeader>{t("addItemsToTheBox", "Add Items to the Box")}</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <form onSubmit={handleSubmit(onSubmitAddItemstoBox)}>
             <Flex py={1} px={1} alignItems="center" gap={1}>
               <NumberField
                 fieldId="numberOfItems"
-                fieldLabel="Number Of Items"
+                fieldLabel={t("numberOfItems2", "Number Of Items")}
                 errors={errors}
                 control={control}
                 showLabel={false}
@@ -65,7 +67,7 @@ function AddItemsToBoxOverlay({
                 isLoading={isSubmitting || isLoading}
                 isDisabled={!numberOfItems || numberOfItems <= 0}
               >
-                Submit
+                {t("submit", "Submit")}
               </Button>
             </Flex>
           </form>

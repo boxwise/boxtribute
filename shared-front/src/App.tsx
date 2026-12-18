@@ -17,6 +17,8 @@ import {
   type ILocationOption,
   type ITagOption,
 } from "@boxtribute/shared-components/statviz/utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const RESOLVE_LINK = gql(`
   query resolveLink($code: String!) {
@@ -80,17 +82,28 @@ function ErrorPage({ children }: { children: ReactNode }) {
 function matchErrorMessage(errorMsg: string) {
   switch (true) {
     case errorMsg.includes("$code"):
-      return `The link must contain a code in the URL.`;
+      return i18next.t(
+        "theLinkMustContainACodeInTheUrl",
+        "The link must contain a code in the URL.",
+      );
     case errorMsg.includes("Expired"):
-      return `The link has expired.`;
+      return i18next.t("theLinkHasExpired", "The link has expired.");
     case errorMsg.includes("Unknown"):
-      return `Unknown link.`;
+      return i18next.t("unknownLink", "Unknown link.");
     default:
-      return `An unexpected error happened: ${errorMsg || "Please try again, or contact us."}`;
+      return i18next.t(
+        "anUnexpectedErrorHappenedErrorMsg",
+        "An unexpected error happened: {{errorMsg}}",
+        {
+          errorMsg:
+            errorMsg || i18next.t("pleaseTryAgainOrContactUs", "Please try again, or contact us."),
+        },
+      );
   }
 }
 
 function App() {
+  const { t } = useTranslation();
   const searchParams = new URLSearchParams(window.location.search);
   const code = searchParams.get("code");
   const view = searchParams.get("view");
@@ -159,7 +172,11 @@ function App() {
   }, [data, view, code]);
 
   if (!code) {
-    return <ErrorPage>The link must contain a code in the URL.</ErrorPage>;
+    return (
+      <ErrorPage>
+        {t("theLinkMustContainACodeInTheUrl", "The link must contain a code in the URL.")}
+      </ErrorPage>
+    );
   }
 
   if (error) {
@@ -201,8 +218,16 @@ function App() {
     <VStack align="stretch" maxW="800">
       <Flex gap={8} p={2} alignItems="center" flexDirection={["column", "row"]}>
         <BoxtributeLogo alignSelf="center" w={156} backgroundSize="contain" />
-        <Heading size="md">ORGANIZATION: {data.resolveLink.organisationName.toUpperCase()}</Heading>
-        <Heading size="md">BASE: {data.resolveLink.baseName.toUpperCase()}</Heading>
+        <Heading size="md">
+          {t("organizationOrganisationName", "ORGANIZATION: {{organisationName}}", {
+            organisationName: data.resolveLink.organisationName.toUpperCase(),
+          })}
+        </Heading>
+        <Heading size="md">
+          {t("baseName", "BASE: {{baseName}}", {
+            baseName: data.resolveLink.baseName.toUpperCase(),
+          })}
+        </Heading>
       </Flex>
       <Flex
         borderWidth="1"
@@ -216,12 +241,12 @@ function App() {
           size="md"
           value={boxesOrItems}
           onChange={handleBoxesOrItemsChange}
-          aria-label="Display inventory as"
+          aria-label={t("displayInventoryAs", "Display inventory as")}
           bg="white"
           width="120px"
         >
-          <option value="boxesCount">Boxes</option>
-          <option value="itemsCount">Items</option>
+          <option value="boxesCount">{t("boxes", "Boxes")}</option>
+          <option value="itemsCount">{t("items", "Items")}</option>
         </Select>
       </Flex>
       <StockOverviewRingFilterContainer

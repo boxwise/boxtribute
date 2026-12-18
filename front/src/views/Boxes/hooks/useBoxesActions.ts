@@ -15,6 +15,7 @@ import {
   useAssignBoxesToShipment,
 } from "hooks/useAssignBoxesToShipment";
 import { BoxState, FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 const toBoxBasicFields = ({ original }: Row<BoxRow>): IBoxBasicFields => ({
   labelIdentifier: original.labelIdentifier,
@@ -58,7 +59,7 @@ function useBoxesActions(
       if (selectedBoxes.length === 0) {
         createToast({
           type: "warning",
-          message: `Please select a box to move`,
+          message: i18next.t("pleaseSelectABoxToMove", "Please select a box to move"),
         });
       }
       // The backend ignores boxes in shipment states if the boxes are found by filters
@@ -77,9 +78,11 @@ function useBoxesActions(
       if (boxCountInShipmentStates > 0) {
         createToast({
           type: "info",
-          message: `Cannot move ${
-            boxCountInShipmentStates === 1 ? "a box" : `${boxCountInShipmentStates} boxes`
-          } in shipment states.`,
+          message: i18next.t("cannotMoveCountBoxesInShipmentStates", {
+            defaultValue_one: "Cannot move a box in shipment states.",
+            defaultValue_other: "Cannot move {{count}} boxes in shipment states.",
+            count: boxCountInShipmentStates,
+          }),
         });
       }
       moveBoxesAction
@@ -99,11 +102,11 @@ function useBoxesActions(
             // Full failure - none of the boxes moved
             createToast({
               type: "error",
-              message: `Could not move ${
-                moveBoxesResult.failedLabelIdentifiers.length === 1
-                  ? "a box"
-                  : `${moveBoxesResult.failedLabelIdentifiers.length} boxes`
-              }. Try again?`,
+              message: i18next.t("couldNotMoveCountBoxesTryAgain", {
+                defaultValue_one: "Could not move a box. Try again?",
+                defaultValue_other: "Could not move {{count}} boxes. Try again?",
+                count: moveBoxesResult.failedLabelIdentifiers.length,
+              }),
             });
           }
           if (moveBoxesResult.kind !== IMoveBoxesResultKind.BAD_USER_INPUT) {
@@ -187,7 +190,10 @@ function useBoxesActions(
       if (selectedBoxes.length === 0) {
         createToast({
           type: "warning",
-          message: `Please select a box to assign to shipment`,
+          message: i18next.t(
+            "pleaseSelectABoxToAssignToShipment",
+            "Please select a box to assign to shipment",
+          ),
         });
       }
       assignBoxesToShipment(
@@ -203,13 +209,16 @@ function useBoxesActions(
         ) {
           createToast({
             type: "info",
-            message: `Cannot assign ${
-              assignBoxesToShipmentResult.notInStockBoxes.length === 1
-                ? "a box"
-                : `${assignBoxesToShipmentResult.notInStockBoxes.length} boxes`
-            } to shipment that ${
-              assignBoxesToShipmentResult.notInStockBoxes.length === 1 ? "is" : "are"
-            } not InStock.`,
+            message: i18next.t("cannotAssignCountBoxesToShipmentThatVal", {
+              defaultValue_one: "Cannot assign a box to shipment that {{val}} not InStock.",
+              defaultValue_other:
+                "Cannot assign {{count}} boxes to shipment that {{val}} not InStock.",
+              count: assignBoxesToShipmentResult.notInStockBoxes.length,
+              val:
+                assignBoxesToShipmentResult.notInStockBoxes.length === 1
+                  ? i18next.t("is", "is")
+                  : i18next.t("are", "are"),
+            }),
           });
         }
         if (
@@ -218,11 +227,11 @@ function useBoxesActions(
         ) {
           createToast({
             type: "error",
-            message: `Could not assign ${
-              assignBoxesToShipmentResult.failedBoxes.length === 1
-                ? "a box"
-                : `${assignBoxesToShipmentResult.failedBoxes.length} boxes`
-            } to shipment. Try again?`,
+            message: i18next.t("couldNotAssignCountBoxesToShipmentTry", {
+              defaultValue_one: "Could not assign a box to shipment. Try again?",
+              defaultValue_other: "Could not assign {{count}} boxes to shipment. Try again?",
+              count: assignBoxesToShipmentResult.failedBoxes.length,
+            }),
           });
         }
         if (assignBoxesToShipmentResult.kind !== IAssignBoxToShipmentResultKind.BAD_USER_INPUT) {
@@ -244,7 +253,10 @@ function useBoxesActions(
     if (selectedBoxes.length === 0) {
       createToast({
         type: "warning",
-        message: `Please select a box to unassign from`,
+        message: i18next.t(
+          "pleaseSelectABoxToUnassignFrom",
+          "Please select a box to unassign from",
+        ),
       });
     }
     unassignBoxesFromShipments(
@@ -255,21 +267,26 @@ function useBoxesActions(
       if (notMarkedForShipmentBoxes && notMarkedForShipmentBoxes.length > 0) {
         createToast({
           type: "info",
-          message: `Cannot remove ${
-            notMarkedForShipmentBoxes.length === 1
-              ? "a box"
-              : `${notMarkedForShipmentBoxes.length} boxes`
-          } that ${
-            notMarkedForShipmentBoxes.length === 1 ? "is" : "are"
-          } not assigned to any shipment.`,
+          message: i18next.t("cannotRemoveCountBoxesThatValNotAssigned", {
+            defaultValue_one: "Cannot remove a box that {{val}} not assigned to any shipment.",
+            defaultValue_other:
+              "Cannot remove {{count}} boxes that {{val}} not assigned to any shipment.",
+            count: notMarkedForShipmentBoxes.length,
+            val:
+              notMarkedForShipmentBoxes.length === 1
+                ? i18next.t("is", "is")
+                : i18next.t("are", "are"),
+          }),
         });
       }
       if (failedBoxes && failedBoxes.length > 0) {
         createToast({
           type: "error",
-          message: `Could not remove ${
-            failedBoxes.length === 1 ? "a box" : `${failedBoxes.length} boxes`
-          } from shipment. Try again?`,
+          message: i18next.t("couldNotRemoveCountBoxesFromShipmentTry", {
+            defaultValue_one: "Could not remove a box from shipment. Try again?",
+            defaultValue_other: "Could not remove {{count}} boxes from shipment. Try again?",
+            count: failedBoxes.length,
+          }),
         });
       }
       if (kind !== IAssignBoxToShipmentResultKind.BAD_USER_INPUT) {

@@ -6,6 +6,7 @@ import { BiTrash } from "react-icons/bi";
 
 import { useNotification } from "hooks/useNotification";
 import RemoveBoxesOverlay from "./RemoveBoxesOverlay";
+import { useTranslation } from "react-i18next";
 
 interface RemoveBoxesButtonProps {
   onDeleteBoxes: () => void;
@@ -22,6 +23,7 @@ const RemoveBoxesButton = ({
   selectedCount,
   labelIdentifier,
 }: RemoveBoxesButtonProps) => {
+  const { t } = useTranslation();
   const { createToast } = useNotification();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -30,7 +32,7 @@ const RemoveBoxesButton = ({
     if (selectedBoxes.length === 0)
       createToast({
         type: "warning",
-        message: `Please select a box to delete`,
+        message: t("pleaseSelectABoxToDelete", "Please select a box to delete"),
       });
 
     if (!actionsAreLoading && selectedBoxes.length !== 0) setIsDialogOpen(true);

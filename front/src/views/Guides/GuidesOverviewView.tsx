@@ -13,19 +13,26 @@ import {
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { TimeIcon } from "@chakra-ui/icons";
 import { GUIDES } from "./guidesData";
+import { useTranslation } from "react-i18next";
 
 export default function GuidesOverviewView() {
+  const { t } = useTranslation();
   const { baseId } = useParams();
 
   return (
     <Box maxW="1100px" mx="auto" px={{ base: 4, md: 8 }} py={8}>
       <Heading as="h1" fontSize={{ base: "2xl", md: "4xl" }} fontWeight="bold" mb={3}>
-        Find the capability that answers your requirement.
+        {t(
+          "findTheCapabilityThatAnswersYour",
+          "Find the capability that answers your requirement.",
+        )}
       </Heading>
 
       <Text color="gray.600" fontSize="sm" mb={8} maxW="680px">
-        Tell us what you need to do, and we&apos;ll show you how Boxtribute does it, and the feature
-        underneath.
+        {t(
+          "tellUsWhatYouNeedToDoAndWellShowYouHow",
+          "Tell us what you need to do, and we'll show you how Boxtribute does it, and the feature underneath.",
+        )}
       </Text>
 
       <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
@@ -58,7 +65,7 @@ export default function GuidesOverviewView() {
 
             <VStack align="flex-start" spacing={2} mt="auto">
               <Text fontSize="sm" color="gray.500">
-                Feature:{" "}
+                {t("feature", "Feature:")}{" "}
                 <Text as="span" color="gray.700">
                   {guide.features.join(" & ")}
                 </Text>
@@ -73,14 +80,16 @@ export default function GuidesOverviewView() {
                 alignItems="center"
               >
                 <Text fontSize="sm" color="brandRed.300" fontWeight="semibold">
-                  Open capability →
+                  {t("openCapability", "Open capability →")}
                 </Text>
               </Box>
 
               <Tag variant="subtle" colorScheme={"brandBlue"} fontSize="xs">
                 <TagLeftIcon boxSize={3} as={TimeIcon} />
                 <TagLabel fontWeight="semibold" textTransform="uppercase" letterSpacing="wide">
-                  ≈ {guide.estimatedMinutes} min
+                  {t("estimatedMinutesMin", "≈ {{estimatedMinutes}} min", {
+                    estimatedMinutes: guide.estimatedMinutes,
+                  })}
                 </TagLabel>
               </Tag>
             </VStack>

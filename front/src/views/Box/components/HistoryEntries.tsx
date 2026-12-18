@@ -6,6 +6,7 @@ import { MdCheckCircle, MdSettings, MdHistory } from "react-icons/md";
 import { HISTORY_FIELDS_FRAGMENT } from "queries/fragments";
 import { prepareBoxHistoryEntryText } from "utils/helpers";
 import { formatDateText } from "components/Table/Cells";
+import { useTranslation } from "react-i18next";
 
 interface IHistoryEntriesProps {
   data: ResultOf<typeof HISTORY_FIELDS_FRAGMENT>[];
@@ -27,6 +28,7 @@ function formatDate(date: Date | string): string {
 }
 
 function HistoryEntries({ data, total }: IHistoryEntriesProps) {
+  const { t } = useTranslation();
   return (
     <Stack py={2} px={2} align="center">
       <Flex align="center" direction="column">
@@ -52,7 +54,7 @@ function HistoryEntries({ data, total }: IHistoryEntriesProps) {
               <Box>
                 <Text>
                   <b>{historyEntry?.user?.name}</b>
-                  {" on "}
+                  {t("on", " on ")}
                   <b>{formatDate(historyEntry?.changeDate || "")}</b>{" "}
                   {prepareBoxHistoryEntryText(historyEntry?.changes)}
                 </Text>

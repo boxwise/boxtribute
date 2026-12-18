@@ -3,6 +3,7 @@ import { Flex, Tag, TagLabel, TagCloseButton, Button } from "@chakra-ui/react";
 import { Filters } from "react-table";
 import { boxStateIds } from "utils/constants";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
+import { useTranslation } from "react-i18next";
 
 interface BoxFilterChipsProps {
   filters: Filters<any>;
@@ -39,6 +40,7 @@ export function BoxFilterChips({
   onRemoveFilter,
   onClearAllFilters,
 }: BoxFilterChipsProps) {
+  const { t } = useTranslation();
   // Map of filter options for lookups
   const optionsMap = useMemo(
     () => ({
@@ -112,7 +114,7 @@ export function BoxFilterChips({
                 colorScheme="gray"
                 data-testid="filter-chip-createdOn-from"
               >
-                <TagLabel>From {from}</TagLabel>
+                <TagLabel>{t("from3", "From {{from}}", { from })}</TagLabel>
                 <TagCloseButton
                   onClick={() => {
                     // If both from and to exist, keep the to chip; otherwise remove entirely
@@ -137,7 +139,7 @@ export function BoxFilterChips({
                 colorScheme="gray"
                 data-testid="filter-chip-createdOn-to"
               >
-                <TagLabel>To {to}</TagLabel>
+                <TagLabel>{t("to3", "To {{to}}", { to })}</TagLabel>
                 <TagCloseButton
                   onClick={() => {
                     if (from) {
@@ -190,7 +192,9 @@ export function BoxFilterChips({
         colorScheme="gray"
         data-testid="clear-all-filters-button"
       >
-        Clear filters ({totalFilterCount})
+        {t("clearFiltersTotalFilterCount", "Clear filters ({{totalFilterCount}})", {
+          totalFilterCount,
+        })}
       </Button>
     </Flex>
   );
