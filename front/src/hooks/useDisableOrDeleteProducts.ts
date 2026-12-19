@@ -4,6 +4,7 @@ import { useMutation } from "@apollo/client";
 import { graphql } from "../../../graphql/graphql";
 import { useNotification } from "./useNotification";
 import { useErrorHandling } from "./useErrorHandling";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const DISABLE_STANDARD_PRODUCT_MUTATION = graphql(
   `
@@ -84,34 +85,60 @@ export const useDisableOrDeleteProducts = () => {
             createToast({
               message:
                 disableOrDelete === "disable"
-                  ? "The ASSORT standard product was successfully disabled."
-                  : "The product was successfully deleted.",
+                  ? i18next.t(
+                      "theAssortStandardProductWasSuccessfully",
+                      "The ASSORT standard product was successfully disabled.",
+                    )
+                  : i18next.t(
+                      "theProductWasSuccessfullyDeleted",
+                      "The product was successfully deleted.",
+                    ),
             });
             break;
           case "InsufficientPermissionError":
             triggerError({
               message:
                 disableOrDelete === "disable"
-                  ? "You don't have permission to disable this ASSORT standard product!"
-                  : "You don't have permission to delete this product!",
+                  ? i18next.t(
+                      "youDontHavePermissionToDisableThisAssort",
+                      "You don't have permission to disable this ASSORT standard product!",
+                    )
+                  : i18next.t(
+                      "youDontHavePermissionToDeleteThisProduct",
+                      "You don't have permission to delete this product!",
+                    ),
             });
             break;
           case "UnauthorizedForBaseError":
             triggerError({
-              message: `This product belongs to organization ${organisationName}.`,
+              message: i18next.t(
+                "thisProductBelongsToOrganization",
+                "This product belongs to organization {{organisationName}}.",
+                { organisationName },
+              ),
             });
             break;
           case "BoxesStillAssignedToProductError":
             triggerError({
-              message: `This product is still assigned to the following boxes: ${labelIdentifiers.join(", ")}.`,
+              message: i18next.t(
+                "thisProductIsStillAssignedToTheFollowing",
+                "This product is still assigned to the following boxes: {{labelIdentifiers}}.",
+                { labelIdentifiers: labelIdentifiers.join(", ") },
+              ),
             });
             break;
           default:
             triggerError({
               message:
                 disableOrDelete === "disable"
-                  ? "Could not disable this ASSORT standard product! Try again?"
-                  : "Could not delete this product! Try again?",
+                  ? i18next.t(
+                      "couldNotDisableThisAssortStandardProduct",
+                      "Could not disable this ASSORT standard product! Try again?",
+                    )
+                  : i18next.t(
+                      "couldNotDeleteThisProductTryAgain",
+                      "Could not delete this product! Try again?",
+                    ),
             });
             break;
         }
@@ -122,7 +149,12 @@ export const useDisableOrDeleteProducts = () => {
         (transferItemsCount !== undefined && transferItemsCount > 0)
       ) {
         createToast({
-          title: `${disableOrDelete === "disable" ? "Disabling" : "Deleting"} Product with Active Stock`,
+          title: i18next.t("valProductWithActiveStock", "{{val}} Product with Active Stock", {
+            val:
+              disableOrDelete === "disable"
+                ? i18next.t("disabling", "Disabling")
+                : i18next.t("deleting", "Deleting"),
+          }),
           message,
           type: "error",
           duration: 10000,
@@ -147,7 +179,10 @@ export const useDisableOrDeleteProducts = () => {
           .catch(() => {
             // Handle network or other errors
             triggerError({
-              message: "Could not disable this ASSORT standard product! Try again?",
+              message: i18next.t(
+                "couldNotDisableThisAssortStandardProduct",
+                "Could not disable this ASSORT standard product! Try again?",
+              ),
             });
           });
       } else if (customProductOrinstantiationId && disableOrDelete === "delete") {
@@ -170,16 +205,25 @@ export const useDisableOrDeleteProducts = () => {
           .catch(() => {
             // Handle network or other errors
             triggerError({
-              message: "Could not delete this product! Try again?",
+              message: i18next.t(
+                "couldNotDeleteThisProductTryAgain",
+                "Could not delete this product! Try again?",
+              ),
             });
           });
       } else {
         triggerError({
           message:
             disableOrDelete === "disable"
-              ? "No instantiationId provided for disabling product."
-              : "No product ID provided for deleting product.",
-          userMessage: "Something went wrong.",
+              ? i18next.t(
+                  "noInstantiationidProvidedForDisabling",
+                  "No instantiationId provided for disabling product.",
+                )
+              : i18next.t(
+                  "noProductIdProvidedForDeletingProduct",
+                  "No product ID provided for deleting product.",
+                ),
+          userMessage: i18next.t("somethingWentWrong2", "Something went wrong."),
         });
       }
     },

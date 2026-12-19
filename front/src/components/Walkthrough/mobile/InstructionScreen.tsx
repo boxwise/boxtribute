@@ -3,6 +3,7 @@ import { Box, Button, Flex, Image, Progress, Text } from "@chakra-ui/react";
 import { ArrowBackIcon, ArrowForwardIcon } from "@chakra-ui/icons";
 import { useMobileWalkthrough } from "./MobileWalkthroughContext";
 import { useVisibleSlides } from "./useVisibleSlides";
+import { useTranslation } from "react-i18next";
 
 /** Returns touch-event handlers for left/right swipe detection. */
 function useSwipe(onSwipeLeft: () => void, onSwipeRight: () => void) {
@@ -26,6 +27,7 @@ function useSwipe(onSwipeLeft: () => void, onSwipeRight: () => void) {
 }
 
 function InstructionScreen() {
+  const { t } = useTranslation();
   const { step, slideIndex, goToSlide, closeWalkthrough, finishTour } = useMobileWalkthrough();
 
   const slides = useVisibleSlides();
@@ -70,7 +72,7 @@ function InstructionScreen() {
           onClick={closeWalkthrough}
           data-testid="mobile-walkthrough-skip"
         >
-          Skip
+          {t("skip", "Skip")}
         </Button>
       </Flex>
 
@@ -104,7 +106,7 @@ function InstructionScreen() {
           colorScheme="blue"
           onClick={prev}
           isDisabled={isFirst}
-          aria-label="Previous slide"
+          aria-label={t("previousSlide", "Previous slide")}
           data-testid="mobile-walkthrough-prev"
           px={6}
         />
@@ -113,7 +115,7 @@ function InstructionScreen() {
           rightIcon={<ArrowForwardIcon boxSize={6} />}
           colorScheme="blue"
           onClick={next}
-          aria-label={isLast ? "Finish" : "Next slide"}
+          aria-label={isLast ? t("finish", "Finish") : t("nextSlide", "Next slide")}
           data-testid="mobile-walkthrough-next"
           px={6}
         />

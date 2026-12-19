@@ -21,6 +21,7 @@ import {
 } from "@chakra-ui/react";
 import { FaWarehouse } from "react-icons/fa";
 import { ShipmentIcon } from "./Icon/Transfer/ShipmentIcon";
+import { useTranslation } from "react-i18next";
 
 export function BreadcrumbNavigationSkeleton() {
   return <Skeleton height="24px" width="500px" mb={4} />;
@@ -49,6 +50,7 @@ export function TabsSkeleton() {
 }
 
 export function ShipmentCardSkeleton() {
+  const { t } = useTranslation();
   return (
     <Box
       boxShadow="lg"
@@ -78,7 +80,7 @@ export function ShipmentCardSkeleton() {
           </Wrap>
           <Box fontWeight="xl">
             <Wrap>
-              <WrapItem>Status:</WrapItem>
+              <WrapItem>{t("status", "Status:")}</WrapItem>
               <WrapItem fontWeight="extrabold">
                 <Skeleton height={8} width={10} />
               </WrapItem>
@@ -193,6 +195,7 @@ export function QrReaderMultiBoxSkeleton() {
 }
 
 export function BoxViewSkeleton() {
+  const { t } = useTranslation();
   return (
     <Flex
       direction={["column", "column", "row"]}
@@ -213,7 +216,7 @@ export function BoxViewSkeleton() {
           <SkeletonText ml="4" noOfLines={1} width="50%" />
           <Skeleton ml="auto">
             <IconButton
-              aria-label="Edit box"
+              aria-label={t("editBox", "Edit box")}
               borderRadius="0"
               icon={<EditIcon h={6} w={6} />}
               border="2px"

@@ -12,6 +12,7 @@ import {
 import TabbedTagDropdown from "./TabbedTagDropdown";
 import type { ITagOption, BeneficiaryAppliedFilters } from "../../utils/dashboardFilters";
 import { AGE_RANGES } from "../../utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
 
 const HUMAN_GENDERS = ["Male", "Female", "Diverse"] as const;
 
@@ -30,6 +31,7 @@ export function BeneficiaryFilters({
   tags,
   onApply,
 }: BeneficiaryFiltersProps) {
+  const { t } = useTranslation();
   const [staged, setStaged] = useState<BeneficiaryAppliedFilters>(appliedFilters);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function BeneficiaryFilters({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={1} spacing={4}>
         <Box>
-          <FormLabel mb={2}>Age</FormLabel>
+          <FormLabel mb={2}>{t("age", "Age")}</FormLabel>
           <CheckboxGroup
             value={staged.ageRanges}
             onChange={(values) => setStaged((prev) => ({ ...prev, ageRanges: values as string[] }))}
@@ -66,7 +68,7 @@ export function BeneficiaryFilters({
           </CheckboxGroup>
         </Box>
         <Box>
-          <FormLabel mb={2}>Gender</FormLabel>
+          <FormLabel mb={2}>{t("gender", "Gender")}</FormLabel>
           <CheckboxGroup
             value={staged.genders}
             onChange={(values) => setStaged((prev) => ({ ...prev, genders: values as string[] }))}
@@ -81,7 +83,7 @@ export function BeneficiaryFilters({
           </CheckboxGroup>
         </Box>
         <Box>
-          <FormLabel mb={2}>Tags</FormLabel>
+          <FormLabel mb={2}>{t("tags", "Tags")}</FormLabel>
           <TabbedTagDropdown
             availableTags={tags}
             includedTags={staged.includedTags}
@@ -95,7 +97,7 @@ export function BeneficiaryFilters({
             onClearAll={() =>
               setStaged((prev) => ({ ...prev, includedTags: [], excludedTags: [] }))
             }
-            placeholder="Select tags"
+            placeholder={t("selectTags", "Select tags")}
           />
         </Box>
       </SimpleGrid>
@@ -107,7 +109,7 @@ export function BeneficiaryFilters({
             width="100%"
             data-testid="beneficiary-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -115,7 +117,7 @@ export function BeneficiaryFilters({
             width="100%"
             data-testid="beneficiary-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

@@ -5,12 +5,14 @@ import { Row } from "react-table";
 import { BoxRow } from "./types";
 import { useNotification } from "hooks/useNotification";
 import { RiQrCodeLine } from "react-icons/ri";
+import { useTranslation } from "react-i18next";
 
 interface MakeLabelsButtonProps {
   selectedBoxes: Row<BoxRow>[];
 }
 
 const MakeLabelsButton: React.FC<MakeLabelsButtonProps> = ({ selectedBoxes }) => {
+  const { t } = useTranslation();
   const { createToast } = useNotification();
 
   const MAKE_LABELS_URL = `${import.meta.env.FRONT_OLD_APP_BASE_URL}/pdf/qr.php?label=`;
@@ -19,7 +21,7 @@ const MakeLabelsButton: React.FC<MakeLabelsButtonProps> = ({ selectedBoxes }) =>
     if (selectedBoxes.length === 0) {
       createToast({
         type: "warning",
-        message: `Please select a box for making labels`,
+        message: t("pleaseSelectABoxForMakingLabels", "Please select a box for making labels"),
       });
       return false;
     }
@@ -38,7 +40,7 @@ const MakeLabelsButton: React.FC<MakeLabelsButtonProps> = ({ selectedBoxes }) =>
         padding={1}
         onClick={makeLabels}
       >
-        Make Labels
+        {t("makeLabels", "Make Labels")}
       </Button>
     </>
   );

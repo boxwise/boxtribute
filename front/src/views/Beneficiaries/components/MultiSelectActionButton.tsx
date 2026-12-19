@@ -14,6 +14,7 @@ import {
 import { Select } from "chakra-react-select";
 import { CustomOption, IDropdownOption } from "@boxtribute/shared-components/form/SelectField";
 import { colorIsBright } from "@boxtribute/shared-components/utils/helpers";
+import { useTranslation } from "react-i18next";
 
 interface IMultiSelectActionButtonProps {
   label: string;
@@ -43,6 +44,7 @@ function MultiSelectActionButton({
   preselectedOptions = [],
   removesDeselected = false,
 }: IMultiSelectActionButtonProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isLargerThan768] = useMediaQuery("(min-width: 768px)");
   const [chosen, setChosen] = useState<IDropdownOption[]>([]);
@@ -156,7 +158,7 @@ function MultiSelectActionButton({
                 onClick={handleConfirm}
                 data-testid={`${testId}-confirm`}
               >
-                Confirm
+                {t("confirm", "Confirm")}
               </Button>
             </Box>
           </HStack>

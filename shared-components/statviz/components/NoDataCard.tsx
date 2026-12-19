@@ -1,4 +1,5 @@
 import { Card, CardBody, CardHeader, Heading } from "@chakra-ui/react";
+import i18next from "../../utils/i18n";
 
 interface INoDataCardProps {
   header: string;
@@ -7,7 +8,10 @@ interface INoDataCardProps {
 
 export default function NoDataCard({
   header,
-  message = "No data available (adjust selected filters).",
+  message = i18next.t(
+    "noDataAvailableAdjustSelectedFilters",
+    "No data available (adjust selected filters).",
+  ),
 }: INoDataCardProps) {
   return (
     <Card>

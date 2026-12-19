@@ -7,17 +7,25 @@ import { useSearchParams } from "react-router-dom";
 import { DateField } from "../../..";
 import { date2String } from "../../../utils/helpers";
 import { trackFilter } from "../../utils/analytics/heap";
+import { useTranslation } from "react-i18next";
+import i18next from "../../../utils/i18n";
 
 export const FilterCreatedOnFormScheme = z.object({
   from: z
     .date({
-      error: (issue) => (issue.input === undefined ? undefined : "Please enter a valid date"),
+      error: (issue) =>
+        issue.input === undefined
+          ? undefined
+          : i18next.t("pleaseEnterAValidDate", "Please enter a valid date"),
     })
     .transform((value) => value?.toISOString().substring(0, 10))
     .optional(),
   to: z
     .date({
-      error: (issue) => (issue.input === undefined ? undefined : "Please enter a valid date"),
+      error: (issue) =>
+        issue.input === undefined
+          ? undefined
+          : i18next.t("pleaseEnterAValidDate", "Please enter a valid date"),
     })
     .transform((value) => value?.toISOString().substring(0, 10))
     .optional(),
@@ -26,6 +34,7 @@ export const FilterCreatedOnFormScheme = z.object({
 export type ITimeRangeSelection = z.infer<typeof FilterCreatedOnFormScheme>;
 
 export default function TimeRangeSelect() {
+  const { t } = useTranslation();
   const {
     register,
     watch,
@@ -84,7 +93,7 @@ export default function TimeRangeSelect() {
         <WrapItem>
           <DateField
             fieldId="from"
-            fieldLabel="from"
+            fieldLabel={t("from2", "from")}
             errors={errors}
             control={control}
             register={register}
@@ -96,7 +105,7 @@ export default function TimeRangeSelect() {
         <WrapItem>
           <DateField
             fieldId="to"
-            fieldLabel="to"
+            fieldLabel={t("to2", "to")}
             errors={errors}
             control={control}
             register={register}

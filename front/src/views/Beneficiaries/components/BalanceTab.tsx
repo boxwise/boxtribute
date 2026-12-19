@@ -3,6 +3,7 @@ import SortableTable, { ISortableColumn } from "./SortableTable";
 import GiveCreditModal from "./GiveCreditModal";
 import { IGiveCreditRecipient } from "./adjustCreditFormUtils";
 import { formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 export interface ITransaction {
   id: string;
@@ -35,12 +36,13 @@ function BalanceTab({
   transactions,
   onCreditGiven,
 }: IBalanceTabProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const columns: ISortableColumn<ITransaction>[] = [
     {
       id: "tokens",
-      header: `${currencyName} Given`,
+      header: t("currencyNameGiven", "{{currencyName}} Given", { currencyName }),
       render: (transaction) => transaction.value,
       sortValue: (transaction) => transaction.value,
       isNumeric: true,
@@ -68,7 +70,7 @@ function BalanceTab({
   return (
     <Box>
       <Button colorScheme="blue" borderRadius={0} mb={4} onClick={onOpen}>
-        Give {currencyName}
+        {t("giveCurrencyName", "Give {{currencyName}}", { currencyName })}
       </Button>
       <GiveCreditModal
         baseId={baseId}
@@ -79,7 +81,7 @@ function BalanceTab({
         onDone={onCreditGiven}
       />
       <Text fontSize="xl" color="gray.500" mb={4}>
-        Current balance:{" "}
+        {t("currentBalance", "Current balance:")}{" "}
         <Text as="span" color="red.500" fontWeight="bold">
           {balance}
         </Text>{" "}

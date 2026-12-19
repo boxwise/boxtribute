@@ -10,6 +10,8 @@ import { IProductWithSizeRangeData } from "./BoxReconciliationView";
 import SelectField, { IDropdownOption } from "components/Form/SelectField";
 import { ShipmentDetailWithAutomatchProduct } from "queries/types";
 import { NumberField } from "@boxtribute/shared-components";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export interface ICategoryData {
   name: string;
@@ -31,7 +33,8 @@ export const MatchProductsFormDataSchema = z.object({
     .object(
       { label: z.string(), value: z.string() },
       {
-        error: (issue) => (issue.input === undefined ? "Save Product as ..." : undefined),
+        error: (issue) =>
+          issue.input === undefined ? i18next.t("saveProductAs", "Save Product as ...") : undefined,
       },
     )
     .optional(),
@@ -39,7 +42,8 @@ export const MatchProductsFormDataSchema = z.object({
     .object(
       { label: z.string(), value: z.string() },
       {
-        error: (issue) => (issue.input === undefined ? "Save Size as ..." : undefined),
+        error: (issue) =>
+          issue.input === undefined ? i18next.t("saveSizeAs", "Save Size as ...") : undefined,
       },
     )
     .optional(),
@@ -65,6 +69,7 @@ export function MatchProductsForm({
   onSubmitMatchProductsForm,
   onBoxUndelivered,
 }: IMatchProductsFormProps) {
+  const { t } = useTranslation();
   // react-hook-form
   const {
     handleSubmit,
@@ -130,7 +135,7 @@ export function MatchProductsForm({
       <Flex direction="column" gap="4" alignItems="stretch">
         <Box>
           <Text fontSize={16} fontWeight="bold">
-            Sender Product & Gender:{" "}
+            {t("senderProductGender", "Sender Product & Gender:")}{" "}
           </Text>
           <Text
             fontSize={16}
@@ -150,8 +155,8 @@ export function MatchProductsForm({
             showError={false}
             showLabel={false}
             fieldId="productId"
-            fieldLabel="Product"
-            placeholder="Save Product As..."
+            fieldLabel={t("product", "Product")}
+            placeholder={t("saveProductAs2", "Save Product As...")}
             options={productsForDropdownGroups}
             errors={errors}
             control={control}
@@ -163,7 +168,7 @@ export function MatchProductsForm({
         </Flex>
         <Box>
           <Text fontSize={16} fontWeight="bold">
-            Sender Size:{" "}
+            {t("senderSize", "Sender Size:")}{" "}
           </Text>
           <Text
             fontSize={16}
@@ -180,8 +185,8 @@ export function MatchProductsForm({
             showError={false}
             showLabel={false}
             fieldId="sizeId"
-            fieldLabel="Size"
-            placeholder="Save Size As..."
+            fieldLabel={t("size", "Size")}
+            placeholder={t("saveSizeAs2", "Save Size As...")}
             options={sizesOptionsForCurrentProduct}
             errors={errors}
             control={control}
@@ -195,7 +200,7 @@ export function MatchProductsForm({
           <Wrap alignItems="center">
             <WrapItem alignItems="center">
               <Text fontSize={16} fontWeight="bold">
-                Items:{" "}
+                {t("items3", "Items:")}{" "}
               </Text>
             </WrapItem>
             <WrapItem alignItems="center">
@@ -203,7 +208,7 @@ export function MatchProductsForm({
                 showError={false}
                 showLabel={false}
                 fieldId="numberOfItems"
-                fieldLabel="Items"
+                fieldLabel={t("items", "Items")}
                 errors={errors}
                 control={control}
               />
@@ -220,7 +225,7 @@ export function MatchProductsForm({
             color="white"
             isDisabled={isSubmitting || loading}
           >
-            Confirm Delivered Items
+            {t("confirmDeliveredItems", "Confirm Delivered Items")}
           </Button>
           <Button
             isLoading={isSubmitting || loading}
@@ -232,7 +237,7 @@ export function MatchProductsForm({
             color="white"
             data-testid="NoDeliveryButton"
           >
-            No Delivery
+            {t("noDelivery2", "No Delivery")}
           </Button>
         </Flex>
       </Flex>

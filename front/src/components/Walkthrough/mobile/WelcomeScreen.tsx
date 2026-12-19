@@ -3,11 +3,13 @@ import { useAtomValue } from "jotai";
 import BoxtributeLogo from "components/HeaderMenu/BoxtributeLogo";
 import { organisationAtom } from "stores/globalPreferenceStore";
 import { useMobileWalkthrough } from "./MobileWalkthroughContext";
+import { useTranslation } from "react-i18next";
 
 function WelcomeScreen() {
+  const { t } = useTranslation();
   const { step, startTour, closeWalkthrough } = useMobileWalkthrough();
   const organisation = useAtomValue(organisationAtom);
-  const orgName = organisation?.name ?? "your organisation";
+  const orgName = organisation?.name ?? t("yourOrganisation", "your organisation");
 
   if (step !== "welcome") return null;
 
@@ -29,13 +31,16 @@ function WelcomeScreen() {
 
       {/* Title */}
       <Text fontSize="2xl" fontWeight="bold" textAlign="center" mb={4}>
-        Welcome to Boxtribute!
+        {t("welcomeToBoxtribute", "Welcome to Boxtribute!")}
       </Text>
 
       {/* Body */}
       <Text textAlign="center" color="gray.700" lineHeight="tall">
-        You&apos;re now part of {orgName}&apos;s workspace. Let&apos;s take a quick tour so you know
-        where everything is. It takes less than a minute!
+        {t(
+          "youreNowPartOfOrgNameSWorkspaceLetsTakeA",
+          "You're now part of {{orgName}}'s workspace. Let's take a quick tour so you know where everything is. It takes less than a minute!",
+          { orgName },
+        )}
       </Text>
 
       {/* Spacer */}
@@ -51,7 +56,7 @@ function WelcomeScreen() {
         mb={4}
         data-testid="mobile-walkthrough-start"
       >
-        Start
+        {t("start", "Start")}
       </Button>
       <Button
         id="mobile-walkthrough-welcome-skip"
@@ -62,7 +67,7 @@ function WelcomeScreen() {
         onClick={closeWalkthrough}
         data-testid="mobile-walkthrough-skip-welcome"
       >
-        Skip walkthrough
+        {t("skipWalkthrough", "Skip walkthrough")}
       </Button>
     </Box>
   );

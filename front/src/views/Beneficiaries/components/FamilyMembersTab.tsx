@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { TagsCell } from "views/Boxes/components/TableCells";
 import SortableTable, { ISortableColumn } from "./SortableTable";
 import { formatAge, formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 export interface IFamilyMember {
   id: string;
@@ -26,6 +27,7 @@ interface IFamilyMembersTabProps {
 }
 
 function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFamilyMembersTabProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // Family heads are highlighted
@@ -76,7 +78,7 @@ function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFami
     },
     {
       id: "lastModifiedOn",
-      header: "Last modified on",
+      header: t("lastModifiedOn2", "Last modified on"),
       render: (member) => formatDisplayDate(member.lastModifiedOn),
       sortValue: (member) => member.lastModifiedOn,
     },

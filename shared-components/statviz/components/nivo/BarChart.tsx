@@ -9,6 +9,7 @@ import {
 } from "../../../utils/theme";
 import { percent } from "../../utils/chart";
 import { colorIsBright } from "../../../utils/helpers";
+import { useTranslation } from "react-i18next";
 
 export interface IBarChart {
   width: string;
@@ -31,6 +32,7 @@ export interface IBarChart {
 const MIN_WIDTH = 500;
 
 export default function BarChart(barChart: IBarChart) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -173,7 +175,13 @@ export default function BarChart(barChart: IBarChart) {
           legends={legend}
           role="application"
           ariaLabel={barChart.ariaLabel}
-          barAriaLabel={(e) => `${e.id}: ${e.formattedValue} in country: ${e.indexValue}`}
+          barAriaLabel={(e) =>
+            t(
+              "idFormattedValueInCountryIndexValue",
+              "{{id}}: {{formattedValue}} in country: {{indexValue}}",
+              { id: e.id, formattedValue: e.formattedValue, indexValue: e.indexValue },
+            )
+          }
         />
       </div>
     </div>

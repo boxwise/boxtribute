@@ -9,6 +9,7 @@ import { z } from "zod";
 import { ILocationData } from "./BoxReconciliationView";
 import { useAtomValue } from "jotai";
 import { reconciliationReceiveLocationAtom } from "stores/globalCacheStore";
+import { useTranslation } from "react-i18next";
 
 // Definitions for form validation with zod
 
@@ -39,6 +40,7 @@ export function ReceiveLocationForm({
   onLocationSpecified,
   onSubmitReceiveLocationForm,
 }: IReceiveLocationFormProps) {
+  const { t } = useTranslation();
   const locationsForDropdownGroups = allLocations.map((location) => ({
     label: location.name,
     value: location.id,
@@ -85,8 +87,8 @@ export function ReceiveLocationForm({
             showError={false}
             showLabel={false}
             fieldId="locationId"
-            fieldLabel="Location"
-            placeholder="Select Location"
+            fieldLabel={t("location", "Location")}
+            placeholder={t("selectLocation", "Select Location")}
             options={locationsForDropdownGroups}
             errors={errors}
             control={control}
@@ -107,7 +109,7 @@ export function ReceiveLocationForm({
             color="white"
             isDisabled={isSubmitting || locationId?.value === ""}
           >
-            Save and Move Instock
+            {t("saveAndMoveInstock", "Save and Move Instock")}
           </Button>
         </Flex>
       </Flex>

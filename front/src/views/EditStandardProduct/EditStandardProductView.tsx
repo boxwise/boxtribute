@@ -20,6 +20,7 @@ import EditStandardProductForm, {
   EditStandardProductFormOutput,
 } from "./components/EditStandardProductForm";
 import { STANDARD_PRODUCT_QUERY } from "queries/queries";
+import { useTranslation } from "react-i18next";
 
 export const StandardProductQueryErrorText =
   "Could not fetch ASSORT standard data! Please try reloading the page.";
@@ -58,6 +59,7 @@ export const EDIT_STANDARD_PRODUCT_MUTATION = graphql(
 );
 
 function EditStandardProductFormContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const requestedStandardProductId = useParams<{ standardProductId: string }>().standardProductId;
@@ -88,24 +90,36 @@ function EditStandardProductFormContainer() {
           switch (result.__typename) {
             case "Product":
               createToast({
-                message: `The ASSORT standard product was successfully edited.`,
+                message: t(
+                  "theAssortStandardProductWasSuccessfully3",
+                  "The ASSORT standard product was successfully edited.",
+                ),
               });
               navigate(`../../../`);
 
               break;
             case "InsufficientPermissionError":
               triggerError({
-                message: "You don't have permission to edit this ASSORT standard product!",
+                message: t(
+                  "youDontHavePermissionToEditThisAssort",
+                  "You don't have permission to edit this ASSORT standard product!",
+                ),
               });
               break;
             case "InvalidPriceError":
               triggerError({
-                message: "Price must be a positive integer number.",
+                message: t(
+                  "priceMustBeAPositiveIntegerNumber",
+                  "Price must be a positive integer number.",
+                ),
               });
               break;
             default:
               triggerError({
-                message: "Could not edit this ASSORT standard product! Try again?",
+                message: t(
+                  "couldNotEditThisAssortStandardProductTry",
+                  "Could not edit this ASSORT standard product! Try again?",
+                ),
               });
               break;
           }
@@ -113,11 +127,14 @@ function EditStandardProductFormContainer() {
         .catch(() => {
           // Handle network or other errors
           triggerError({
-            message: "Could not edit this ASSORT standard product! Try again?",
+            message: t(
+              "couldNotEditThisAssortStandardProductTry",
+              "Could not edit this ASSORT standard product! Try again?",
+            ),
           });
         });
     },
-    [editStandardProduct, createToast, navigate, triggerError],
+    [editStandardProduct, createToast, navigate, triggerError, t],
   );
 
   // If Apollo encountered an error (like network error), throw it
@@ -148,13 +165,17 @@ function EditStandardProductFormContainer() {
 }
 
 function EditStandardProductView() {
+  const { t } = useTranslation();
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Products" linkPath="../../../" />
+      <MobileBreadcrumbButton
+        label={t("backToManageProducts", "Back to Manage Products")}
+        linkPath="../../../"
+      />
       <Center>
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Edit Standard Product
+            {t("editStandardProduct", "Edit Standard Product")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

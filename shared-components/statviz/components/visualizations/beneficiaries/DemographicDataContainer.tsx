@@ -7,6 +7,7 @@ import DemographicFilterContainer from "./DemographicFilterContainer";
 import ErrorCard, { predefinedErrors } from "../../ErrorCard";
 import NoDataCard from "../../NoDataCard";
 import type { BeneficiaryAppliedFilters } from "../../../utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
 
 interface DemographicDataContainerProps {
   isActive: boolean;
@@ -17,6 +18,7 @@ export default function DemographicDataContainer({
   isActive,
   appliedFilters,
 }: DemographicDataContainerProps) {
+  const { t } = useTranslation();
   const { baseId } = useParams();
   const { data, loading, error } = useQuery(DEMOGRAPHIC_QUERY, {
     variables: { baseId: parseInt(baseId!, 10) },
@@ -39,7 +41,10 @@ export default function DemographicDataContainer({
     return (
       <NoDataCard
         header="Demographics"
-        message="No demographics available. Either you are a sending base or don't have birth dates registered"
+        message={t(
+          "noDemographicsAvailableEitherYouAreA",
+          "No demographics available. Either you are a sending base or don't have birth dates registered",
+        )}
       />
     );
   }

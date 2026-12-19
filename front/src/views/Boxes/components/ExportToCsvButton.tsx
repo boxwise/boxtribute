@@ -5,6 +5,8 @@ import { BoxRow } from "./types";
 import { FilterBoxInput } from "queries/types";
 import { EXPORT_BOX_ROWS_TO_CSV_QUERY } from "../BoxesView";
 import GenericExportToCsvButton from "components/ExportToCsvButton";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 interface ExportToCsvButtonProps {
   selectedBoxes: Row<BoxRow>[];
@@ -13,27 +15,103 @@ interface ExportToCsvButtonProps {
 }
 
 const HEADERS = [
-  { label: "Box Number", key: "labelIdentifier" },
-  { label: "Product", key: "product" },
-  { label: "Product Category", key: "productCategory" },
-  { label: "Gender", key: "gender" },
-  { label: "Size", key: "size" },
-  { label: "Number of items", key: "numberOfItems" },
-  { label: "State", key: "state" },
-  { label: "Location", key: "location" },
-  { label: "Tags", key: "tags" },
-  { label: "Shipment ID", key: "shipmentId" },
-  { label: "Comment", key: "comment" },
-  { label: "Age at Export", key: "age" },
-  { label: "Last Modified (UTC time)", key: "lastModified" },
-  { label: "Last Modified By", key: "lastModifiedBy" },
-  { label: "Created By", key: "createdBy" },
+  {
+    get label() {
+      return i18next.t("boxNumber", "Box Number");
+    },
+    key: "labelIdentifier",
+  },
+  {
+    get label() {
+      return i18next.t("product", "Product");
+    },
+    key: "product",
+  },
+  {
+    get label() {
+      return i18next.t("productCategory2", "Product Category");
+    },
+    key: "productCategory",
+  },
+  {
+    get label() {
+      return i18next.t("gender", "Gender");
+    },
+    key: "gender",
+  },
+  {
+    get label() {
+      return i18next.t("size", "Size");
+    },
+    key: "size",
+  },
+  {
+    get label() {
+      return i18next.t("numberOfItems", "Number of items");
+    },
+    key: "numberOfItems",
+  },
+  {
+    get label() {
+      return i18next.t("state", "State");
+    },
+    key: "state",
+  },
+  {
+    get label() {
+      return i18next.t("location", "Location");
+    },
+    key: "location",
+  },
+  {
+    get label() {
+      return i18next.t("tags", "Tags");
+    },
+    key: "tags",
+  },
+  {
+    get label() {
+      return i18next.t("shipmentId", "Shipment ID");
+    },
+    key: "shipmentId",
+  },
+  {
+    get label() {
+      return i18next.t("comment", "Comment");
+    },
+    key: "comment",
+  },
+  {
+    get label() {
+      return i18next.t("ageAtExport", "Age at Export");
+    },
+    key: "age",
+  },
+  {
+    get label() {
+      return i18next.t("lastModifiedUtcTime", "Last Modified (UTC time)");
+    },
+    key: "lastModified",
+  },
+  {
+    get label() {
+      return i18next.t("lastModifiedBy", "Last Modified By");
+    },
+    key: "lastModifiedBy",
+  },
+  {
+    get label() {
+      return i18next.t("createdBy", "Created By");
+    },
+    key: "createdBy",
+  },
 ];
 
 const ExportToCsvButton: React.FC<ExportToCsvButtonProps> = ({
   selectedBoxes,
   selectAllExport,
 }) => {
+  const { t } = useTranslation();
   const filename = `Stock_${new Date().toJSON().slice(0, 10)}_${new Date().valueOf()}`;
 
   const data = useMemo(
@@ -70,8 +148,11 @@ const ExportToCsvButton: React.FC<ExportToCsvButtonProps> = ({
           field: "exportBoxRowsToCsv",
         }
       }
-      emptyMessage="Please select a box for export"
-      errorMessage="Could not export the boxes. Please try again."
+      emptyMessage={t("pleaseSelectABoxForExport", "Please select a box for export")}
+      errorMessage={t(
+        "couldNotExportTheBoxesPleaseTryAgain",
+        "Could not export the boxes. Please try again.",
+      )}
     />
   );
 };

@@ -9,6 +9,7 @@ import { Box, Button, VStack } from "@chakra-ui/react";
 import { Select } from "chakra-react-select";
 import { IDropdownOption } from "components/Form/SelectField";
 import { colorIsBright } from "@boxtribute/shared-components/utils/helpers";
+import { useTranslation } from "react-i18next";
 
 interface RemoveTagsButtonProps {
   onRemoveTags: (tagIds: string[]) => void;
@@ -23,6 +24,7 @@ const RemoveTagsButton: React.FC<RemoveTagsButtonProps> = ({
   allTagOptions,
   currentTagOptions,
 }) => {
+  const { t } = useTranslation();
   const { createToast } = useNotification();
 
   const [isInputOpen, setIsInputOpen] = useState(false);
@@ -40,7 +42,7 @@ const RemoveTagsButton: React.FC<RemoveTagsButtonProps> = ({
     if (selectedBoxes.length === 0) {
       createToast({
         type: "warning",
-        message: `Please select a box to remove tags`,
+        message: t("pleaseSelectABoxToRemoveTags", "Please select a box to remove tags"),
       });
     }
     if (selectedBoxes.length !== 0) {
@@ -71,14 +73,14 @@ const RemoveTagsButton: React.FC<RemoveTagsButtonProps> = ({
           variant="ghost"
           data-testid="remove-tags-button"
         >
-          Remove Tags
+          {t("removeTags", "Remove Tags")}
         </Button>
       </Box>
       {isInputOpen && (
         <>
           <Box maxWidth={230} data-testid="remove-tags-select-container">
             <Select
-              placeholder="Type to find tags"
+              placeholder={t("typeToFindTags", "Type to find tags")}
               isSearchable
               tagVariant="outline"
               tagColorScheme="black"
@@ -110,7 +112,7 @@ const RemoveTagsButton: React.FC<RemoveTagsButtonProps> = ({
               onClick={handleConfirmRemoveTags}
               data-testid="apply-remove-tags-button"
             >
-              Apply
+              {t("apply", "Apply")}
             </Button>
           </Box>
         </>

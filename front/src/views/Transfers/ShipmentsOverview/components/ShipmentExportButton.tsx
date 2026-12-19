@@ -17,6 +17,7 @@ import { RiFileDownloadLine } from "react-icons/ri";
 import { CSVLink } from "react-csv";
 import { SHIPMENT_DATA_FOR_EXPORT_QUERY } from "queries/queries";
 import { useNotification } from "hooks/useNotification";
+import { useTranslation, Trans } from "react-i18next";
 
 // Workaround for Chakra UI issue #5896
 const PopoverTrigger: React.FC<{ children: React.ReactNode }> = OrigPopoverTrigger;
@@ -84,6 +85,7 @@ interface ShipmentExportButtonProps {
 }
 
 const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRowData }) => {
+  const { t } = useTranslation();
   const [includeReceiving, setIncludeReceiving] = useState(true);
   const [includeSending, setIncludeSending] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
@@ -111,7 +113,10 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
       if (error) {
         createToast({
           type: "error",
-          message: "Failed to fetch shipment data. Please try again.",
+          message: t(
+            "failedToFetchShipmentDataPleaseTryAgain",
+            "Failed to fetch shipment data. Please try again.",
+          ),
         });
         return;
       }
@@ -230,7 +235,7 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
         if (flattenedData.length === 0) {
           createToast({
             type: "warning",
-            message: "No shipments to export.",
+            message: t("noShipmentsToExport", "No shipments to export."),
           });
         } else {
           // Set the CSV data which will trigger the useEffect to download
@@ -242,7 +247,10 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
       console.error(err);
       createToast({
         type: "error",
-        message: "An error occurred while exporting shipments. Please try again.",
+        message: t(
+          "anErrorOccurredWhileExportingShipments",
+          "An error occurred while exporting shipments. Please try again.",
+        ),
       });
     } finally {
       setIsExporting(false);
@@ -263,7 +271,7 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
             data-testid="export-csv-button"
             isDisabled={filteredRowData.length === 0}
           >
-            Export CSV
+            {t("exportCsv", "Export CSV")}
           </Button>
         </PopoverTrigger>
         <PopoverContent data-testid="export-popover-content">
@@ -272,23 +280,25 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
           <PopoverBody>
             <Stack spacing={3}>
               <Text>
-                Include the following shipments
-                <br />
-                (filters apply):
+                <Trans i18nKey="includeTheFollowingShipmentsfiltersApply">
+                  Include the following shipments
+                  <br />
+                  (filters apply):
+                </Trans>
               </Text>
               <Checkbox
                 isChecked={includeReceiving}
                 onChange={(e) => setIncludeReceiving(e.target.checked)}
                 data-testid="receiving-checkbox"
               >
-                Receiving
+                {t("receiving", "Receiving")}
               </Checkbox>
               <Checkbox
                 isChecked={includeSending}
                 onChange={(e) => setIncludeSending(e.target.checked)}
                 data-testid="sending-checkbox"
               >
-                Sending
+                {t("sending", "Sending")}
               </Checkbox>
               <Button
                 colorScheme="blue"
@@ -299,10 +309,10 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
                 {isExporting ? (
                   <>
                     <Spinner size="sm" mr={2} />
-                    Exporting...
+                    {t("exporting", "Exporting...")}
                   </>
                 ) : (
-                  "Export"
+                  t("export", "Export")
                 )}
               </Button>
             </Stack>
@@ -314,41 +324,47 @@ const ShipmentExportButton: React.FC<ShipmentExportButtonProps> = ({ filteredRow
         data={csvData}
         filename={filename}
         headers={[
-          { label: "Direction", key: "direction" },
-          { label: "Shipment ID", key: "shipmentId" },
-          { label: "Shipment Label", key: "shipmentLabelIdentifier" },
-          { label: "Shipment State", key: "shipmentState" },
-          { label: "Transfer Agreement ID", key: "transferAgreementId" },
-          { label: "Source Base ID", key: "sourceBaseId" },
-          { label: "Source Base Name", key: "sourceBaseName" },
-          { label: "Target Base ID", key: "targetBaseId" },
-          { label: "Target Base Name", key: "targetBaseName" },
-          { label: "Box Label", key: "boxLabelIdentifier" },
-          { label: "Source Product", key: "sourceProductName" },
-          { label: "Target Product", key: "targetProductName" },
-          { label: "Source Size", key: "sourceSizeName" },
-          { label: "Target Size", key: "targetSizeName" },
-          { label: "Source Location", key: "sourceLocationName" },
-          { label: "Source Quantity", key: "sourceQuantity" },
-          { label: "Target Quantity", key: "targetQuantity" },
-          { label: "Detail created on", key: "createdOn" },
-          { label: "Detail created by", key: "createdByName" },
-          { label: "Detail removed on", key: "removedOn" },
-          { label: "Detail removed by", key: "removedByName" },
-          { label: "Detail lost on", key: "lostOn" },
-          { label: "Detail lost by", key: "lostByName" },
-          { label: "Detail received on", key: "receivedOn" },
-          { label: "Detail received by", key: "receivedByName" },
-          { label: "Shipment started on", key: "startedOn" },
-          { label: "Shipment started by", key: "startedByName" },
-          { label: "Shipment sent on", key: "sentOn" },
-          { label: "Shipment sent by", key: "sentByName" },
-          { label: "Shipment receiving started on", key: "receivingStartedOn" },
-          { label: "Shipment receiving started by", key: "receivingStartedByName" },
-          { label: "Shipment completed on", key: "completedOn" },
-          { label: "Shipment completed by", key: "completedByName" },
-          { label: "Shipment canceled on", key: "canceledOn" },
-          { label: "Shipment canceled by", key: "canceledByName" },
+          { label: t("direction", "Direction"), key: "direction" },
+          { label: t("shipmentId", "Shipment ID"), key: "shipmentId" },
+          { label: t("shipmentLabel", "Shipment Label"), key: "shipmentLabelIdentifier" },
+          { label: t("shipmentState", "Shipment State"), key: "shipmentState" },
+          { label: t("transferAgreementId", "Transfer Agreement ID"), key: "transferAgreementId" },
+          { label: t("sourceBaseId", "Source Base ID"), key: "sourceBaseId" },
+          { label: t("sourceBaseName", "Source Base Name"), key: "sourceBaseName" },
+          { label: t("targetBaseId", "Target Base ID"), key: "targetBaseId" },
+          { label: t("targetBaseName", "Target Base Name"), key: "targetBaseName" },
+          { label: t("boxLabel", "Box Label"), key: "boxLabelIdentifier" },
+          { label: t("sourceProduct", "Source Product"), key: "sourceProductName" },
+          { label: t("targetProduct", "Target Product"), key: "targetProductName" },
+          { label: t("sourceSize", "Source Size"), key: "sourceSizeName" },
+          { label: t("targetSize", "Target Size"), key: "targetSizeName" },
+          { label: t("sourceLocation", "Source Location"), key: "sourceLocationName" },
+          { label: t("sourceQuantity", "Source Quantity"), key: "sourceQuantity" },
+          { label: t("targetQuantity", "Target Quantity"), key: "targetQuantity" },
+          { label: t("detailCreatedOn", "Detail created on"), key: "createdOn" },
+          { label: t("detailCreatedBy", "Detail created by"), key: "createdByName" },
+          { label: t("detailRemovedOn", "Detail removed on"), key: "removedOn" },
+          { label: t("detailRemovedBy", "Detail removed by"), key: "removedByName" },
+          { label: t("detailLostOn", "Detail lost on"), key: "lostOn" },
+          { label: t("detailLostBy", "Detail lost by"), key: "lostByName" },
+          { label: t("detailReceivedOn", "Detail received on"), key: "receivedOn" },
+          { label: t("detailReceivedBy", "Detail received by"), key: "receivedByName" },
+          { label: t("shipmentStartedOn", "Shipment started on"), key: "startedOn" },
+          { label: t("shipmentStartedBy", "Shipment started by"), key: "startedByName" },
+          { label: t("shipmentSentOn", "Shipment sent on"), key: "sentOn" },
+          { label: t("shipmentSentBy", "Shipment sent by"), key: "sentByName" },
+          {
+            label: t("shipmentReceivingStartedOn", "Shipment receiving started on"),
+            key: "receivingStartedOn",
+          },
+          {
+            label: t("shipmentReceivingStartedBy", "Shipment receiving started by"),
+            key: "receivingStartedByName",
+          },
+          { label: t("shipmentCompletedOn", "Shipment completed on"), key: "completedOn" },
+          { label: t("shipmentCompletedBy", "Shipment completed by"), key: "completedByName" },
+          { label: t("shipmentCanceledOn", "Shipment canceled on"), key: "canceledOn" },
+          { label: t("shipmentCanceledBy", "Shipment canceled by"), key: "canceledByName" },
         ]}
         style={{ display: "none" }}
       />

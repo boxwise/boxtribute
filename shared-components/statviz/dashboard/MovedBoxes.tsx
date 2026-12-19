@@ -30,6 +30,7 @@ import {
   type BoxesOrItemsCount,
 } from "../utils/dashboardFilters";
 import DashboardFilterChips from "./DashboardFilterChips";
+import { useTranslation } from "react-i18next";
 
 interface MovedBoxesProps {
   isActive: boolean;
@@ -39,6 +40,7 @@ interface MovedBoxesProps {
 }
 
 export default function MovedBoxes({ isActive, products, categories, tags }: MovedBoxesProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [availableTargets, setAvailableTargets] = useState<ITargetOption[]>([]);
 
@@ -90,7 +92,7 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
         ? [
             {
               key: "date-from",
-              label: `From: ${appliedFilters.dateFrom}`,
+              label: t("fromDateFrom", "From: {{dateFrom}}", { dateFrom: appliedFilters.dateFrom }),
               onRemove: () =>
                 handleApplyFilters({ ...appliedFilters, dateFrom: defaultFilters.dateFrom }),
             },
@@ -100,7 +102,7 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
         ? [
             {
               key: "date-to",
-              label: `To: ${appliedFilters.dateTo}`,
+              label: t("toDateTo", "To: {{dateTo}}", { dateTo: appliedFilters.dateTo }),
               onRemove: () =>
                 handleApplyFilters({ ...appliedFilters, dateTo: defaultFilters.dateTo }),
             },
@@ -162,7 +164,7 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
           }),
       })),
     ],
-    [appliedFilters, defaultFilters.dateFrom, defaultFilters.dateTo, handleApplyFilters],
+    [appliedFilters, defaultFilters.dateFrom, defaultFilters.dateTo, handleApplyFilters, t],
   );
 
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -171,7 +173,7 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
     <AccordionItem id="dashboard-section-movement" bg="#f4f4f5">
       <AccordionButton _hover={{ bg: "#f4f4f5" }} padding="15px 10px">
         <Box as="span" flex="1" textAlign="left">
-          <Heading size="md">Movement History</Heading>
+          <Heading size="md">{t("movementHistory", "Movement History")}</Heading>
         </Box>
         <AccordionIcon />
       </AccordionButton>
@@ -191,8 +193,8 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
                 bg="white"
                 width="140px"
               >
-                <option value="out">Outgoing</option>
-                <option value="in">Incoming</option>
+                <option value="out">{t("outgoing", "Outgoing")}</option>
+                <option value="in">{t("incoming", "Incoming")}</option>
               </Select>
               <Select
                 size="md"
@@ -201,11 +203,11 @@ export default function MovedBoxes({ isActive, products, categories, tags }: Mov
                 bg="white"
                 width="120px"
               >
-                <option value="boxesCount">Boxes</option>
-                <option value="itemsCount">Items</option>
+                <option value="boxesCount">{t("boxes", "Boxes")}</option>
+                <option value="itemsCount">{t("items", "Items")}</option>
               </Select>
               <FilterPanel
-                label="Movement Filters"
+                label={t("movementFilters", "Movement Filters")}
                 isOpen={isOpen}
                 onOpen={onOpen}
                 onClose={onClose}

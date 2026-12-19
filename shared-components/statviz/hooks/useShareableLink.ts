@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { graphql } from "../../../graphql/graphql";
 import { useNotification } from "../../../front/src/hooks/useNotification";
 import { useMutation } from "@apollo/client";
+import i18next from "../../utils/i18n";
 
 const BASE_PUBLIC_LINK_SHARING_URL = import.meta.env.FRONT_PUBLIC_URL;
 
@@ -72,12 +73,12 @@ export default function useShareableLink({
       } catch (error) {
         createToast({
           type: "error",
-          message: "Failed to copy to clipboard.",
+          message: i18next.t("failedToCopyToClipboard", "Failed to copy to clipboard."),
         });
       }
       createToast({
         type: "success",
-        message: "Link copied to clipboard!",
+        message: i18next.t("linkCopiedToClipboard", "Link copied to clipboard!"),
       });
     },
     [createToast, shareableLinkURL],
@@ -102,7 +103,10 @@ export default function useShareableLink({
           // TODO: Use triggerError and move it to shared-components?
           createToast({
             type: "error",
-            message: "An error has occurred. Try again later, or contact us.",
+            message: i18next.t(
+              "anErrorHasOccurredTryAgainLaterOrContact",
+              "An error has occurred. Try again later, or contact us.",
+            ),
           });
         }
       }),

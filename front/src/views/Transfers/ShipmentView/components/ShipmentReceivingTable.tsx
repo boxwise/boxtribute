@@ -21,6 +21,7 @@ import { BsFillChatDotsFill, BsFillCheckCircleFill } from "react-icons/bs";
 
 import { Column, useTable, useSortBy } from "react-table";
 import { TriangleDownIcon, TriangleUpIcon, ArrowUpDownIcon } from "@chakra-ui/icons";
+import { useTranslation } from "react-i18next";
 
 interface IShipmentReceivingTablePros {
   columns: Array<Column<any>>;
@@ -33,6 +34,7 @@ function ShipmentReceivingTable({
   data: tableData,
   onReconciliationBox,
 }: IShipmentReceivingTablePros) {
+  const { t } = useTranslation();
   const tableInstance = useTable(
     {
       columns,
@@ -75,13 +77,21 @@ function ShipmentReceivingTable({
                           <IconButton
                             size="xs"
                             background="inherit"
-                            aria-label={`Toggle SortBy for '${column.render("Header")}'`}
+                            aria-label={t(
+                              "toggleSortbyForRender",
+                              "Toggle SortBy for '{{render}}'",
+                              { render: column.render("Header") },
+                            )}
                             icon={
                               column.isSorted ? (
                                 column.isSortedDesc ? (
-                                  <TriangleDownIcon aria-label="sorted descending" />
+                                  <TriangleDownIcon
+                                    aria-label={t("sortedDescending", "sorted descending")}
+                                  />
                                 ) : (
-                                  <TriangleUpIcon aria-label="sorted ascending" />
+                                  <TriangleUpIcon
+                                    aria-label={t("sortedAscending", "sorted ascending")}
+                                  />
                                 )
                               ) : (
                                 <ArrowUpDownIcon />
@@ -143,7 +153,10 @@ function ShipmentReceivingTable({
                               <Text fontSize={16}>{row.cells[0].row.original.product}</Text>
                             </WrapItem>
                             <WrapItem>
-                              <Text fontSize={12}>({row.cells[0].row.original.items}x)</Text>
+                              <Text fontSize={12}>
+                                ({row.cells[0].row.original.items}
+                                {t("x", "x)")}
+                              </Text>
                             </WrapItem>
                             {row.cells[0].row.original.autoMatchingTargetProduct && (
                               <WrapItem>
@@ -155,7 +168,7 @@ function ShipmentReceivingTable({
                       </Flex>
                       <Flex alignContent="space-around">
                         <Box p={1} color="gray.500">
-                          SIZE: {row.cells[0].row.original.size}
+                          {t("size3", "SIZE: {{size}}", { size: row.cells[0].row.original.size })}
                         </Box>
                         <Spacer />
                         <Box

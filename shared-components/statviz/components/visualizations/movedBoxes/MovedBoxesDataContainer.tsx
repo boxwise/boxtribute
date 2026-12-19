@@ -11,6 +11,7 @@ import type {
   MovementAppliedFilters,
   MovementDirection,
 } from "../../../utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
 
 interface MovedBoxesDataContainerProps {
   isActive: boolean;
@@ -30,6 +31,7 @@ export default function MovedBoxesDataContainer({
   direction,
   onTargetsAvailable,
 }: MovedBoxesDataContainerProps) {
+  const { t } = useTranslation();
   const { baseId } = useParams();
   const { data, loading, error } = useQuery(MOVED_BOXES_QUERY, {
     variables: { baseId: parseInt(baseId!, 10) },
@@ -53,7 +55,13 @@ export default function MovedBoxesDataContainer({
     return null;
   }
   if (error) {
-    return <Box>An unexpected error happened {error.message}</Box>;
+    return (
+      <Box>
+        {t("anUnexpectedErrorHappenedMessage", "An unexpected error happened {{message}}", {
+          message: error.message,
+        })}
+      </Box>
+    );
   }
   if (loading) {
     return <Spinner />;

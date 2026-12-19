@@ -12,6 +12,7 @@ import {
 } from "stores/globalPreferenceStore";
 import { JWT_AVAILABLE_BASES, JWT_ROLE } from "utils/constants";
 import { useAuthorization } from "./useAuthorization";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const useLoadAndSetGlobalPreferences = () => {
   const { user } = useAuth0();
@@ -34,7 +35,7 @@ export const useLoadAndSetGlobalPreferences = () => {
 
   // validate if base Ids are set in auth0 id token
   if (!user || (!isGod && !user[JWT_AVAILABLE_BASES]?.length))
-    setError("You do not have access to any bases.");
+    setError(i18next.t("youDoNotHaveAccessToAnyBases", "You do not have access to any bases."));
 
   const [
     runOrganisationAndBasesQuery,
@@ -75,7 +76,12 @@ export const useLoadAndSetGlobalPreferences = () => {
             setSelectedBase({ id: urlBaseId });
           }
         } else {
-          setError("The requested base is not available to you.");
+          setError(
+            i18next.t(
+              "theRequestedBaseIsNotAvailableToYou",
+              "The requested base is not available to you.",
+            ),
+          );
         }
       }
     }
@@ -112,12 +118,17 @@ export const useLoadAndSetGlobalPreferences = () => {
             setOrganisation(matchingBase.organisation);
           } else {
             // this error is set if the requested base is not part of the available bases
-            setError("The requested base is not available to you.");
+            setError(
+              i18next.t(
+                "theRequestedBaseIsNotAvailableToYou",
+                "The requested base is not available to you.",
+              ),
+            );
           }
         }
       } else {
         // this error is set if the bases query returned an empty array for bases
-        setError("There are no available bases.");
+        setError(i18next.t("thereAreNoAvailableBases", "There are no available bases."));
       }
     }
   }, [

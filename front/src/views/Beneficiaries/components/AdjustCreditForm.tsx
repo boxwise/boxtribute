@@ -22,6 +22,7 @@ import {
   IGiveCreditRecipient,
   givesCredit,
 } from "./adjustCreditFormUtils";
+import { useTranslation } from "react-i18next";
 
 interface IAdjustCreditFormProps {
   title: string;
@@ -46,6 +47,7 @@ function AdjustCreditForm({
   hasOutline = true,
   onSubmit,
 }: IAdjustCreditFormProps) {
+  const { t } = useTranslation();
   const {
     register,
     control,
@@ -80,14 +82,14 @@ function AdjustCreditForm({
         noValidate
       >
         <FormControl mb={4}>
-          <FormLabel htmlFor="families">Families</FormLabel>
+          <FormLabel htmlFor="families">{t("families", "Families")}</FormLabel>
           {typeof families === "string" ? (
             <Input id="families" {...inputStyle} value={families} isReadOnly />
           ) : (
             <Box
               id="families"
               role="list"
-              aria-label="Families"
+              aria-label={t("families", "Families")}
               {...inputStyle}
               p={2}
               maxH="200px"
@@ -110,19 +112,26 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerFamily"
             fieldId="creditPerFamily"
-            fieldLabel={`Give ${currencyName} per family`}
+            fieldLabel={t("giveCurrencyNamePerFamily", "Give {{currencyName}} per family", {
+              currencyName,
+            })}
             errors={errors}
             control={control}
           />
         </Box>
         <Checkbox mb={4} {...register("treatBeneficiaryWithoutDobAsAdult")}>
-          Treat beneficiaries without date of birth the same as adults
+          {t(
+            "treatBeneficiariesWithoutDateOfBirthThe",
+            "Treat beneficiaries without date of birth the same as adults",
+          )}
         </Checkbox>
         <Box mb={4}>
           <NumberField
             id="creditPerAdult"
             fieldId="creditPerAdult"
-            fieldLabel={`Give ${currencyName} per adult`}
+            fieldLabel={t("giveCurrencyNamePerAdult", "Give {{currencyName}} per adult", {
+              currencyName,
+            })}
             errors={errors}
             control={control}
           />
@@ -131,14 +140,16 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerChild"
             fieldId="creditPerChild"
-            fieldLabel={`Give ${currencyName} per child`}
+            fieldLabel={t("giveCurrencyNamePerChild", "Give {{currencyName}} per child", {
+              currencyName,
+            })}
             errors={errors}
             control={control}
           />
         </Box>
         <Divider borderColor="black" mb={4} />
         <FormControl mb={6}>
-          <FormLabel htmlFor="description">Description</FormLabel>
+          <FormLabel htmlFor="description">{t("description", "Description")}</FormLabel>
           <Input id="description" {...inputStyle} {...register("description")} />
         </FormControl>
         <Button
@@ -149,7 +160,7 @@ function AdjustCreditForm({
           isDisabled={!givesCredit({ creditPerFamily, creditPerAdult, creditPerChild })}
           w="full"
         >
-          Save
+          {t("save", "Save")}
         </Button>
       </form>
     </Box>

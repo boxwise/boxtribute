@@ -40,6 +40,7 @@ import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import { ProductsFilter } from "./ProductsFilter";
 import { ProductsFilterChips } from "./ProductsFilterChips";
+import { useTranslation } from "react-i18next";
 
 type ProductTableProps = {
   tableConfig: IUseTableConfigReturnType;
@@ -60,6 +61,7 @@ function ProductsTable({
   genderOptions,
   sizeRangeOptions,
 }: ProductTableProps) {
+  const { t } = useTranslation();
   const [showOnlyAssort, setShowOnlyAssort] = useState(false);
 
   const filteredData = useMemo(
@@ -154,7 +156,7 @@ function ProductsTable({
       >
         <Link to="create">
           <Button leftIcon={<AddIcon />} mb={2} borderRadius="0">
-            Add New Product
+            {t("addNewProduct", "Add New Product")}
           </Button>
         </Link>
         <Flex wrap="wrap" mb={2} ml={{ md: "auto" }} gap={2} alignItems="center">
@@ -167,10 +169,10 @@ function ProductsTable({
             />
             <FormLabel htmlFor="show-only-assort" mb={0} whiteSpace="nowrap" fontWeight="normal">
               <Box as="span" display={{ base: "none", md: "inline" }}>
-                Show only ASSORT products
+                {t("showOnlyAssortProducts", "Show only ASSORT products")}
               </Box>
               <Box as="span" display={{ base: "inline", md: "none" }}>
-                Only ASSORT
+                {t("onlyAssort", "Only ASSORT")}
               </Box>
             </FormLabel>
           </FormControl>

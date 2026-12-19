@@ -6,6 +6,7 @@ import {
   IGiveCreditRecipient,
 } from "./adjustCreditFormUtils";
 import { useAdjustCredit } from "../hooks/useAdjustCredit";
+import { useTranslation } from "react-i18next";
 
 interface IGiveCreditModalProps {
   baseId: string;
@@ -27,6 +28,7 @@ function GiveCreditModal({
   onClose,
   onDone,
 }: IGiveCreditModalProps) {
+  const { t } = useTranslation();
   const { give, isLoading } = useAdjustCredit(baseId, currencyName);
 
   const handleSubmit = async (values: IAdjustCreditFormData) => {
@@ -47,7 +49,7 @@ function GiveCreditModal({
         <ModalCloseButton />
         <ModalBody p={6}>
           <AdjustCreditForm
-            title={`Give ${currencyName}`}
+            title={t("giveCurrencyName", "Give {{currencyName}}", { currencyName })}
             currencyName={currencyName}
             families={recipients}
             initialValues={EMPTY_ADJUST_CREDIT_FORM_VALUES}

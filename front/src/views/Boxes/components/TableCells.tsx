@@ -4,6 +4,7 @@ import { Style } from "victory";
 import { RiQrCodeLine } from "react-icons/ri";
 
 import { colorIsBright } from "utils/helpers";
+import { useTranslation } from "react-i18next";
 
 export function StateCell({ value }: CellProps<any>) {
   let color = "inherit";
@@ -47,10 +48,11 @@ export function TagsCell({ value }: CellProps<any>) {
 }
 
 export function DaysCell({ value }: CellProps<any>) {
+  const { t } = useTranslation();
   if (value === 1) {
-    return <chakra.span>1 day</chakra.span>;
+    return <chakra.span>{t("day", "1 day")}</chakra.span>;
   }
-  return <chakra.span>{value} days</chakra.span>;
+  return <chakra.span>{t("valueDays", "{{value}} days", { value })}</chakra.span>;
 }
 
 export function QrCodeCell({ value }: CellProps<any>) {

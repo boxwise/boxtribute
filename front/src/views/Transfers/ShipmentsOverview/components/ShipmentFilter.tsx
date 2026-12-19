@@ -3,14 +3,52 @@ import { VStack, Button, Box, SimpleGrid } from "@chakra-ui/react";
 import MultiSelectFilter from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { ShipmentColumnFilter, ShipmentFilterId } from "./types";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 const shipmentStateOptions: IFilterValue[] = [
-  { label: "Preparing", value: "Preparing", urlId: "Preparing" },
-  { label: "Sent", value: "Sent", urlId: "Sent" },
-  { label: "Receiving", value: "Receiving", urlId: "Receiving" },
-  { label: "Completed", value: "Completed", urlId: "Completed" },
-  { label: "Canceled", value: "Canceled", urlId: "Canceled" },
-  { label: "Lost", value: "Lost", urlId: "Lost" },
+  {
+    get label() {
+      return i18next.t("preparing", "Preparing");
+    },
+    value: "Preparing",
+    urlId: "Preparing",
+  },
+  {
+    get label() {
+      return i18next.t("sent", "Sent");
+    },
+    value: "Sent",
+    urlId: "Sent",
+  },
+  {
+    get label() {
+      return i18next.t("receiving", "Receiving");
+    },
+    value: "Receiving",
+    urlId: "Receiving",
+  },
+  {
+    get label() {
+      return i18next.t("completed2", "Completed");
+    },
+    value: "Completed",
+    urlId: "Completed",
+  },
+  {
+    get label() {
+      return i18next.t("canceled", "Canceled");
+    },
+    value: "Canceled",
+    urlId: "Canceled",
+  },
+  {
+    get label() {
+      return i18next.t("lost", "Lost");
+    },
+    value: "Lost",
+    urlId: "Lost",
+  },
 ];
 
 interface ShipmentFilterProps {
@@ -30,6 +68,7 @@ export function ShipmentFilter({
   sourceBaseOptions,
   targetBaseOptions,
 }: ShipmentFilterProps) {
+  const { t } = useTranslation();
   const [stagedFilters, setStagedFilters] = useState<Partial<Record<ShipmentFilterId, string[]>>>(
     {},
   );
@@ -74,7 +113,7 @@ export function ShipmentFilter({
     <VStack spacing={4} align="stretch">
       <SimpleGrid spacing={4}>
         <MultiSelectFilter
-          fieldLabel="Sent from"
+          fieldLabel={t("sentFrom", "Sent from")}
           values={sourceBaseOptions}
           filterId="sourceBaseOrg"
           filterValue={sourceBaseOptions.filter((o) =>
@@ -86,11 +125,11 @@ export function ShipmentFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Sent to"
+          fieldLabel={t("sentTo", "Sent to")}
           values={targetBaseOptions}
           filterId="targetBaseOrg"
           filterValue={targetBaseOptions.filter((o) =>
@@ -102,11 +141,11 @@ export function ShipmentFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Status"
+          fieldLabel={t("status2", "Status")}
           values={shipmentStateOptions}
           filterId="state"
           filterValue={shipmentStateOptions.filter((o) => stagedFilters.state?.includes(o.value))}
@@ -116,7 +155,7 @@ export function ShipmentFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
       </SimpleGrid>
 
@@ -128,7 +167,7 @@ export function ShipmentFilter({
             width="100%"
             data-testid="shipment-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -136,7 +175,7 @@ export function ShipmentFilter({
             width="100%"
             data-testid="shipment-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

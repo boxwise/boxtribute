@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { date2String } from "../utils/chart";
+import i18next from "../../utils/i18n";
 
 export default function useTimerange() {
   const [searchParams] = useSearchParams();
@@ -14,7 +15,11 @@ export default function useTimerange() {
   );
 
   const timerange = useMemo(
-    () => `from ${date2String(interval.start)} to ${date2String(interval.end)}`,
+    () =>
+      i18next.t("fromDate2StringToEnd", "from {{date2String}} to {{end}}", {
+        date2String: date2String(interval.start),
+        end: date2String(interval.end),
+      }),
     [interval],
   );
 

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { Flex, Tag, TagLabel, TagCloseButton, Button } from "@chakra-ui/react";
 import { Filters } from "react-table";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
+import { useTranslation } from "react-i18next";
 
 interface ProductsFilterChipsProps {
   filters: Filters<any>;
@@ -26,6 +27,7 @@ export function ProductsFilterChips({
   onRemoveFilter,
   onClearAllFilters,
 }: ProductsFilterChipsProps) {
+  const { t } = useTranslation();
   const optionsMap = useMemo(
     () => ({
       category: categoryOptions,
@@ -90,7 +92,7 @@ export function ProductsFilterChips({
         colorScheme="gray"
         data-testid="products-clear-all-filters-button"
       >
-        Clear filters (
+        {t("clearFilters2", "Clear filters (")}
         {filters.reduce((acc, f) => acc + (Array.isArray(f.value) ? f.value.length : 1), 0)})
       </Button>
     </Flex>

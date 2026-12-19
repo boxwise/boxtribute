@@ -6,13 +6,15 @@ import { AlertWithoutAction } from "components/Alerts";
 import { TableSkeleton } from "components/Skeletons";
 import { Suspense } from "react";
 import { BiChevronRight } from "react-icons/bi";
+import { useTranslation } from "react-i18next";
 
 function Products() {
+  const { t } = useTranslation();
   return (
     <>
       <Flex direction={{ base: "column", md: "row" }} alignItems={{ md: "center" }} mb={4}>
         <Heading fontWeight="bold" as="h2" flex={{ md: "1" }}>
-          Manage Products
+          {t("manageProducts", "Manage Products")}
         </Heading>
         <Link
           as={RouterLink}
@@ -21,13 +23,18 @@ function Products() {
           fontWeight="semibold"
           alignSelf={{ base: "flex-end", md: "auto" }}
         >
-          Check ASSORT Standard Products{" "}
+          {t("checkAssortStandardProducts", "Check ASSORT Standard Products")}{" "}
           <BiChevronRight size="1.5em" style={{ display: "inline", verticalAlign: "middle" }} />
         </Link>
       </Flex>
       <ErrorBoundary
         fallback={
-          <AlertWithoutAction alertText="Could not fetch products data! Please try reloading the page." />
+          <AlertWithoutAction
+            alertText={t(
+              "couldNotFetchProductsDataPleaseTry",
+              "Could not fetch products data! Please try reloading the page.",
+            )}
+          />
         }
       >
         <Suspense fallback={<TableSkeleton />}>

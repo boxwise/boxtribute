@@ -7,15 +7,17 @@ import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { useBeneficiariesViewUrlState } from "../hooks/useBeneficiariesViewUrlState";
 import { BeneficiaryRow } from "./types";
 import { formatAge } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 export function SurnameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { tab } = useBeneficiariesViewUrlState();
   return (
     <chakra.span display="inline-flex" alignItems="center" gap={1}>
       {!row.original.signed && (
-        <Tooltip label="Not signed">
+        <Tooltip label={t("notSigned", "Not signed")}>
           <chakra.button
             type="button"
             display="inline-flex"
@@ -32,7 +34,7 @@ export function SurnameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
                 : undefined
             }
           >
-            <MdWarning aria-label="Not signed" color="#DD6B20" size="1em" />
+            <MdWarning aria-label={t("notSigned", "Not signed")} color="#DD6B20" size="1em" />
           </chakra.button>
         </Tooltip>
       )}

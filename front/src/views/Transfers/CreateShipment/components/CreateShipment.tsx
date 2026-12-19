@@ -29,6 +29,8 @@ import { useNavigate } from "react-router-dom";
 import { SendingIcon } from "components/Icon/Transfer/SendingIcon";
 import { ReceivingIcon } from "components/Icon/Transfer/ReceivingIcon";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation, Trans } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export interface IBaseData {
   id: string;
@@ -54,10 +56,16 @@ const shipmentTargetSchema = z.union([z.literal("partners"), z.literal("currentO
 export const ShipmentFormSchema = z.object({
   shipmentTarget: shipmentTargetSchema,
   receivingOrganisation: z.object(singleSelectOptionShape, {
-    error: (iss) => (iss.input === undefined ? "Please select an organisation" : "Invalid input."),
+    error: (iss) =>
+      iss.input === undefined
+        ? i18next.t("pleaseSelectAnOrganisation", "Please select an organisation")
+        : i18next.t("invalidInput", "Invalid input."),
   }),
   receivingBase: z.object(singleSelectOptionShape, {
-    error: (iss) => (iss.input === undefined ? "Please select a base" : "Invalid input."),
+    error: (iss) =>
+      iss.input === undefined
+        ? i18next.t("pleaseSelectABase", "Please select a base")
+        : i18next.t("invalidInput", "Invalid input."),
   }),
 });
 
@@ -92,6 +100,7 @@ function CreateShipment({
   onSubmit,
   noAcceptedAgreements,
 }: ICreateShipmentProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -131,7 +140,7 @@ function CreateShipment({
       comment: organisation.comment,
     })) || []),
     {
-      label: "- Link New Partner -",
+      label: t("linkNewPartner2", "- Link New Partner -"),
       value: "CREATE_NEW_PARTNER",
       isSpecial: true,
     },
@@ -192,8 +201,10 @@ function CreateShipment({
     <Alert status="warning">
       <AlertIcon />
       <AlertDescription>
-        You must have an <b>ACCEPTED</b> agreement with a network partner before creating a
-        shipment.
+        <Trans i18nKey="youMustHaveAnAcceptedAgreementWithA">
+          You must have an <b>ACCEPTED</b> agreement with a network partner before creating a
+          shipment.
+        </Trans>
       </AlertDescription>
     </Alert>
   );
@@ -201,14 +212,14 @@ function CreateShipment({
   return (
     <Box w={["100%", "100%", "60%", "40%"]}>
       <Heading fontWeight="bold" mb={8} as="h1">
-        New Shipment
+        {t("newShipment", "New Shipment")}
       </Heading>
       <Tabs variant="unstyled">
         <Box border="2px" mb={8}>
           <HStack mb={4} borderBottom="2px" p={2}>
             <SendingIcon />
             <Text fontWeight="bold" fontSize="md">
-              SENDING
+              {t("sending2", "SENDING")}
             </Text>
           </HStack>
           <Center my={4}>
@@ -220,11 +231,11 @@ function CreateShipment({
         <HStack p={2} border="2px">
           <ReceivingIcon />
           <Text fontWeight="bold" fontSize="md">
-            RECEIVING
+            {t("receiving2", "RECEIVING")}
           </Text>
         </HStack>
         <TabList border="2px" borderTop="none" borderBottom="none">
-          <Tab flex={1}>PARTNERS</Tab>
+          <Tab flex={1}>{t("partners", "PARTNERS")}</Tab>
           {haveIntraOrganisationOptions && (
             <Tab flex={1}>{currentOrganisationName.toUpperCase()}</Tab>
           )}
@@ -251,8 +262,8 @@ function CreateShipment({
                   <>
                     <SelectField
                       fieldId="receivingOrganisation"
-                      fieldLabel="Organisation"
-                      placeholder="Please select an organisation"
+                      fieldLabel={t("organisation", "Organisation")}
+                      placeholder={t("pleaseSelectAnOrganisation", "Please select an organisation")}
                       options={organisationOptions}
                       errors={errors}
                       control={control}
@@ -271,15 +282,15 @@ function CreateShipment({
                     />
                     <SelectField
                       fieldId="receivingBase"
-                      fieldLabel="Base"
-                      placeholder="Please select a base"
+                      fieldLabel={t("base", "Base")}
+                      placeholder={t("pleaseSelectABase", "Please select a base")}
                       errors={errors}
                       control={control}
                       options={basesOptions}
                     />
                     {agreementNote && (
                       <FormControl>
-                        <FormLabel>Note</FormLabel>
+                        <FormLabel>{t("note", "Note")}</FormLabel>
                         <Textarea readOnly value={agreementNote} />
                       </FormControl>
                     )}
@@ -297,7 +308,7 @@ function CreateShipment({
                   backgroundColor="blue.500"
                   color="white"
                 >
-                  Start New Shipment
+                  {t("startNewShipment", "Start New Shipment")}
                 </Button>
                 <Button
                   size="md"
@@ -307,7 +318,7 @@ function CreateShipment({
                   variant="outline"
                   onClick={() => navigate(`/bases/${baseId}/transfers/shipments`)}
                 >
-                  Nevermind
+                  {t("nevermind", "Nevermind")}
                 </Button>
               </Stack>
             </form>
@@ -323,8 +334,8 @@ function CreateShipment({
               <Box border="2px" mb={8} borderTop="none" p={2} pb={6}>
                 <SelectField
                   fieldId="receivingBase"
-                  fieldLabel="Base"
-                  placeholder="Please select a base"
+                  fieldLabel={t("base", "Base")}
+                  placeholder={t("pleaseSelectABase", "Please select a base")}
                   errors={errorsIntraOrg}
                   control={controlIntraOrg}
                   options={intraOrganisationOptions}
@@ -340,7 +351,7 @@ function CreateShipment({
                   backgroundColor="blue.500"
                   color="white"
                 >
-                  Start New Shipment
+                  {t("startNewShipment", "Start New Shipment")}
                 </Button>
                 <Button
                   size="md"
@@ -350,7 +361,7 @@ function CreateShipment({
                   variant="outline"
                   onClick={() => navigate(`/bases/${baseId}/transfers/shipments`)}
                 >
-                  Nevermind
+                  {t("nevermind", "Nevermind")}
                 </Button>
               </Stack>
             </form>

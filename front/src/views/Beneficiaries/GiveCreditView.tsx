@@ -11,6 +11,7 @@ import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import AdjustCreditForm from "./components/AdjustCreditForm";
 import { IAdjustCreditFormData, newCycleDescription } from "./components/adjustCreditFormUtils";
 import { useAdjustCredit } from "./hooks/useAdjustCredit";
+import { useTranslation } from "react-i18next";
 
 export const BASE_FOR_GIVE_CREDIT_QUERY = graphql(`
   query BaseForGiveCredit($baseId: ID!) {
@@ -27,6 +28,7 @@ export const BASE_FOR_GIVE_CREDIT_QUERY = graphql(`
 `);
 
 function GiveCreditView() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { data, loading, error } = useQuery(BASE_FOR_GIVE_CREDIT_QUERY, { variables: { baseId } });
@@ -40,7 +42,11 @@ function GiveCreditView() {
       <APILoadingIndicator />
     ) : (
       <AlertWithoutAction
-        alertText={`Could not fetch the data to give ${currencyName}! Please try reloading the page.`}
+        alertText={t(
+          "couldNotFetchTheDataToGiveCurrencyName",
+          "Could not fetch the data to give {{currencyName}}! Please try reloading the page.",
+          { currencyName },
+        )}
       />
     );
   }
@@ -57,9 +63,11 @@ function GiveCreditView() {
   return (
     <Box w={["100%", "100%", "60%", "40%"]}>
       <AdjustCreditForm
-        title={`Give ${currencyName} to all families`}
+        title={t("giveCurrencyNameToAllFamilies", "Give {{currencyName}} to all families", {
+          currencyName,
+        })}
         currencyName={currencyName}
-        families="All families"
+        families={t("allFamilies", "All families")}
         initialValues={{
           creditPerFamily: 0,
           treatBeneficiaryWithoutDobAsAdult: false,
@@ -71,8 +79,15 @@ function GiveCreditView() {
         onSubmit={setPendingValues}
       />
       <AreYouSureDialog
-        title={`Give ${currencyName}`}
-        body={`Do you want to start a new cycle and give ${currencyName} to ${familyCount} ${familyCount === 1 ? "family" : "families"}?`}
+        title={t("giveCurrencyName", "Give {{currencyName}}", { currencyName })}
+        body={t("doYouWantToStartANewCycleAndGiveCurrency", {
+          defaultValue_one:
+            "Do you want to start a new cycle and give {{currencyName}} to {{count}} family?",
+          defaultValue_other:
+            "Do you want to start a new cycle and give {{currencyName}} to {{count}} families?",
+          count: familyCount,
+          currencyName,
+        })}
         leftButtonText="Cancel"
         leftButtonProps={{ colorScheme: "gray" }}
         rightButtonText="Confirm"

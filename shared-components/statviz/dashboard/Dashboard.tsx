@@ -17,12 +17,14 @@ import type {
   ITagOption,
 } from "../utils/dashboardFilters";
 import type { TagType } from "../../../graphql/types";
+import { useTranslation } from "react-i18next";
 
 interface DashboardProps {
   roles?: string[];
 }
 
 export default function Dashboard({ roles = [] }: DashboardProps) {
+  const { t } = useTranslation();
   const { baseId } = useParams();
 
   // Determine section visibility based on roles
@@ -111,7 +113,7 @@ export default function Dashboard({ roles = [] }: DashboardProps) {
 
   return (
     <div>
-      <Heading style={{ marginBottom: "15px" }}>Dashboard</Heading>
+      <Heading style={{ marginBottom: "15px" }}>{t("dashboard", "Dashboard")}</Heading>
       <InfoText />
       <GuideBanner />
       <Accordion

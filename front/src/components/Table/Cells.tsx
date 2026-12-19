@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@chakra-ui/react";
 import { BsFillCheckCircleFill } from "react-icons/bs";
+import { useTranslation } from "react-i18next";
 
 export function DateCell({ value }: CellProps<any>) {
   return <DateText value={value} />;
@@ -32,6 +33,7 @@ export function DateText({ value }: { value: unknown }) {
 }
 
 export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
+  const { t } = useTranslation();
   return (
     <chakra.span display="flex" gap={2}>
       {value?.name || value}{" "}
@@ -45,7 +47,10 @@ export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
           <PopoverContent w={"100%"}>
             <PopoverArrow />
             <PopoverBody onClick={(e) => e.stopPropagation()}>
-              This product is part of the ASSORT standard
+              {t(
+                "thisProductIsPartOfTheAssortStandard",
+                "This product is part of the ASSORT standard",
+              )}
             </PopoverBody>
           </PopoverContent>
         </Popover>

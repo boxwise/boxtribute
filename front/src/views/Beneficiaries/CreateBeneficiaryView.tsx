@@ -21,8 +21,10 @@ import {
   toBeneficiaryCreationInput,
 } from "./components/beneficiaryFormUtils";
 import { useBeneficiaryFormBase } from "./hooks/useBeneficiaryFormBase";
+import { useTranslation } from "react-i18next";
 
 function CreateBeneficiaryView() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { cache } = useApolloClient();
   const { createToast } = useNotification();
@@ -36,7 +38,12 @@ function CreateBeneficiaryView() {
   if (loading) return <APILoadingIndicator />;
   if (error || !formBase) {
     return (
-      <AlertWithoutAction alertText="Could not fetch the data for the beneficiary form! Please try reloading the page." />
+      <AlertWithoutAction
+        alertText={t(
+          "couldNotFetchTheDataForTheBeneficiary",
+          "Could not fetch the data for the beneficiary form! Please try reloading the page.",
+        )}
+      />
     );
   }
 
@@ -54,7 +61,11 @@ function CreateBeneficiaryView() {
       evictBeneficiaryCaches(cache, baseId, { broadcast: addAnother });
       createToast({
         type: "success",
-        message: `${values.firstName} ${values.lastName} was successfully created.`,
+        message: t(
+          "firstNameLastNameWasSuccessfullyCreated",
+          "{{firstName}} {{lastName}} was successfully created.",
+          { firstName: values.firstName, lastName: values.lastName },
+        ),
       });
       if (addAnother) {
         setFormKey((key) => key + 1);
@@ -70,11 +81,11 @@ function CreateBeneficiaryView() {
   return (
     <>
       <MobileBreadcrumbButton
-        label="Back to Manage Beneficiaries"
+        label={t("backToManageBeneficiaries", "Back to Manage Beneficiaries")}
         linkPath={`/bases/${baseId}/beneficiaries`}
       />
       <Heading fontWeight="bold" mb={4} as="h2">
-        Add Beneficiary
+        {t("addBeneficiary", "Add Beneficiary")}
       </Heading>
       <BeneficiaryForm
         key={formKey}

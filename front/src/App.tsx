@@ -46,6 +46,7 @@ import {
   addHeapUserProperties,
   resetHeapIdentity,
 } from "@boxtribute/shared-components/statviz/utils/analytics/heap";
+import { useTranslation } from "react-i18next";
 
 type ProtectedRouteProps = {
   component: ReactElement;
@@ -62,6 +63,7 @@ function Protected({
   requiredAbps = [],
   minBeta = 0,
 }: ProtectedRouteProps) {
+  const { t } = useTranslation();
   const { triggerError } = useErrorHandling();
   const { pathname: currentPath } = useLocation();
   const authorize = useAuthorization();
@@ -69,8 +71,13 @@ function Protected({
 
   useEffect(() => {
     if (!isAuthorized)
-      triggerError({ message: "Access to this page is not permitted for your user group." });
-  }, [isAuthorized, triggerError]);
+      triggerError({
+        message: t(
+          "accessToThisPageIsNotPermittedForYour",
+          "Access to this page is not permitted for your user group.",
+        ),
+      });
+  }, [isAuthorized, triggerError, t]);
 
   if (isAuthorized) {
     return component;
@@ -111,6 +118,7 @@ function DropappRedirect({ path }: DropappRedirectProps) {
 }
 
 function App() {
+  const { t } = useTranslation();
   const { error, isInitialized } = useLoadAndSetGlobalPreferences();
   const { user } = useAuth0();
   const organisation = useAtomValue(organisationAtom);
@@ -182,7 +190,12 @@ function App() {
                   component={
                     <ErrorBoundary
                       fallback={
-                        <AlertWithoutAction alertText="Could not fetch beneficiaries data! Please try reloading the page." />
+                        <AlertWithoutAction
+                          alertText={t(
+                            "couldNotFetchBeneficiariesDataPleaseTry",
+                            "Could not fetch beneficiaries data! Please try reloading the page.",
+                          )}
+                        />
                       }
                     >
                       <Suspense fallback={<TableSkeleton />}>
@@ -236,7 +249,12 @@ function App() {
                   component={
                     <ErrorBoundary
                       fallback={
-                        <AlertWithoutAction alertText="Could not fetch boxes data! Please try reloading the page." />
+                        <AlertWithoutAction
+                          alertText={t(
+                            "couldNotFetchBoxesDataPleaseTryReloading",
+                            "Could not fetch boxes data! Please try reloading the page.",
+                          )}
+                        />
                       }
                     >
                       <Suspense fallback={<TableSkeleton />}>
@@ -481,7 +499,10 @@ function App() {
         <Route index element={<DropappRedirect path="/qrreader" />} />
         <Route path=":qrCodeHash" element={<DropappRedirect path="/qrreader/:qrCodeHash" />} />
       </Route>
-      <Route path="error" element={<ErrorView error="Something went wrong!" />} />
+      <Route
+        path="error"
+        element={<ErrorView error={t("somethingWentWrong", "Something went wrong!")} />}
+      />
       <Route path="/*" element={<NotFoundView />} />
     </Routes>
   );

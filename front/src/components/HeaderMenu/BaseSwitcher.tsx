@@ -15,8 +15,10 @@ import { useMemo, useState } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import { availableBasesAtom, selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 function BaseSwitcher({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { baseId: urlBaseId } = useParams();
   const { pathname } = useLocation();
@@ -59,7 +61,7 @@ function BaseSwitcher({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
       <Modal isOpen={isOpen} onClose={onClose}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Switch Base to</ModalHeader>
+          <ModalHeader>{t("switchBaseTo", "Switch Base to")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <RadioGroup onChange={setValue} value={value || firstAvailableBaseId}>
@@ -74,7 +76,7 @@ function BaseSwitcher({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           </ModalBody>
           <ModalFooter flexDirection="column" flex={1} justifyContent="center" gap={2}>
             <Button onClick={onClose} width="100%">
-              Nevermind
+              {t("nevermind", "Nevermind")}
             </Button>
             <Button
               colorScheme="blue"
@@ -82,7 +84,7 @@ function BaseSwitcher({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
               onClick={switchBase}
               isDisabled={!(value || firstAvailableBaseId)}
             >
-              Switch
+              {t("switch", "Switch")}
             </Button>
           </ModalFooter>
         </ModalContent>

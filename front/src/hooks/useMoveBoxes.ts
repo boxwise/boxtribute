@@ -4,6 +4,7 @@ import { graphql } from "../../../graphql/graphql";
 import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
 import { FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export enum IMoveBoxesResultKind {
   SUCCESS = "success",
@@ -121,9 +122,11 @@ export const useMoveBoxes = () => {
             // General error
             if (showErrors) {
               triggerError({
-                message: `Could not move ${
-                  labelIdentifiers.length === 1 ? "box" : "boxes"
-                }. Try again?`,
+                message: i18next.t("couldNotMoveBoxesTryAgain", {
+                  defaultValue_one: "Could not move box. Try again?",
+                  defaultValue_other: "Could not move boxes. Try again?",
+                  count: labelIdentifiers.length,
+                }),
               });
             }
 
@@ -140,9 +143,11 @@ export const useMoveBoxes = () => {
           if (resultType === "InsufficientPermissionError") {
             if (showErrors)
               triggerError({
-                message: `You don't have the permissions to move ${
-                  labelIdentifiers.length === 1 ? "this box" : "these boxes"
-                }.`,
+                message: i18next.t("youDontHaveThePermissionsToMoveThese", {
+                  defaultValue_one: "You don't have the permissions to move this box.",
+                  defaultValue_other: "You don't have the permissions to move these boxes.",
+                  count: labelIdentifiers.length,
+                }),
               });
             return {
               kind: IMoveBoxesResultKind.NOT_AUTHORIZED,
@@ -154,7 +159,10 @@ export const useMoveBoxes = () => {
           if (resultType === "ResourceDoesNotExistError") {
             if (showErrors)
               triggerError({
-                message: `The target location does not exist.`,
+                message: i18next.t(
+                  "theTargetLocationDoesNotExist",
+                  "The target location does not exist.",
+                ),
               });
             return {
               kind: IMoveBoxesResultKind.RESOURCE_NOT_FOUND,
@@ -166,8 +174,11 @@ export const useMoveBoxes = () => {
           if (resultType === "UnauthorizedForBaseError") {
             if (showErrors)
               triggerError({
-                message: `You don't have access to base
-                ${data?.moveBoxesToLocation?.name}.`,
+                message: i18next.t(
+                  "youDontHaveAccessToBaseVal",
+                  "You don't have access to base\n                {{val}}.",
+                  { val: data?.moveBoxesToLocation?.name },
+                ),
               });
             return {
               kind: IMoveBoxesResultKind.UNAUTHORIZED_FOR_BASE,
@@ -179,7 +190,10 @@ export const useMoveBoxes = () => {
           if (resultType === "DeletedLocationError") {
             if (showErrors)
               triggerError({
-                message: `The target location has been deleted.`,
+                message: i18next.t(
+                  "theTargetLocationHasBeenDeleted",
+                  "The target location has been deleted.",
+                ),
               });
             return {
               kind: IMoveBoxesResultKind.DELETED_LOCATION,
@@ -199,11 +213,11 @@ export const useMoveBoxes = () => {
 
             if (showToasts && movedLabelIdentifiers.length > 0) {
               createToast({
-                message: `${
-                  movedLabelIdentifiers.length === 1
-                    ? "A box was"
-                    : `${movedLabelIdentifiers.length} boxes were`
-                } successfully moved.`,
+                message: i18next.t("countBoxesWereSuccessfullyMoved", {
+                  defaultValue_one: "A box was successfully moved.",
+                  defaultValue_other: "{{count}} boxes were successfully moved.",
+                  count: movedLabelIdentifiers.length,
+                }),
               });
             }
 
@@ -238,9 +252,11 @@ export const useMoveBoxes = () => {
             setIsLoading(false);
             if (showErrors)
               triggerError({
-                message: `Network issue: could not move ${
-                  labelIdentifiers.length === 1 ? "box" : "boxes"
-                }. Try again?`,
+                message: i18next.t("networkIssueCouldNotMoveBoxesTryAgain", {
+                  defaultValue_one: "Network issue: could not move box. Try again?",
+                  defaultValue_other: "Network issue: could not move boxes. Try again?",
+                  count: labelIdentifiers.length,
+                }),
               });
             return {
               kind: IMoveBoxesResultKind.NETWORK_FAIL,

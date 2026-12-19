@@ -1,6 +1,7 @@
 import { ReactNode, useMemo, useState } from "react";
 import { Box, Table, TableContainer, Tbody, Td, Th, Thead, Tr } from "@chakra-ui/react";
 import { TriangleDownIcon, TriangleUpIcon } from "@chakra-ui/icons";
+import { useTranslation } from "react-i18next";
 
 export type SortValue = string | number | null | undefined;
 
@@ -36,6 +37,7 @@ function SortableTable<T>({
   onRowClick,
   testId,
 }: ISortableTableProps<T>) {
+  const { t } = useTranslation();
   const [sort, setSort] = useState(defaultSort);
 
   const sortedRows = useMemo(() => {
@@ -80,9 +82,9 @@ function SortableTable<T>({
                   {isSorted && (
                     <Box as="span" ml={1} fontSize="2xs">
                       {sort.descending ? (
-                        <TriangleDownIcon aria-label="sorted descending" />
+                        <TriangleDownIcon aria-label={t("sortedDescending", "sorted descending")} />
                       ) : (
-                        <TriangleUpIcon aria-label="sorted ascending" />
+                        <TriangleUpIcon aria-label={t("sortedAscending", "sorted ascending")} />
                       )}
                     </Box>
                   )}

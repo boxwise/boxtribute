@@ -1,6 +1,7 @@
 import { TriangleDownIcon, TriangleUpIcon } from "@chakra-ui/icons";
 import { Thead, Tr, Th, chakra, HStack } from "@chakra-ui/react";
 import { HeaderGroup } from "react-table";
+import { useTranslation } from "react-i18next";
 
 interface IFilteringSortingTableHeaderProps {
   headerGroups: HeaderGroup<any>[];
@@ -15,6 +16,7 @@ export function FilteringSortingTableHeader({
   hideColumnFilters = false,
   onSortColumn,
 }: IFilteringSortingTableHeaderProps) {
+  const { t } = useTranslation();
   return (
     <Thead position="sticky" top={0} background="gray.100" zIndex={2}>
       {headerGroups.map((headerGroup: HeaderGroup, idx) => (
@@ -23,10 +25,10 @@ export function FilteringSortingTableHeader({
             <Th {...column.getHeaderProps()} color="black" key={idx}>
               <HStack alignItems="center" spacing={1}>
                 {column.isSorted && column.isSortedDesc && (
-                  <TriangleDownIcon aria-label="sorted descending" />
+                  <TriangleDownIcon aria-label={t("sortedDescending", "sorted descending")} />
                 )}
                 {column.isSorted && !column.isSortedDesc && (
-                  <TriangleUpIcon aria-label="sorted ascending" />
+                  <TriangleUpIcon aria-label={t("sortedAscending", "sorted ascending")} />
                 )}
                 <div
                   {...(onSortColumn && column.canSort

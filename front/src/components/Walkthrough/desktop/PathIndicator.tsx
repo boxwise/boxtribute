@@ -3,15 +3,27 @@ import { useAtomValue } from "jotai";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { useWalkthrough } from "./WalkthroughContext";
 import { PATHS } from "./TourOverlay";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 const PATH_LABELS: Record<string, string> = {
-  path1: `Path 1 – Stock management`,
-  path2: `Path 2 – Beneficiary & distribution management`,
-  path3: `Path 3 – Coordinator overview`,
+  get path1() {
+    return i18next.t("path1StockManagement", "Path 1 – Stock management");
+  },
+  get path2() {
+    return i18next.t(
+      "path2BeneficiaryDistributionManagement",
+      "Path 2 – Beneficiary & distribution management",
+    );
+  },
+  get path3() {
+    return i18next.t("path3CoordinatorOverview", "Path 3 – Coordinator overview");
+  },
 };
 
 // In-tour fixed top-left path indicator + guidance link.
 function PathIndicator() {
+  const { t } = useTranslation();
   const { isWalkthroughActive, currentStep, activePath } = useWalkthrough();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -37,7 +49,7 @@ function PathIndicator() {
       </Text>
       {PATHS[activePath].guidanceUrl && (
         <Link href={dest} fontSize="xs" color="blue.500">
-          Get more guidance on this topic &rsaquo;
+          {t("getMoreGuidanceOnThisTopicRsaquo", "Get more guidance on this topic &rsaquo;")}
         </Link>
       )}
     </Box>

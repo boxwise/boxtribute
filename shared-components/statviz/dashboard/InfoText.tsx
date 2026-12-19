@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client";
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import ErrorCard, { predefinedErrors } from "../components/ErrorCard";
 import { DASHBOARD_INFO_QUERY } from "../queries/queries";
+import { useTranslation } from "react-i18next";
 
 function HighlightedNumber({ value }: { value: number }) {
   return (
@@ -24,6 +25,7 @@ function pluralize(count: number, singular: string, plural: string | undefined =
 }
 
 export default function InfoText() {
+  const { t } = useTranslation();
   const { data, loading, error } = useQuery(DASHBOARD_INFO_QUERY);
   if (error) {
     return <ErrorCard error={error.message} />;
@@ -49,10 +51,12 @@ export default function InfoText() {
     const base = bases[0];
     return (
       <Text color="gray.500" fontSize="lg" fontWeight="bold" marginBottom="15px">
-        Your current stock in <HighlightedText value={base.name} /> base is placed in{" "}
-        <HighlightedNumber value={totalLocations} /> {pluralize(totalLocations, "location")} and
-        includes <HighlightedNumber value={totalItems} /> {pluralize(totalItems, "item")} in{" "}
-        <HighlightedNumber value={totalBoxes} /> {pluralize(totalBoxes, "box", "boxes")}.
+        {t("yourCurrentStockIn", "Your current stock in")} <HighlightedText value={base.name} />{" "}
+        {t("baseIsPlacedIn", "base is placed in")} <HighlightedNumber value={totalLocations} />{" "}
+        {pluralize(totalLocations, "location")} {t("andIncludes", "and includes")}{" "}
+        <HighlightedNumber value={totalItems} /> {pluralize(totalItems, "item")} {t("in", "in")}{" "}
+        <HighlightedNumber value={totalBoxes} />{" "}
+        {t("boxes2", { defaultValue_one: "box.", defaultValue_other: "boxes.", count: totalBoxes })}
       </Text>
     );
   }
@@ -61,10 +65,12 @@ export default function InfoText() {
   return (
     <Box marginBottom="15px">
       <Text color="gray.500" fontSize="lg" fontWeight="bold" marginBottom="10px">
-        Your current stock is split between <HighlightedNumber value={bases.length} /> bases, placed
-        in <HighlightedNumber value={totalLocations} /> {pluralize(totalLocations, "location")}, and
-        includes <HighlightedNumber value={totalItems} /> in-stock {pluralize(totalItems, "item")}{" "}
-        in <HighlightedNumber value={totalBoxes} /> {pluralize(totalBoxes, "box", "boxes")}.
+        {t("yourCurrentStockIsSplitBetween", "Your current stock is split between")}{" "}
+        <HighlightedNumber value={bases.length} /> {t("basesPlacedIn", "bases, placed in")}{" "}
+        <HighlightedNumber value={totalLocations} /> {pluralize(totalLocations, "location")}
+        {t("andIncludes2", ", and includes")} <HighlightedNumber value={totalItems} /> in-stock{" "}
+        {pluralize(totalItems, "item")} {t("in", "in")} <HighlightedNumber value={totalBoxes} />{" "}
+        {t("boxes2", { defaultValue_one: "box.", defaultValue_other: "boxes.", count: totalBoxes })}
       </Text>
       <Flex gap={3} flexWrap="wrap">
         {bases.map((base) => (

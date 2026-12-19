@@ -18,6 +18,8 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { ColorField } from "@boxtribute/shared-components/form/ColorField";
 import { ICreateTagFormOutput } from "../CreateTag/CreateTagView";
+import { useTranslation, Trans } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const nameErrorText = "Please select a name.";
 export const colorErrorText = "Please select a valid color.";
@@ -73,15 +75,21 @@ export type ITagFormProps = {
 const applicationOptions: z.infer<typeof SingleSelectOptionSchema>[] = [
   {
     value: TAG_APPLICATION_OPTIONS[0],
-    label: "Boxes + Beneficiaries",
+    get label() {
+      return i18next.t("boxesBeneficiaries", "Boxes + Beneficiaries");
+    },
   },
   {
     value: TAG_APPLICATION_OPTIONS[1],
-    label: "Beneficiaries",
+    get label() {
+      return i18next.t("beneficiaries", "Beneficiaries");
+    },
   },
   {
     value: TAG_APPLICATION_OPTIONS[2],
-    label: "Boxes",
+    get label() {
+      return i18next.t("boxes", "Boxes");
+    },
   },
 ];
 
@@ -100,6 +108,7 @@ const generateRandomColor = () => {
 };
 
 export function TagForm({ isLoading, onSubmit, defaultValues }: ITagFormProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     handleSubmit,
@@ -128,16 +137,18 @@ export function TagForm({ isLoading, onSubmit, defaultValues }: ITagFormProps) {
       <Box border="2px" mb={4} p={2}>
         <HStack borderBottom="2px" pb={2} px={2}>
           <Text fontWeight="bold" fontSize="md">
-            TAG DETAILS
+            {t("tagDetails", "TAG DETAILS")}
           </Text>
         </HStack>
         <VStack spacing={4} p={2} mt={2}>
           <FormControl isInvalid={!!errors.name}>
             <FormLabel htmlFor="name">
-              Name{" "}
-              <Text as="span" color="red.500">
-                *
-              </Text>
+              <Trans i18nKey="name">
+                Name{" "}
+                <Text as="span" color="red.500">
+                  *
+                </Text>
+              </Trans>
             </FormLabel>
             <Input
               borderColor="black"
@@ -145,7 +156,7 @@ export function TagForm({ isLoading, onSubmit, defaultValues }: ITagFormProps) {
               borderRadius={0}
               _focus={{ borderColor: "blue.500" }}
               _hover={{ borderColor: "gray.300" }}
-              placeholder="Please enter a tag name."
+              placeholder={t("pleaseEnterATagName", "Please enter a tag name.")}
               type="text"
               {...register("name")}
             />
@@ -153,26 +164,29 @@ export function TagForm({ isLoading, onSubmit, defaultValues }: ITagFormProps) {
           </FormControl>
           <SelectField
             fieldId="application"
-            fieldLabel="Apply To"
-            placeholder="Please select an application."
+            fieldLabel={t("applyTo", "Apply To")}
+            placeholder={t("pleaseSelectAnApplication", "Please select an application.")}
             options={applicationOptions}
             errors={errors}
             control={control}
             helperText={
               defaultValues
-                ? "Switching this will unassign tags from items it does not apply to."
+                ? t(
+                    "switchingThisWillUnassignTagsFromItemsIt",
+                    "Switching this will unassign tags from items it does not apply to.",
+                  )
                 : undefined
             }
           />
           <ColorField
             fieldId="color"
-            fieldLabel="Color"
+            fieldLabel={t("color", "Color")}
             errors={errors}
             control={control}
             register={register}
           />
           <FormControl>
-            <FormLabel htmlFor="description">Description</FormLabel>
+            <FormLabel htmlFor="description">{t("description", "Description")}</FormLabel>
             <Textarea
               id="description"
               borderColor="black"
@@ -188,10 +202,10 @@ export function TagForm({ isLoading, onSubmit, defaultValues }: ITagFormProps) {
       </Box>
       <Stack spacing={2} my={4}>
         <Button isLoading={isLoading} disabled={isLoading} type="submit" w="full" variant="submit">
-          Save Tag
+          {t("saveTag", "Save Tag")}
         </Button>
         <Button size="md" type="button" w="full" variant="outline" onClick={() => navigate("..")}>
-          Nevermind
+          {t("nevermind", "Nevermind")}
         </Button>
       </Stack>
     </form>

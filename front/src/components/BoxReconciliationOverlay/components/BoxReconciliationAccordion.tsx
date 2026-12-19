@@ -21,6 +21,7 @@ import {
   reconciliationReceiveLocationAtom,
 } from "stores/globalCacheStore";
 import { ShipmentDetailWithAutomatchProduct } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 interface IBoxReconcilationAccordionProps {
   shipmentDetail: ShipmentDetailWithAutomatchProduct;
@@ -55,6 +56,7 @@ export function BoxReconcilationAccordion({
   onBoxUndelivered,
   onBoxDelivered,
 }: IBoxReconcilationAccordionProps) {
+  const { t } = useTranslation();
   const reconciliationMatchProductCache = useAtomValue(reconciliationMatchProductAtom);
   const setReconciliationMatchProductCache = useSetAtom(reconciliationMatchProductAtom);
   const setReconciliationReceiveLocationCache = useSetAtom(reconciliationReceiveLocationAtom);
@@ -127,10 +129,12 @@ export function BoxReconcilationAccordion({
             <h2>
               1.{" "}
               {productManuallyMatched
-                ? "PRODUCTS DELIVERED"
+                ? t("productsDelivered", "PRODUCTS DELIVERED")
                 : !isSourceProductInCache && isTargetProductAutoMatched
-                  ? `PRODUCT AUTO-MATCHED (${shipmentDetail?.sourceQuantity}x)`
-                  : "MATCH PRODUCTS"}
+                  ? t("productAutomatchedValX", "PRODUCT AUTO-MATCHED ({{val}}x)", {
+                      val: shipmentDetail?.sourceQuantity,
+                    })
+                  : t("matchProducts", "MATCH PRODUCTS")}
             </h2>
           </Box>
           <Box>
@@ -144,7 +148,7 @@ export function BoxReconcilationAccordion({
             accordionIndex !== 0 &&
             !productManuallyMatched && (
               <Text as="i" fontSize="xs" position="absolute" bottom={0.5} left={8}>
-                Click here to view auto-matched items
+                {t("clickHereToViewAutomatchedItems", "Click here to view auto-matched items")}
               </Text>
             )}
         </AccordionButton>
@@ -154,8 +158,10 @@ export function BoxReconcilationAccordion({
               <Alert status="info" left={0} top={0} position="absolute">
                 <AlertIcon />
                 <Text as="i" fontSize="sm" lineHeight={8}>
-                  Items were pre-matched using your enabled ASSORT products. To modify, change the
-                  values below.
+                  {t(
+                    "itemsWerePrematchedUsingYourEnabled",
+                    "Items were pre-matched using your enabled ASSORT products. To modify, change the values below.",
+                  )}
                 </Text>
               </Alert>
               <Spacer height="88px" />
@@ -211,7 +217,7 @@ export function BoxReconcilationAccordion({
             onClick={() => setAccordionIndex(1)}
           >
             <Box flex="1" textAlign="left" fontWeight="bold">
-              2. RECEIVE LOCATION
+              {t("receiveLocation", "2. RECEIVE LOCATION")}
             </Box>
             {!locationSpecified && <RiQuestionFill size={20} />}
             {locationSpecified && <BsFillCheckCircleFill color="#659A7E" size={18} />}

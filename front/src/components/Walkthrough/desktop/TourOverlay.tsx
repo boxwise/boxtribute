@@ -18,6 +18,7 @@ import path2 from "./paths/path2";
 import path3 from "./paths/path3";
 import { WalkthroughPath, PathId, TourStep } from "./paths/types";
 import { useVisiblePaths } from "./useVisiblePaths";
+import { useTranslation, Trans } from "react-i18next";
 
 export const PATHS: Record<string, WalkthroughPath> = {
   path1,
@@ -82,18 +83,21 @@ function CustomTooltip({
   activePath,
   isLastStep,
 }: CustomTooltipProps) {
+  const { t } = useTranslation();
   const progress = ((index + 1) / totalSteps) * 100;
   let buttonLabel: ReactNode;
   let idSuffix: string;
   if (isLastStep && isLastPath) {
-    buttonLabel = "Onboarding completed!";
+    buttonLabel = t("onboardingCompleted", "Onboarding completed!");
     idSuffix = "completed-onboarding";
   } else if (isLastStep) {
     buttonLabel = (
       <>
-        Path completed!
-        <br />
-        Explore another one
+        <Trans i18nKey="pathCompletedexploreAnotherOne">
+          Path completed!
+          <br />
+          Explore another one
+        </Trans>
       </>
     );
     idSuffix = `${activePath}-completed`;

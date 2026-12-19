@@ -17,6 +17,7 @@ import {
 } from "./components/BoxReconciliationView";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { MOVED_BOXES_QUERY } from "@boxtribute/shared-components/statviz/queries/queries";
+import { useTranslation } from "react-i18next";
 
 export interface IBoxReconciliationOverlayData {
   shipmentDetail: ShipmentDetailWithAutomatchProduct;
@@ -31,6 +32,7 @@ export function BoxReconciliationOverlay({
   closeOnEsc?: boolean;
   redirectToShipmentView?: boolean;
 }) {
+  const { t } = useTranslation();
   const apolloClient = useApolloClient();
   const { createToast } = useNotification();
   const { triggerError } = useErrorHandling();
@@ -64,7 +66,10 @@ export function BoxReconciliationOverlay({
   useEffect(() => {
     if (error) {
       triggerError({
-        message: "Could not fetch data! Please try reloading the page.",
+        message: t(
+          "couldNotFetchDataPleaseTryReloadingThe",
+          "Could not fetch data! Please try reloading the page.",
+        ),
       });
       boxReconciliationOverlayVar({
         isOpen: false,
@@ -72,7 +77,7 @@ export function BoxReconciliationOverlay({
         shipmentId: undefined,
       });
     }
-  }, [error, triggerError]);
+  }, [error, triggerError, t]);
 
   // Prep data
   const shipmentId = data?.shipment?.id;
@@ -132,15 +137,15 @@ export function BoxReconciliationOverlay({
           .then((mutationResult) => {
             if (mutationResult?.errors) {
               triggerError({
-                message: "Could not change state of the box.",
+                message: t("couldNotChangeStateOfTheBox", "Could not change state of the box."),
               });
             } else {
               setBoxUndeliveredAYSState("");
               onOverlayClose();
               createToast({
-                title: `Box ${labelIdentifier}`,
+                title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
                 type: "success",
-                message: "Box marked as undelivered.",
+                message: t("boxMarkedAsUndelivered", "Box marked as undelivered."),
               });
               refetchMovedBoxesIfShipmentCompleted(
                 mutationResult.data?.updateShipmentWhenReceiving?.state,
@@ -151,7 +156,7 @@ export function BoxReconciliationOverlay({
           })
           .catch(() => {
             triggerError({
-              message: "Could not change state of the box.",
+              message: t("couldNotChangeStateOfTheBox", "Could not change state of the box."),
             });
           });
       }
@@ -166,6 +171,7 @@ export function BoxReconciliationOverlay({
       redirectToShipmentView,
       navigate,
       baseId,
+      t,
     ],
   );
 
@@ -197,7 +203,7 @@ export function BoxReconciliationOverlay({
           .then((mutationResult) => {
             if (mutationResult?.errors) {
               triggerError({
-                message: "Could not change state of the box.",
+                message: t("couldNotChangeStateOfTheBox", "Could not change state of the box."),
               });
             } else {
               const locationName = allLocations?.find(
@@ -205,9 +211,13 @@ export function BoxReconciliationOverlay({
               )?.name;
               onOverlayClose();
               createToast({
-                title: `Box ${labelIdentifier}`,
+                title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
                 type: "success",
-                message: `Box ${labelIdentifier} was received to ${locationName}`,
+                message: t(
+                  "boxLabelIdentifierWasReceivedToLocation",
+                  "Box {{labelIdentifier}} was received to {{locationName}}",
+                  { labelIdentifier, locationName },
+                ),
               });
               refetchMovedBoxesIfShipmentCompleted(
                 mutationResult.data?.updateShipmentWhenReceiving?.state,
@@ -216,7 +226,7 @@ export function BoxReconciliationOverlay({
           })
           .catch(() => {
             triggerError({
-              message: "Could not change state of the box.",
+              message: t("couldNotChangeStateOfTheBox", "Could not change state of the box."),
             });
           });
       }
@@ -230,6 +240,7 @@ export function BoxReconciliationOverlay({
       shipmentDetail,
       updateShipmentWhenReceiving,
       refetchMovedBoxesIfShipmentCompleted,
+      t,
     ],
   );
 
@@ -250,15 +261,20 @@ export function BoxReconciliationOverlay({
         closeOnEsc={closeOnEsc}
       />
       <BoxUndeliveredAYS
-        title="Box Not Delivered?"
+        title={t("boxNotDelivered", "Box Not Delivered?")}
         body={
           <chakra.span>
-            Confirming this means that this box never arrived as part of this shipment. We’ll record
-            this as{" "}
+            {t(
+              "confirmingThisMeansThatThisBoxNever",
+              "Confirming this means that this box never arrived as part of this shipment. We’ll record this as",
+            )}{" "}
             <chakra.span color="red.500" fontWeight="semibold">
-              NotDelivered
+              {t("notdelivered", "NotDelivered")}
             </chakra.span>{" "}
-            and remove it from the shipment receive list.
+            {t(
+              "andRemoveItFromTheShipmentReceiveList",
+              "and remove it from the shipment receive list.",
+            )}
           </chakra.span>
         }
         rightButtonProps={{

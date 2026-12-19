@@ -11,9 +11,11 @@ import { CopyIcon } from "@chakra-ui/icons";
 import { RiShareFill } from "react-icons/ri";
 import useShareableLink from "../hooks/useShareableLink";
 import { ShareableLinkAlert } from "./ShareableLinkAlert";
+import { useTranslation } from "react-i18next";
 
 // TODO: Add other views to type once they are implemented.
 export default function LinkSharingSection({ view }: { view?: "StockOverview" }) {
+  const { t } = useTranslation();
   const {
     shareableLink,
     shareableLinkURL,
@@ -31,7 +33,10 @@ export default function LinkSharingSection({ view }: { view?: "StockOverview" })
           <AccordionItem border="none">
             <Flex>
               <Spacer display={["none", "block"]} />
-              <AccordionButton w="auto" aria-label="Link sharing options">
+              <AccordionButton
+                w="auto"
+                aria-label={t("linkSharingOptions", "Link sharing options")}
+              >
                 <RiShareFill size={20} />
               </AccordionButton>
             </Flex>
@@ -39,7 +44,7 @@ export default function LinkSharingSection({ view }: { view?: "StockOverview" })
             <AccordionPanel display="flex" flexDirection="column" gap={8}>
               <Flex justifyContent="space-between" gap={2}>
                 <ShareableLinkAlert alertType={alertType} expirationDate={expirationDate} />
-                <Button onClick={handleShareLinkClick}>Create Link</Button>
+                <Button onClick={handleShareLinkClick}>{t("createLink", "Create Link")}</Button>
               </Flex>
               {shareableLink && (
                 <Flex flexDirection="column" gap={4}>

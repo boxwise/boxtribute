@@ -9,6 +9,7 @@ import getOnExport from "../../../utils/chartExport";
 import PieChart from "../../nivo/PieChart";
 import NoDataCard from "../../NoDataCard";
 import VisHeader from "../../VisHeader";
+import { useTranslation } from "react-i18next";
 
 type PieData = { id: string; value: number };
 
@@ -33,6 +34,7 @@ export default function ShipmentsPieChart({
   boxesOrItems,
   direction,
 }: ShipmentsPieChartProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(PieChart);
   const { onFilterChange, filterValue: groupingOption } = useValueFilter(
     shipmentPieGroupingOptions,
@@ -113,9 +115,10 @@ export default function ShipmentsPieChart({
     ) as PieData[];
   }, [movedBoxes, boxesOrItems, direction, groupingOption.value]);
 
-  const heading = `${direction === "out" ? "Outgoing" : "Incoming"} Shipments by ${
-    groupingOption.label
-  }`;
+  const heading = t("valShipmentsByLabel", "{{val}} Shipments by {{label}}", {
+    val: direction === "out" ? t("outgoing", "Outgoing") : t("incoming", "Incoming"),
+    label: groupingOption.label,
+  });
   const chartProps = {
     data: chartData,
     width: "100%",
@@ -143,7 +146,7 @@ export default function ShipmentsPieChart({
               defaultFilterValue={defaultShipmentPieGrouping}
               onFilterChange={onFilterChange}
               filterId={shipmentPieGroupingUrlId}
-              fieldLabel="Group by"
+              fieldLabel={t("groupBy", "Group by")}
               inlineLabel={true}
             />
           </WrapItem>

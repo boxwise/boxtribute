@@ -3,6 +3,7 @@ import { AreYouSureDialog } from "components/AreYouSure";
 import { Row } from "react-table";
 import { BoxRow } from "./types";
 import { FaTrashAlt } from "react-icons/fa";
+import { useTranslation, Trans } from "react-i18next";
 
 interface IRemoveBoxesOverlayProps {
   isLoading: boolean;
@@ -22,15 +23,20 @@ function RemoveBoxesOverlay({
   onClose,
   onRemove,
 }: IRemoveBoxesOverlayProps) {
-  const title = `Delete Box${selectedCount > 1 ? "es" : ""}`;
+  const { t } = useTranslation();
+  const title = selectedCount > 1 ? t("deleteBoxes", "Delete Boxes") : t("deleteBox", "Delete Box");
   const body = (
     <VStack align="start" spacing={8}>
       <chakra.span>
-        Are you sure you want to <b style={{ color: "red" }}>DELETE</b> {selectedCount} box
-        {selectedCount > 1 ? "es" : ""}?
+        <Trans i18nKey="areYouSureYouWantToDeleteSelectedCount">
+          Are you sure you want to <b style={{ color: "red" }}>DELETE</b> {{ selectedCount }} box
+        </Trans>
+        {selectedCount > 1 ? t("es", "es") : ""}?
       </chakra.span>
       <chakra.span>
-        <b>Note:</b> This action cannot be undone.
+        <Trans i18nKey="noteThisActionCannotBeUndone">
+          <b>Note:</b> This action cannot be undone.
+        </Trans>
       </chakra.span>
     </VStack>
   );
@@ -39,7 +45,7 @@ function RemoveBoxesOverlay({
     colorScheme: "gray",
   };
   const onLeftButtonClick = () => onClose();
-  const rightButtonText = "Yes, Delete";
+  const rightButtonText = t("yesDelete", "Yes, Delete");
   const rightButtonProps = {
     colorScheme: "red",
     leftIcon: <FaTrashAlt />,

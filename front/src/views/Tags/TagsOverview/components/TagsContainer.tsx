@@ -17,6 +17,7 @@ import { colorIsBright } from "utils/helpers";
 import { Style } from "victory";
 import { TagsTable } from "./TagsTable";
 import { DateCellV8 } from "components/Table/v8/Cells";
+import { useTranslation } from "react-i18next";
 
 export const TAGS_QUERY = graphql(
   `
@@ -66,6 +67,7 @@ function nullableDateSortingFn(rowA: Row<TagRow>, rowB: Row<TagRow>, columnId: s
 }
 
 export function TagsContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -111,7 +113,7 @@ export function TagsContainer() {
         },
       },
       {
-        header: "Apply to",
+        header: t("applyTo2", "Apply to"),
         accessorKey: "application",
         id: "application",
         meta: { Filter: SelectColumnFilter },
@@ -136,21 +138,21 @@ export function TagsContainer() {
         sortingFn: nullableDateSortingFn,
       },
       {
-        header: "Last Modified On",
+        header: t("lastModifiedOn", "Last Modified On"),
         accessorKey: "lastModifiedOn",
         id: "lastModifiedOn",
         cell: DateCellV8,
         sortingFn: nullableDateSortingFn,
       },
       {
-        header: "Last Used On",
+        header: t("lastUsedOn", "Last Used On"),
         accessorKey: "lastUsedOn",
         id: "lastUsedOn",
         cell: DateCellV8,
         sortingFn: nullableDateSortingFn,
       },
     ],
-    [],
+    [t],
   );
 
   if (error) throw error;

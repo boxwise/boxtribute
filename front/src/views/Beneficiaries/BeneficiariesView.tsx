@@ -14,6 +14,7 @@ import { AgeCell, BeneficiaryDateCell, FirstNameCell, SurnameCell } from "./comp
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
 import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
+import { useTranslation } from "react-i18next";
 
 export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
   fragment BeneficiaryRowFields on BeneficiaryRow @_unmask {
@@ -106,6 +107,7 @@ const DEFAULT_HIDDEN_COLUMNS = [
 ];
 
 function Beneficiaries() {
+  const { t } = useTranslation();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const tableConfigKey = `bases/${baseId}/beneficiaries`;
 
@@ -205,9 +207,9 @@ function Beneficiaries() {
 
   return (
     <>
-      <BreadcrumbNavigation items={[{ label: "Manage Beneficiaries" }]} />
+      <BreadcrumbNavigation items={[{ label: t("manageBeneficiaries", "Manage Beneficiaries") }]} />
       <Heading fontWeight="bold" mb={4} as="h2">
-        Manage Beneficiaries
+        {t("manageBeneficiaries", "Manage Beneficiaries")}
       </Heading>
       <BeneficiariesTable
         baseId={baseId}

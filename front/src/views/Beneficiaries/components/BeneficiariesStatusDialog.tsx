@@ -1,5 +1,6 @@
 import { VStack, chakra } from "@chakra-ui/react";
 import { AreYouSureDialog } from "components/AreYouSure";
+import { useTranslation, Trans } from "react-i18next";
 
 interface IBeneficiariesStatusDialogProps {
   mode: "deactivate" | "activate";
@@ -19,34 +20,47 @@ function BeneficiariesStatusDialog({
   onClose,
   onConfirm,
 }: IBeneficiariesStatusDialogProps) {
-  const count = `${selectedCount} ${selectedCount === 1 ? "beneficiary" : "beneficiaries"}`;
+  const { t } = useTranslation();
+  const count = t("countBeneficiaries", {
+    defaultValue_one: "{{count}} beneficiary",
+    defaultValue_other: "{{count}} beneficiaries",
+    count: selectedCount,
+  });
   const isDeactivate = mode === "deactivate";
   const verb = isDeactivate ? "Deactivate" : "Reactivate";
 
   const body = isDeactivate ? (
     <VStack align="start" spacing={4}>
       <chakra.span>
-        Are you sure you want to <b style={{ color: "red" }}>DEACTIVATE</b> {count}? This action can
-        be undone in the &quot;Deactivated&quot; tab.
+        <Trans i18nKey="areYouSureYouWantToDeactivateCountThis" values={{ count }}>
+          Are you sure you want to <b style={{ color: "red" }}>DEACTIVATE</b> {{ count }}? This
+          action can be undone in the &quot;Deactivated&quot; tab.
+        </Trans>
       </chakra.span>
       <chakra.span>
-        When deactivating family heads, their family members are deactivated, too.
+        {t(
+          "whenDeactivatingFamilyHeadsTheirFamily",
+          "When deactivating family heads, their family members are deactivated, too.",
+        )}
       </chakra.span>
     </VStack>
   ) : (
     <chakra.span>
-      Do you want to reactivate {count}? Note that you can&apos;t reactivate family members without
-      an active family head.
+      {t(
+        "doYouWantToReactivateCountNoteThatYou",
+        "Do you want to reactivate {{count}}? Note that you can't reactivate family members without an active family head.",
+        { count: selectedCount },
+      )}
     </chakra.span>
   );
 
   return (
     <AreYouSureDialog
-      title={`${verb} Beneficiaries`}
+      title={t("verbBeneficiaries", "{{verb}} Beneficiaries", { verb })}
       body={body}
       leftButtonText="Nevermind"
       leftButtonProps={{ colorScheme: "gray" }}
-      rightButtonText={`Yes, ${verb}`}
+      rightButtonText={t("yesVerb", "Yes, {{verb}}", { verb })}
       rightButtonProps={{ colorScheme: isDeactivate ? "red" : "blue" }}
       isLoading={isLoading}
       isOpen={isOpen}

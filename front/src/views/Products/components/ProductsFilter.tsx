@@ -3,6 +3,7 @@ import { VStack, Button, Box, SimpleGrid } from "@chakra-ui/react";
 import { Filters } from "react-table";
 import MultiSelectFilter from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
+import { useTranslation } from "react-i18next";
 
 interface ProductsFilterProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export function ProductsFilter({
   genderOptions,
   sizeRangeOptions,
 }: ProductsFilterProps) {
+  const { t } = useTranslation();
   const [stagedFilters, setStagedFilters] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export function ProductsFilter({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={{ base: 1, md: 1 }} spacing={4}>
         <MultiSelectFilter
-          fieldLabel="Category"
+          fieldLabel={t("category", "Category")}
           values={categoryOptions}
           filterId="category"
           filterValue={categoryOptions.filter((o) => stagedFilters.category?.includes(o.value))}
@@ -75,11 +77,11 @@ export function ProductsFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Gender"
+          fieldLabel={t("gender", "Gender")}
           values={genderOptions}
           filterId="gender"
           filterValue={genderOptions.filter((o) => stagedFilters.gender?.includes(o.value))}
@@ -89,11 +91,11 @@ export function ProductsFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Size Range"
+          fieldLabel={t("sizeRange", "Size Range")}
           values={sizeRangeOptions}
           filterId="sizeRange"
           filterValue={sizeRangeOptions.filter((o) => stagedFilters.sizeRange?.includes(o.value))}
@@ -103,7 +105,7 @@ export function ProductsFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
       </SimpleGrid>
 
@@ -115,7 +117,7 @@ export function ProductsFilter({
             width="100%"
             data-testid="products-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -123,7 +125,7 @@ export function ProductsFilter({
             width="100%"
             data-testid="products-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

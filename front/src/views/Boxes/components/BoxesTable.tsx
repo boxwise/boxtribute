@@ -52,6 +52,7 @@ import { BoxFilterChips } from "./BoxFilterChips";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import { removeFilter, formatWeight, formatMonetaryValue } from "utils/helpers";
 import { useAuthorization } from "hooks/useAuthorization";
+import { useTranslation } from "react-i18next";
 
 interface IBoxesTableProps {
   baseId: string;
@@ -83,6 +84,7 @@ function BoxesTable({
   genderOptions,
   sizeOptions,
 }: IBoxesTableProps) {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   const {
@@ -357,7 +359,7 @@ function BoxesTable({
           <GlobalFilter
             globalFilter={search}
             setGlobalFilter={(value) => setSearch(value ?? "")}
-            placeholder="Search"
+            placeholder={t("search", "Search")}
             syncWithGlobalFilter
           />
           <FilterPanel
@@ -394,30 +396,32 @@ function BoxesTable({
       <Box bg="gray.100" px={4} py={2} mb={2} width="100%" data-testid="total-summary">
         {isLoading || totals === null ? (
           <HStack spacing={2}>
-            <Text fontWeight="bold">Total</Text>
+            <Text fontWeight="bold">{t("total", "Total")}</Text>
             <Skeleton height={5} width={20} />
           </HStack>
         ) : (
           <HStack spacing={10} data-testid="boxes-count">
-            <Text fontWeight="bold">Total</Text>
+            <Text fontWeight="bold">{t("total", "Total")}</Text>
             <Text>
               <Text as="span" fontWeight="bold">
                 {totals.totalNumberOfBoxes}
               </Text>{" "}
-              box{totals.totalNumberOfBoxes === 1 ? "" : "es"}
+              {t("box", "box")}
+              {totals.totalNumberOfBoxes === 1 ? "" : t("es", "es")}
             </Text>
             <Text>
               <Text as="span" fontWeight="bold">
                 {totals.totalNumberOfItems}
               </Text>{" "}
-              items
+              {t("items2", "items")}
             </Text>
             {showWeightAndValue && totals.totalWeight > 0 && (
               <Text>
                 <Text as="span" fontWeight="bold">
                   {formatWeight(totals.totalWeight, null)}
                 </Text>{" "}
-                est. weight{weightUnit ? ` (${weightUnit})` : ""}
+                {t("estWeight", "est. weight")}
+                {weightUnit ? ` (${weightUnit})` : ""}
               </Text>
             )}
             {showWeightAndValue && totals.totalMonetaryValue > 0 && (
@@ -425,7 +429,7 @@ function BoxesTable({
                 <Text as="span" fontWeight="bold">
                   {formatMonetaryValue(totals.totalMonetaryValue, currency)}
                 </Text>{" "}
-                est. value
+                {t("estValue", "est. value")}
               </Text>
             )}
           </HStack>
@@ -437,8 +441,16 @@ function BoxesTable({
         isSelectAll={isSelectAll}
         isLoading={isLoading || totals === null}
         totalCount={totalNumberOfBoxes}
-        selectedText={`${selectedCount} ${selectedCount === 1 ? "Box" : "Boxes"} selected`}
-        selectAllText={`Select all ${totalNumberOfBoxes} ${totalNumberOfBoxes === 1 ? "box" : "boxes"}`}
+        selectedText={t("countBoxesSelected", {
+          defaultValue_one: "{{count}} Box selected",
+          defaultValue_other: "{{count}} Boxes selected",
+          count: selectedCount,
+        })}
+        selectAllText={t("selectAllCountBoxes", {
+          defaultValue_one: "Select all {{count}} box",
+          defaultValue_other: "Select all {{count}} boxes",
+          count: totalNumberOfBoxes,
+        })}
         onSelectAll={() => setIsSelectAll(true)}
         onClear={resetSelection}
       />

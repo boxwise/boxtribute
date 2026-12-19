@@ -8,6 +8,7 @@ import {
   ModalOverlay,
 } from "@chakra-ui/react";
 import Timeline, { IGroupedRecordEntry } from "../Timeline/Timeline";
+import { useTranslation } from "react-i18next";
 
 interface IHistoryOverlay {
   data: IGroupedRecordEntry[];
@@ -16,6 +17,7 @@ interface IHistoryOverlay {
 }
 
 function HistoryOverlay({ data, isOpen, onClose }: IHistoryOverlay) {
+  const { t } = useTranslation();
   return (
     <Modal
       isOpen={isOpen}
@@ -26,7 +28,7 @@ function HistoryOverlay({ data, isOpen, onClose }: IHistoryOverlay) {
     >
       <ModalOverlay />
       <ModalContent borderRadius="0">
-        <ModalHeader>Box History</ModalHeader>
+        <ModalHeader>{t("boxHistory", "Box History")}</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <Timeline records={data} />

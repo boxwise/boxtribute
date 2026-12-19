@@ -6,6 +6,7 @@ import { BiTrash } from "react-icons/bi";
 import { useNotification } from "hooks/useNotification";
 import { TagRow } from "./transformers";
 import { RemoveTagsOverlay } from "./RemoveTagsOverlay";
+import { useTranslation } from "react-i18next";
 
 interface RemoveTagsButtonProps {
   onDeleteTags: () => void;
@@ -20,6 +21,7 @@ export const RemoveTagsButton = ({
   selectedTags,
   labelIdentifier,
 }: RemoveTagsButtonProps) => {
+  const { t } = useTranslation();
   const { createToast } = useNotification();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -28,7 +30,7 @@ export const RemoveTagsButton = ({
     if (selectedTags.length === 0)
       createToast({
         type: "warning",
-        message: `Please select a tag to delete`,
+        message: t("pleaseSelectATagToDelete", "Please select a tag to delete"),
       });
 
     if (!actionsAreLoading && selectedTags.length !== 0) setIsDialogOpen(true);

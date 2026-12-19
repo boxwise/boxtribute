@@ -15,6 +15,7 @@ import { BiTrash } from "react-icons/bi";
 import { BoxReconcilationAccordion } from "./BoxReconciliationAccordion";
 import { ProductGender } from "../../../../../graphql/types";
 import { ShipmentDetailWithAutomatchProduct } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface ICategoryData {
   name: string;
@@ -77,6 +78,7 @@ export function BoxReconciliationView({
   closeOnOverlayClick = true,
   closeOnEsc = true,
 }: IBoxReconciliationViewProps) {
+  const { t } = useTranslation();
   return (
     <Modal
       isOpen={isOpen}
@@ -88,13 +90,15 @@ export function BoxReconciliationView({
       <ModalContent>
         <ModalHeader fontSize={28} fontWeight="extrabold">
           <Wrap as="span" flex="1" alignItems="center" justifyContent="space-between">
-            <WrapItem>Box {shipmentDetail?.box.labelIdentifier}</WrapItem>
+            <WrapItem>
+              {t("box2", "Box")} {shipmentDetail?.box.labelIdentifier}
+            </WrapItem>
             <WrapItem>
               <IconButton
                 isRound
                 icon={<BiTrash size={30} />}
                 style={{ background: "white" }}
-                aria-label="no delivery"
+                aria-label={t("noDelivery", "no delivery")}
                 onClick={() => onBoxUndelivered(shipmentDetail?.box.labelIdentifier)}
                 data-testid="NoDeliveryIcon"
               />
