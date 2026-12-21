@@ -10,17 +10,21 @@ import {
 import { Table, TableContainer, Tbody, Td, Tr } from "@chakra-ui/react";
 import { FilteringSortingTableHeader } from "./TableHeader";
 
-interface IFilteringSortingTableProps {
-  columns: ColumnDef<any, any>[];
-  tableData: any[];
+interface IFilteringSortingTableProps<T> {
+  columns: ColumnDef<T, any>[];
+  tableData: T[];
   initialState?: Partial<InitialTableState>;
+  testId?: string;
+  onRowClick?: (row: T) => void;
 }
 
-export function FilteringSortingTable({
+export function FilteringSortingTable<T>({
   columns,
   tableData,
   initialState = {},
-}: IFilteringSortingTableProps) {
+  testId,
+  onRowClick,
+}: IFilteringSortingTableProps<T>) {
   const table = useReactTable({
     columns,
     data: tableData,
@@ -33,14 +37,21 @@ export function FilteringSortingTable({
   });
 
   return (
-    <TableContainer>
+    <TableContainer data-testid={testId}>
       <Table>
         <FilteringSortingTableHeader table={table} />
         <Tbody>
           {table.getRowModel().rows.map((row) => (
-            <Tr key={row.id}>
+            <Tr
+              key={row.id}
+              cursor={onRowClick ? "pointer" : undefined}
+              _hover={onRowClick ? { bg: "gray.50" } : undefined}
+              onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+            >
               {row.getVisibleCells().map((cell) => (
-                <Td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</Td>
+                <Td key={cell.id} isNumeric={cell.column.columnDef.meta?.isNumeric}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </Td>
               ))}
             </Tr>
           ))}

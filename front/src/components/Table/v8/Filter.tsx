@@ -7,6 +7,8 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Filter UI rendered in the column header (see FilteringSortingTableHeader). */
     Filter?: (props: { column: Column<TData, TValue>; table: Table<TData> }) => React.ReactNode;
+    /** Right-aligns the header and cells of the column. */
+    isNumeric?: boolean;
   }
 }
 

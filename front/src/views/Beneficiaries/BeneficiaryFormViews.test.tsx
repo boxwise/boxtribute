@@ -483,9 +483,9 @@ describe("Tabs of the EditBeneficiaryView", () => {
     expect(columnValues("family-members-table", 3)).toEqual(["3 mo", "8 yrs"]);
     expect(columnValues("family-members-table", 7)).toEqual(["Jan 2nd, 2026", "Jan 1st, 2025"]);
 
-    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    await user.click(screen.getByRole("button", { name: /^First name/ }));
     expect(columnValues("family-members-table", 1)).toEqual(["New", "Old"]);
-    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    await user.click(screen.getByRole("button", { name: /^First name/ }));
     expect(columnValues("family-members-table", 1)).toEqual(["Old", "New"]);
   });
 
