@@ -563,8 +563,8 @@ describe("Tabs of the EditBeneficiaryView", () => {
     expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
 
-    await user.clear(within(dialog).getByLabelText("Give Tokens per adult"));
-    await user.type(within(dialog).getByLabelText("Give Tokens per adult"), "2");
+    await user.clear(within(dialog).getByLabelText("Tokens per adult"));
+    await user.type(within(dialog).getByLabelText("Tokens per adult"), "2");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
