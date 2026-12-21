@@ -372,7 +372,7 @@ def test_invalid_permission_for_base_locations(client, mocker):
     "field, expected",
     [
         # Non-null fields propagate the error up to `shipment`
-        ("monetaryCurrencyCode", None),
+        ("groupIdentifier", None),
         ("adultAge", None),
         # Nullable field only nulls itself
         (
