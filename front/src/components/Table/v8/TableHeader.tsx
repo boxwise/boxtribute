@@ -20,7 +20,13 @@ export function FilteringSortingTableHeader({
             const sorted = column.getIsSorted();
             const Filter = column.columnDef.meta?.Filter;
             return (
-              <Th key={header.id} colSpan={header.colSpan} color="black">
+              <Th
+                key={header.id}
+                colSpan={header.colSpan}
+                color="black"
+                isNumeric={column.columnDef.meta?.isNumeric}
+                aria-sort={sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined}
+              >
                 {!header.isPlaceholder && (
                   <HStack alignItems="center" spacing={1}>
                     {sorted === "desc" && <TriangleDownIcon aria-label="sorted descending" />}

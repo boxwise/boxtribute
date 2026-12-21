@@ -26,8 +26,8 @@ import {
 interface IAdjustCreditFormProps {
   title: string;
   currencyName: string;
-  /** Text for a non-editable field, or the families that are listed */
-  families: string | IGiveCreditRecipient[];
+  /** The families that are listed. The families section is hidden if omitted */
+  families?: IGiveCreditRecipient[];
   initialValues: IAdjustCreditFormInput;
   isLoading: boolean;
   /** Draws the box with the outline around the form */
@@ -79,38 +79,38 @@ function AdjustCreditForm({
         }}
         noValidate
       >
-        <FormControl mb={4}>
-          <FormLabel htmlFor="families">Families</FormLabel>
-          {typeof families === "string" ? (
-            <Input id="families" {...inputStyle} value={families} isReadOnly />
-          ) : (
-            <Box
-              id="families"
-              role="list"
-              aria-label="Families"
-              {...inputStyle}
-              p={2}
-              maxH="200px"
-              overflowY="auto"
-            >
-              <Wrap>
-                {families.map(({ id, label }) => (
-                  <WrapItem key={id} role="listitem">
-                    <Tag borderRadius="full" colorScheme="blue">
-                      <TagLabel>{label}</TagLabel>
-                    </Tag>
-                  </WrapItem>
-                ))}
-              </Wrap>
-            </Box>
-          )}
-        </FormControl>
-        <Divider borderColor="black" mb={4} />
+        {families && (
+          <>
+            <FormControl mb={4}>
+              <FormLabel htmlFor="families">Families</FormLabel>
+              <Box
+                id="families"
+                role="list"
+                aria-label="Families"
+                {...inputStyle}
+                p={2}
+                maxH="200px"
+                overflowY="auto"
+              >
+                <Wrap>
+                  {families.map(({ id, label }) => (
+                    <WrapItem key={id} role="listitem">
+                      <Tag borderRadius="full" colorScheme="blue">
+                        <TagLabel>{label}</TagLabel>
+                      </Tag>
+                    </WrapItem>
+                  ))}
+                </Wrap>
+              </Box>
+            </FormControl>
+            <Divider borderColor="black" mb={4} />
+          </>
+        )}
         <Box mb={4}>
           <NumberField
             id="creditPerFamily"
             fieldId="creditPerFamily"
-            fieldLabel={`Give ${currencyName} per family`}
+            fieldLabel={`${currencyName} per family`}
             errors={errors}
             control={control}
           />
@@ -122,7 +122,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerAdult"
             fieldId="creditPerAdult"
-            fieldLabel={`Give ${currencyName} per adult`}
+            fieldLabel={`${currencyName} per adult`}
             errors={errors}
             control={control}
           />
@@ -131,7 +131,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerChild"
             fieldId="creditPerChild"
-            fieldLabel={`Give ${currencyName} per child`}
+            fieldLabel={`${currencyName} per child`}
             errors={errors}
             control={control}
           />
