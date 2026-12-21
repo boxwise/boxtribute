@@ -391,6 +391,12 @@ def create_transaction(
         )
 
 
+def _insert_transactions(transactions):
+    """Utility function to avoid storing 0-value transactions."""
+    for chunk in chunked((t for t in transactions if t["value"] != 0), BATCH_SIZE):
+        Transaction.insert_many(chunk).execute()
+
+
 def transfer_balances(*, user_id, source_ids, target_id, now):
     """Move the balance of the source beneficiaries to the target beneficiary.
     A Transaction with negative value is created for every source, and a single
@@ -422,9 +428,7 @@ def transfer_balances(*, user_id, source_ids, target_id, now):
         ]
         if total := sum(balances.values()):
             transactions.append(transaction(target_id, total))
-
-        for chunk in chunked(transactions, BATCH_SIZE):
-            Transaction.insert_many(chunk).execute()
+        _insert_transactions(transactions)
 
 
 def find_beneficiaries(ids, *conditions):
@@ -1157,8 +1161,7 @@ def adjust_credit_for_beneficiaries(
                 )
                 for family_head in beneficiaries
             ]
-            for chunk in chunked(balance_resets, BATCH_SIZE):
-                Transaction.insert_many(chunk).execute()
+            _insert_transactions(balance_resets)
             for family_head in beneficiaries:
                 family_head.balance = 0
 
@@ -1188,8 +1191,7 @@ def adjust_credit_for_beneficiaries(
             )
             for family_head in beneficiaries
         ]
-        for chunk in chunked(credit_charges, BATCH_SIZE):
-            Transaction.insert_many(chunk).execute()
+        _insert_transactions(credit_charges)
 
         if for_all:
             update_base(
