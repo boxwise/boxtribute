@@ -110,7 +110,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerFamily"
             fieldId="creditPerFamily"
-            fieldLabel={`Give ${currencyName} per family`}
+            fieldLabel={`${currencyName} per family`}
             errors={errors}
             control={control}
           />
@@ -122,7 +122,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerAdult"
             fieldId="creditPerAdult"
-            fieldLabel={`Give ${currencyName} per adult`}
+            fieldLabel={`${currencyName} per adult`}
             errors={errors}
             control={control}
           />
@@ -131,7 +131,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerChild"
             fieldId="creditPerChild"
-            fieldLabel={`Give ${currencyName} per child`}
+            fieldLabel={`${currencyName} per child`}
             errors={errors}
             control={control}
           />
