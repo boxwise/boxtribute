@@ -25,6 +25,7 @@ export function FilteringSortingTableHeader({
                 colSpan={header.colSpan}
                 color="black"
                 isNumeric={column.columnDef.meta?.isNumeric}
+                aria-sort={sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined}
               >
                 {!header.isPlaceholder && (
                   <HStack alignItems="center" spacing={1}>
