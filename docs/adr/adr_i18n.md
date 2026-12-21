@@ -31,11 +31,14 @@ It needs to be distinguished between changes of dropapp, v2, and/or external ser
 
 In dropapp translation of text has been adopted in some cases inside a table for translation. The issue with this approach is that for every translation a query is required to get the text.
 
-Translations exist for French and Dutch, along with the default English.
+Translations exist for French and Dutch, along with the default English. There's also a translation UI for god users.
 
 Using a browser-translation tool would remove the need to perform any implementation efforts on this end.
 
 User settings are currently configured via dropapp, hence we'd have to consider an extension such that users can set their preferred language.
+
+**Notes**
+- in several places, a translation is being overriden by `$translate['cms_form_submit'] = ...`
 
 ### Auth0
 
@@ -119,6 +122,52 @@ For `react-i18next`, an experimental integration into v2 can be found [here](htt
 
 Using a TMS might not be worth the additional cost and maintenance effort, given that boxtribute (v2) is a fairly small application.
 
+## User language preference
+
+The user's preferred language is stored in exactly one place: Auth0 `user_metadata.language` (BCP 47 codes such as `en`, `fr`, `nl`). Neither dropapp nor v2 keeps its own copy in a database.
+
+Auth0 is the source of truth because dropapp already authenticates through Auth0 and `user_metadata` is user-editable.
+
+### Read path
+
+1. An Auth0 Post-Login Action copies `user_metadata.language` into the namespaced claim `https://www.boxtribute.com/language` on the ID token.
+2. **v2 (React):** the frontend reads the claim from the ID token via `@auth0/auth0-react` and passes it to i18next as the initial language. The backend does not read the ID token and needs no language query.
+3. **dropapp (PHP):** the claim is read from the ID token on login and stored in the PHP session (`_SESSION["auth0_user"]["user_metadata"]`). Translation lookups use the session value.
+4. Resolution order: Auth0 claim → browser locale → `en`. Unsupported values are treated as missing.
+
+### Write path
+
+1. The user switches to a different language in the v2 frontend. The change is immediately passed to i18next such that all texts are immediately updated.
+2. For storing the selection as new language preference, a GraphQL mutation `updateUserLanguage(language: Language!)` in the Flask backend validates the value against the supported list and calls the Auth0 Management API (`PATCH /api/v2/users/{id}`) with `user_metadata.language`. Only the backend holds Management API credentials. Potential errors on Auth0 side are handled but don't result in resetting the language switch.
+3. v2 refreshes the tokens with `getAccessTokenSilently({ cacheMode: 'off' })`, then reads the new `language` claim with `getIdTokenClaims()` from `useAuth0()`, so the change takes effect immediately.
+4. When switching language in dropapp's settings page, call the same backend mutation (using `_SESSION['auth0_accessToken']` for bearer) and updates the PHP session.
+
+<details>
+  <summary>GraphQL API</summary>
+
+```graphql
+type Mutation {
+  updateUserLanguage(language: Language!): UpdateUserLanguageResult
+}
+
+# enum Language and type User already exist
+
+union UpdateUserLanguageResult = User | InsufficientPermissionError | UnsupportedLanguageError | UserManagementServiceError
+```
+
+</details>
+
+### Migration
+
+- Existing dropapp language settings are copied once to Auth0 `user_metadata.language`, then the old DB setting is removed or ignored.
+
+### Consequences
+
+- Language reads need no extra network calls, because they come from tokens.
+- Language writes depend on the Auth0 Management API. Its rate limits apply to writes only.
+- The claim only changes in the ID token after it is re-issued, so the client must re-fetch the user's token claims after a write.
+- When switching user language in one system (dropapp or v2), it must be made sure that after moving to the other system, the language is already updated there.
+
 ## Consequences / effort estimation
 
 ### Initial steps
@@ -128,6 +177,7 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Set up workflow such that newly added text is auto-extracted (warn about missing translation)
 - Ensure that translation files are shipped with the deployed FE bundle
 - OPTIONAL (extra 20h): integrate TMS (cloud-repo and/or cloud-CI integration)
+    - https://docs.weblate.org/en/latest/formats/i18next.html
 
 **Prepare codebase** (50h)
 - Find all text components in FE code, and wrap them such that they can be extracted and replaced
@@ -143,6 +193,52 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 - Effective translation updates require a production deploy
 - The app should be reviewed in different languages to catch e.g. alignment or overflow glitches
 
+### Integration diagrams
+
+Both A and B require a synchronization step for dropapp but they have the advantage that text from any modules migrated to v2 will already have its translations.
+
+#### Option A
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, the JSON files are synced with the DB
+
+```mermaid
+flowchart LR
+    fe[v2 FE t-strings]
+    json[i18next JSON]
+    dr[dropapp translate]
+    db[Database]
+    fe -->|extract| json
+    json -->|read| fe
+    db -->|read| dr
+    db -->|export| json
+    json -->|import| db
+```
+
+#### Option B
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, the JSON files are copied and form a look-up
+    - simpler operation than writing a DB migration or running direct DB updates
+
+```mermaid
+flowchart LR
+    fe[v2 FE t-strings]
+    json[i18next JSON]
+    dr[dropapp translate]
+    fe -->|extract| json
+    json -->|read| fe
+    json <-->|sync| dr
+```
+
+#### Option C
+
+- all translation strings are stored in i18next JSON files
+- for dropapp, they're fetched from the v2 API
+    - technically feasible but anti-pattern because translations are bundled in the FE but the API fetches data from the BE
+    - requires loading translations over the network for dropapp
+    - requires additional effort for API implementation in v2
+
 ## Open questions
 
 - [Caveat for react-intl compatibility with React-native](https://formatjs.github.io/docs/guides/runtime-requirements#react-native)
@@ -150,14 +246,14 @@ Using a TMS might not be worth the additional cost and maintenance effort, given
 
 ## References
 
-https://phrase.com/blog/posts/react-i18n-best-libraries/
+- https://phrase.com/blog/posts/react-i18n-best-libraries/
 
-https://formatjs.github.io/docs/getting-started/installation#minimal-application
-https://github.com/PhraseApp-Blog/react-i18n-libraries-2022/tree/react-intl
-https://phrase.com/blog/posts/localizing-react-apps-with-i18next
+- https://formatjs.github.io/docs/getting-started/installation#minimal-application
+- https://github.com/PhraseApp-Blog/react-i18n-libraries-2022/tree/react-intl
+- https://phrase.com/blog/posts/localizing-react-apps-with-i18next
 
-https://react.i18next.com/guides/quick-start
-https://react.i18next.com/guides/the-drawbacks-of-other-i18n-solutions#the-drawbacks
-https://react.i18next.com/misc/using-with-icu-format#extend-the-i18n-instance-with-icu-module
-https://github.com/i18next/react-i18next/tree/master/example/react
-https://www.i18next.com/
+- https://react.i18next.com/guides/quick-start
+- https://react.i18next.com/guides/the-drawbacks-of-other-i18n-solutions#the-drawbacks
+- https://react.i18next.com/misc/using-with-icu-format#extend-the-i18n-instance-with-icu-module
+- https://github.com/i18next/react-i18next/tree/master/example/react
+- https://www.i18next.com/
