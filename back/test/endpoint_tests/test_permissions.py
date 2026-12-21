@@ -368,6 +368,27 @@ def test_invalid_permission_for_base_locations(client, mocker):
     assert_forbidden_request(client, query, value=None)
 
 
+@pytest.mark.parametrize(
+    "field, expected",
+    [
+        # Non-null fields propagate the error up to `shipment`
+        ("groupIdentifier", None),
+        ("adultAge", None),
+        # Nullable field only nulls itself
+        (
+            "beneficiaryCustomTextField1Name",
+            {"targetBase": {"beneficiaryCustomTextField1Name": None}},
+        ),
+    ],
+)
+def test_invalid_permission_for_base_attribute_field(client, field, expected):
+    # Shipment 1 goes from base 1 to base 3. The user has base:read only for base 1,
+    # which passes the shipment's targetBase check but not the attribute check on
+    # base 3.
+    query = f"query {{ shipment(id: 1) {{ targetBase {{ {field} }} }} }}"
+    assert_forbidden_request(client, query, value=expected)
+
+
 def test_invalid_permission_for_tag_resources(client, mocker, tags):
     # Test case 4.1.7
     # verify missing tags_relation:read permission
