@@ -14,7 +14,6 @@ base = ObjectType("Base")
 BASE_ATTRIBUTE_FIELDS = (
     "lastModifiedOn",
     "deletedOn",
-    "monetaryCurrencyCode",
     "freeshopCurrencyName",
     "groupIdentifier",
     "adultAge",
@@ -44,6 +43,8 @@ def _authorized_attribute_resolver(attribute_name):
     return resolver
 
 
+# When resolving shipment source/target bases, users are permitted to view ID, name, and
+# monetaryCurrencyCode for the opposite base but none of the opposite base's settings
 for _field_name in BASE_ATTRIBUTE_FIELDS:
     base.set_field(
         _field_name,
