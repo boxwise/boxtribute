@@ -1,14 +1,6 @@
 import { useEffect, useMemo } from "react";
-import type {
-  FilterFn,
-  Row,
-  RowData,
-  SortingState,
-  Table,
-  VisibilityState,
-} from "@tanstack/react-table";
+import type { Row, RowData, SortingState, Table, VisibilityState } from "@tanstack/react-table";
 import type { IUseTableConfigReturnType } from "hooks/useTableConfig";
-import { formatDateText } from "components/Table/Cells";
 
 export const getInitialSorting = (tableConfig: IUseTableConfigReturnType): SortingState =>
   tableConfig.getSortBy().map(({ id, desc }) => ({ id, desc: Boolean(desc) }));
@@ -51,25 +43,6 @@ export function useSyncTableConfig<TData extends RowData>(
     if (globalFilter !== tableConfig.getGlobalFilter()) tableConfig.setGlobalFilter(globalFilter);
   }, [globalFilter, tableConfig]);
 }
-
-// Matches the displayed text of a single cell, so date cells are searchable as rendered
-export const globalFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
-  const value = row.getValue<unknown>(columnId);
-  const text = value instanceof Date ? formatDateText(value) : String(value ?? "");
-  return text.toLowerCase().includes(String(filterValue).toLowerCase());
-};
-globalFilterFn.autoRemove = (val) => !val;
-
-// The v7 table only searched text columns that could be filtered; mirror that selection
-export const globalFilterColumnIds = [
-  "name",
-  "category",
-  "gender",
-  "sizeRange",
-  "lastModifiedBy",
-  "createdBy",
-  "enabledBy",
-];
 
 // Rows arrive already sorted, so each category keeps the sort order of its rows
 export function groupRowsByCategory<TData extends { category: string }>(

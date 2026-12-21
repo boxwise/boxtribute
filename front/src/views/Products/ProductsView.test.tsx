@@ -72,14 +72,19 @@ const productsMock = {
         __typename: "ProductPage",
         totalCount: 3,
         elements: [
-          productElement({ id: "1", name: "Hoodie" }),
+          productElement({ id: "1", name: "Hoodie", price: 12.5 }),
           productElement({
             id: "2",
             name: "T-Shirt",
             type: "StandardInstantiation",
             standardProduct: { __typename: "StandardProduct", id: "10" },
           }),
-          productElement({ id: "3", name: "Diapers", category: hygiene }),
+          productElement({
+            id: "3",
+            name: "Diapers",
+            category: hygiene,
+            createdOn: "2024-06-01T00:00:00.000Z",
+          }),
         ],
       },
     },
@@ -153,6 +158,21 @@ describe("ProductsView", () => {
     expectInOrder(["Clothes (2)", "Hoodie", "T-Shirt", "Hygiene (1)", "Diapers"]);
     expect(screen.queryByRole("columnheader", { name: /In Shop/ })).not.toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: /Name/ })).toBeInTheDocument();
+  });
+
+  it("searches the price and the created date columns", async () => {
+    const user = userEvent.setup();
+    renderProductsView();
+
+    const searchInput = await screen.findByPlaceholderText(/search/i);
+    await user.type(searchInput, "12.5");
+    await waitFor(() => expect(screen.queryByText("Diapers")).not.toBeInTheDocument());
+    expect(screen.getByText("Hoodie")).toBeInTheDocument();
+
+    await user.clear(searchInput);
+    await user.type(searchInput, "jun 2024");
+    await waitFor(() => expect(screen.queryByText("Hoodie")).not.toBeInTheDocument());
+    expect(screen.getByText("Diapers")).toBeInTheDocument();
   });
 
   it("filters rows with the global search", async () => {

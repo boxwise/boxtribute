@@ -177,6 +177,7 @@ function ProductsContainer() {
         accessorKey: "inShop",
         id: "inShop",
         enableColumnFilter: false,
+        meta: { globallySearchable: false },
         sortingFn: (rowA, rowB, columnId) => {
           const a = rowA.getValue<boolean | null | undefined>(columnId);
           const b = rowB.getValue<boolean | null | undefined>(columnId);

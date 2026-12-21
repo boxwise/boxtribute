@@ -37,11 +37,10 @@ import { ProductsFilterChips } from "./ProductsFilterChips";
 import {
   getInitialColumnVisibility,
   getInitialSorting,
-  globalFilterColumnIds,
-  globalFilterFn,
   groupRowsByCategory,
   useSyncTableConfig,
 } from "./productsTableUtils";
+import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
 
 type ProductTableProps = {
   tableConfig: IUseTableConfigReturnType;
@@ -76,7 +75,7 @@ function ProductsTable({
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     globalFilterFn,
-    getColumnCanGlobalFilter: (column) => globalFilterColumnIds.includes(column.id),
+    getColumnCanGlobalFilter: isGloballySearchable,
     // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState: {
