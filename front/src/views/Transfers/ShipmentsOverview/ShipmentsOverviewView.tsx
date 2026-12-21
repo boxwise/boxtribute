@@ -39,6 +39,7 @@ import { formatWeight, formatMonetaryValue, removeFilter } from "utils/helpers";
 import { useAuthorization } from "hooks/useAuthorization";
 import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
 import ColumnSelector from "components/Table/v8/ColumnSelector";
+import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import { BaseOrgCell, BoxesCell, StateCell } from "./components/TableCells";
@@ -90,35 +91,11 @@ const shipmentColumnFilterFn: FilterFn<ShipmentRow> = (row, columnId, filterValu
   matchesShipmentFilter(columnId, row.original, filterValue);
 shipmentColumnFilterFn.autoRemove = (val: unknown) => !val || (Array.isArray(val) && !val.length);
 
-// Global search over the displayed text of the row (base/organisation names, status, box count)
-const matchesShipmentSearch = (row: ShipmentRow, search: string): boolean => {
-  const boxText = row.boxes === 1 ? "1 box" : row.boxes > 1 ? `${row.boxes} boxes` : "";
-  return [
-    row.labelIdentifier,
-    row.sourceBaseOrg.base,
-    row.sourceBaseOrg.organisation,
-    row.targetBaseOrg.base,
-    row.targetBaseOrg.organisation,
-    row.state ?? "",
-    boxText,
-  ].some((text) => String(text).toLowerCase().includes(search));
-};
+const formatBaseOrgText = (value: { base: string; organisation: string }) =>
+  `${value.base} ${value.organisation}`;
 
-// Applied per globally filterable column by react-table; the row-level result is the same for each
-const shipmentGlobalFilterFn: FilterFn<ShipmentRow> = (row, _columnId, filterValue) =>
-  matchesShipmentSearch(row.original, String(filterValue).toLowerCase());
-shipmentGlobalFilterFn.autoRemove = (val: unknown) => !val;
-
-const filterShipmentRows = (
-  rows: ShipmentRow[],
-  columnFilters: ShipmentColumnFilter[],
-  globalFilter: string | undefined,
-): ShipmentRow[] =>
-  rows.filter(
-    (row) =>
-      columnFilters.every((filter) => matchesShipmentFilter(filter.id, row, filter.value)) &&
-      (!globalFilter || matchesShipmentSearch(row, globalFilter.toLowerCase())),
-  );
+const formatBoxesText = (value: number) =>
+  value === 1 ? "1 box" : value > 1 ? `${value} boxes` : "";
 
 function ShipmentsOverviewView() {
   const { isLoading: isGlobalStateLoading } = useLoadAndSetGlobalPreferences();
@@ -258,6 +235,7 @@ function ShipmentsOverviewView() {
         id: "direction",
         filterFn: shipmentColumnFilterFn,
         enableHiding: false,
+        meta: { globallySearchable: false },
       },
       {
         header: "Shipment ID",
@@ -271,6 +249,7 @@ function ShipmentsOverviewView() {
         id: "sourceBaseOrg",
         cell: BaseOrgCell,
         filterFn: shipmentColumnFilterFn,
+        meta: { getSearchText: formatBaseOrgText },
       },
       {
         header: direction === "Receiving" ? "Base" : "Sent to",
@@ -278,6 +257,7 @@ function ShipmentsOverviewView() {
         id: "targetBaseOrg",
         cell: BaseOrgCell,
         filterFn: shipmentColumnFilterFn,
+        meta: { getSearchText: formatBaseOrgText },
       },
       {
         header: "Status",
@@ -300,6 +280,7 @@ function ShipmentsOverviewView() {
         id: "boxes",
         cell: BoxesCell,
         enableColumnFilter: false,
+        meta: { getSearchText: formatBoxesText },
       },
       ...(showWeightAndValue
         ? [
@@ -308,6 +289,10 @@ function ShipmentsOverviewView() {
               accessorKey: "estimatedWeight",
               id: "estimatedWeight",
               enableColumnFilter: false,
+              meta: {
+                getSearchText: (value: number | null, row: ShipmentRow) =>
+                  formatWeight(value, row.weightUnit),
+              },
               cell: ({ getValue, row }: CellContext<ShipmentRow, number | null>) =>
                 formatWeight(getValue(), row.original.weightUnit),
               sortingFn: (rowA: Row<ShipmentRow>, rowB: Row<ShipmentRow>, columnId: string) =>
@@ -319,6 +304,10 @@ function ShipmentsOverviewView() {
               accessorKey: "estimatedMonetaryValue",
               id: "estimatedMonetaryValue",
               enableColumnFilter: false,
+              meta: {
+                getSearchText: (value: number | null, row: ShipmentRow) =>
+                  formatMonetaryValue(value, row.currency),
+              },
               cell: ({ getValue, row }: CellContext<ShipmentRow, number | null>) =>
                 formatMonetaryValue(getValue(), row.original.currency),
               sortingFn: (rowA: Row<ShipmentRow>, rowB: Row<ShipmentRow>, columnId: string) =>
@@ -337,7 +326,8 @@ function ShipmentsOverviewView() {
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    globalFilterFn: shipmentGlobalFilterFn,
+    globalFilterFn,
+    getColumnCanGlobalFilter: isGloballySearchable,
     // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState: {
@@ -385,9 +375,22 @@ function ShipmentsOverviewView() {
   // Rows filtered by all active panel/column filters and global filter, but NOT by direction.
   // Passed to ShipmentExportButton so the export covers both Sending and Receiving shipments
   // that match the current filter state, with direction determined by the export popover checkboxes.
+  // Same columns and search as the main table, minus the direction dimension, so that export and
+  // tab counts cover both directions
+  const nonDirectionTable = useReactTable({
+    columns,
+    data: rowData,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    globalFilterFn,
+    getColumnCanGlobalFilter: isGloballySearchable,
+    state: { columnFilters: visibleFilters, globalFilter },
+  });
+
+  const nonDirectionRowModel = nonDirectionTable.getFilteredRowModel();
   const nonDirectionFilteredData = useMemo(
-    () => filterShipmentRows(rowData, visibleFilters, globalFilter),
-    [rowData, visibleFilters, globalFilter],
+    () => nonDirectionRowModel.rows.map((row) => row.original),
+    [nonDirectionRowModel],
   );
 
   // Tab counts reflect all active column/search filters but exclude completed/canceled/lost states
