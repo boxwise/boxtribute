@@ -59,7 +59,6 @@ function GiveCreditView() {
       <AdjustCreditForm
         title={`Give ${currencyName} to all families`}
         currencyName={currencyName}
-        families="All families"
         initialValues={{
           creditPerFamily: 0,
           treatBeneficiaryWithoutDobAsAdult: false,

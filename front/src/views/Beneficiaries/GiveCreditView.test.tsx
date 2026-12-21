@@ -79,8 +79,7 @@ describe("GiveCreditView", () => {
     expect(
       await screen.findByRole("heading", { name: "Give Coins to all families" }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Families")).toHaveValue("All families");
-    expect(screen.getByLabelText("Families")).toHaveAttribute("readonly");
+    expect(screen.queryByLabelText("Families")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Give Coins per family")).toHaveValue("0");
     expect(screen.getByLabelText("Give Coins per adult")).toHaveValue("10");
     expect(screen.getByLabelText("Give Coins per child")).toHaveValue("4");
