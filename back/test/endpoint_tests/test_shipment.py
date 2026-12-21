@@ -29,7 +29,14 @@ def mock_default_target_base_user(mocker, another_base, another_organisation):
     )
 
 
-def test_shipment_query(client, default_shipment, prepared_shipment_detail, products):
+def test_shipment_query(
+    client,
+    default_shipment,
+    prepared_shipment_detail,
+    products,
+    default_base,
+    another_base,
+):
     # Test case 3.1.2
     shipment_id = str(default_shipment["id"])
     source_base_id = str(default_shipment["source_base"])
@@ -37,8 +44,8 @@ def test_shipment_query(client, default_shipment, prepared_shipment_detail, prod
                 shipment(id: {shipment_id}) {{
                     id
                     labelIdentifier
-                    sourceBase {{ id }}
-                    targetBase {{ id }}
+                    sourceBase {{ id name adultAge }}
+                    targetBase {{ id name }}
                     direction(baseId: "{source_base_id}")
                     state
                     startedBy {{ id }}
@@ -60,8 +67,17 @@ def test_shipment_query(client, default_shipment, prepared_shipment_detail, prod
     assert shipment == {
         "id": shipment_id,
         "labelIdentifier": f"S001-{start_timestamp}-THxWÜ",
-        "sourceBase": {"id": str(default_shipment["source_base"])},
-        "targetBase": {"id": str(default_shipment["target_base"])},
+        "sourceBase": {
+            "id": str(default_shipment["source_base"]),
+            "name": default_base["name"],
+            "adultAge": default_base["adult_age"],
+        },
+        # Shipment goes from base 1 to 3. User is not authorized for base 3 fields other
+        # than id and name
+        "targetBase": {
+            "id": str(default_shipment["target_base"]),
+            "name": another_base["name"],
+        },
         "state": default_shipment["state"].name,
         "direction": ShipmentDirection.Outgoing.name,
         "startedBy": {"id": str(default_shipment["started_by"])},
