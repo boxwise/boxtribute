@@ -217,7 +217,8 @@ def resolve_unassign_tags_from_beneficiaries(*_, update_input):
 @mutation.field("deactivateBeneficiaries")
 @handle_unauthorized
 def resolve_deactivate_beneficiaries(*_, ids):
-    permission = "beneficiary:delete"
+    # don't use beneficiary:delete (corresponds to full deletion)
+    permission = "beneficiary:edit"
     _require_permission(permission)
 
     ids = _unique(ids)

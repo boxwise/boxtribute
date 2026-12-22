@@ -634,7 +634,7 @@ def test_invalid_permission_for_user_read(client, default_product, default_user)
             "deactivateBeneficiaries",
             "ids: [3]",
             "...on InsufficientPermissionError { name }",
-            {"name": "beneficiary:delete"},
+            {"name": "beneficiary:edit"},
         ],
         [
             "reactivateBeneficiaries",
