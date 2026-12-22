@@ -62,6 +62,7 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
         }
         comment
         lastModifiedOn
+        deactivatedOn
         familyHead {
           id
         }
