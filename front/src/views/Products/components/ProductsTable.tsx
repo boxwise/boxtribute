@@ -1,15 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
-  Column,
-  Filters,
-  useTable,
-  useFilters,
-  useGlobalFilter,
-  useGroupBy,
-  useSortBy,
-  useRowSelect,
-  defaultOrderByFn,
-} from "react-table";
+  ColumnDef,
+  ColumnFiltersState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import {
   Table,
   Tr,
@@ -29,22 +27,25 @@ import { AddIcon } from "@chakra-ui/icons";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import { ProductRow } from "./transformers";
 import { removeFilter } from "utils/helpers";
-import { FilteringSortingTableHeader } from "components/Table/TableHeader";
-import {
-  includesOneOfMultipleStringsFilterFn,
-  includesSomeObjectFilterFn,
-} from "components/Table/Filter";
-import ColumnSelector from "components/Table/ColumnSelector";
+import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
+import ColumnSelector from "components/Table/v8/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import { ProductsFilter } from "./ProductsFilter";
 import { ProductsFilterChips } from "./ProductsFilterChips";
+import {
+  getInitialColumnVisibility,
+  getInitialSorting,
+  groupRowsByCategory,
+  useSyncTableConfig,
+} from "./productsTableUtils";
+import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
 
 type ProductTableProps = {
   tableConfig: IUseTableConfigReturnType;
-  tableData;
-  columns: Column<ProductRow>[];
+  tableData: ProductRow[];
+  columns: ColumnDef<ProductRow, any>[];
   onRowClick: (productId: string, isStandard: boolean) => void;
   categoryOptions: IFilterValue[];
   genderOptions: IFilterValue[];
@@ -67,82 +68,48 @@ function ProductsTable({
     [showOnlyAssort, tableData],
   );
 
-  // Add custom filter function to filter objects in a column https://react-table-v7.tanstack.com/docs/examples/filtering
-  const filterTypes = useMemo(
-    () => ({
-      includesSomeObject: includesSomeObjectFilterFn,
-      includesOneOfMultipleStrings: includesOneOfMultipleStringsFilterFn,
-    }),
-    [],
-  );
-
-  const {
-    headerGroups,
-    prepareRow,
-    allColumns,
-    rows,
-    state: { globalFilter, filters, sortBy, hiddenColumns },
-    setGlobalFilter,
-    setAllFilters,
-  } = useTable(
-    {
-      columns,
-      data: filteredData,
-      filterTypes,
-      orderByFn: (rows, sortFns, dirs) => {
-        if (rows.length > 0 && rows[0].isGrouped) {
-          return [...rows].sort((a, b) => String(a.groupByVal).localeCompare(String(b.groupByVal)));
-        }
-        return defaultOrderByFn(rows, sortFns, dirs);
-      },
-      initialState: {
-        hiddenColumns: tableConfig.getHiddenColumns(),
-        sortBy: tableConfig.getSortBy(),
-        filters: tableConfig.getColumnFilters(),
-        groupBy: ["category"],
-        ...(tableConfig.getGlobalFilter()
-          ? { globalFilter: tableConfig.getGlobalFilter() }
-          : undefined),
-      },
+  const table = useReactTable({
+    columns,
+    data: filteredData,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    globalFilterFn,
+    getColumnCanGlobalFilter: isGloballySearchable,
+    // v7 sorted ascending first on every column
+    defaultColumn: { sortDescFirst: false, sortUndefined: false },
+    initialState: {
+      sorting: getInitialSorting(tableConfig),
+      columnFilters: tableConfig.getColumnFilters(),
+      columnVisibility: getInitialColumnVisibility(tableConfig),
+      globalFilter: tableConfig.getGlobalFilter(),
     },
-    useFilters,
-    useGlobalFilter,
-    useGroupBy,
-    useSortBy,
-    useRowSelect,
-  );
+  });
 
-  useEffect(() => {
-    // update tableConfig
-    if (globalFilter !== tableConfig.getGlobalFilter()) tableConfig.setGlobalFilter(globalFilter);
+  useSyncTableConfig(table, tableConfig);
 
-    if (filters !== tableConfig.getColumnFilters()) tableConfig.setColumnFilters(filters);
-
-    if (sortBy !== tableConfig.getSortBy()) tableConfig.setSortBy(sortBy);
-
-    if (hiddenColumns !== tableConfig.getHiddenColumns())
-      tableConfig.setHiddenColumns(hiddenColumns);
-  }, [filters, globalFilter, hiddenColumns, sortBy, tableConfig]);
-
+  const { columnFilters, globalFilter } = table.getState();
   const filterDisclosure = useDisclosure();
 
   const handleApplyFilters = useCallback(
-    (newFilters: Filters<any>) => {
-      setAllFilters(newFilters);
+    (newFilters: ColumnFiltersState) => {
+      table.setColumnFilters(newFilters);
     },
-    [setAllFilters],
+    [table],
   );
 
   const handleClearFilters = useCallback(() => {
-    setAllFilters([]);
-  }, [setAllFilters]);
+    table.setColumnFilters([]);
+  }, [table]);
 
   const handleRemoveFilter = useCallback(
     (filterId: string, valueToRemove?: string) => {
-      removeFilter(filterId, valueToRemove, filters, setAllFilters);
+      removeFilter(filterId, valueToRemove, columnFilters, table.setColumnFilters);
     },
-    [filters, setAllFilters],
+    [columnFilters, table],
   );
+
+  const groupedRows = groupRowsByCategory(table.getRowModel().rows);
 
   return (
     <Flex direction="column" height="100%">
@@ -176,11 +143,12 @@ function ProductsTable({
           </FormControl>
           <HStack spacing={2} ml="auto">
             <ColumnSelector
-              availableColumns={allColumns.filter(
-                (column) => column.id !== "category" && column.id !== "actionButton",
-              )}
+              availableColumns={table.getAllLeafColumns().filter((column) => column.getCanHide())}
             />
-            <GlobalFilter globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} />
+            <GlobalFilter
+              globalFilter={globalFilter ?? ""}
+              setGlobalFilter={table.setGlobalFilter}
+            />
             <FilterPanel
               isOpen={filterDisclosure.isOpen}
               onOpen={filterDisclosure.onOpen}
@@ -189,7 +157,7 @@ function ProductsTable({
               <ProductsFilter
                 isOpen={filterDisclosure.isOpen}
                 onClose={filterDisclosure.onClose}
-                columnFilters={filters}
+                columnFilters={columnFilters}
                 onApplyFilters={handleApplyFilters}
                 categoryOptions={categoryOptions}
                 genderOptions={genderOptions}
@@ -200,7 +168,7 @@ function ProductsTable({
         </Flex>
       </Flex>
       <ProductsFilterChips
-        filters={filters}
+        filters={columnFilters}
         categoryOptions={categoryOptions}
         genderOptions={genderOptions}
         sizeRangeOptions={sizeRangeOptions}
@@ -209,62 +177,43 @@ function ProductsTable({
       />
       <Box overflowX="auto">
         <Table key="products-table">
-          <FilteringSortingTableHeader headerGroups={headerGroups} hideColumnFilters={true} />
+          <FilteringSortingTableHeader table={table} hideColumnFilters={true} />
           <Tbody>
             <Tr key={"header-spacer"}>
-              <Td colSpan={headerGroups[0]?.headers.length} p={0} border="none" h="16px" />
+              <Td colSpan={table.getVisibleLeafColumns().length} p={0} border="none" h="16px" />
             </Tr>
 
-            {rows.map((row) => {
-              prepareRow(row);
-
-              if (row.isGrouped) {
-                return (
-                  <React.Fragment key={row.id}>
-                    <Tr backgroundColor="gray.50" fontWeight="bold">
-                      {headerGroups[0]?.headers.map((header) => (
-                        <Td key={header.id}>
-                          {header.id === "name"
-                            ? `${row.groupByVal} (${row.subRows.length})`
-                            : null}
-                        </Td>
-                      ))}
-                    </Tr>
-                    {row.subRows.map((subRow) => {
-                      prepareRow(subRow);
-                      return (
-                        <Tr
-                          {...subRow.getRowProps()}
-                          key={subRow.original.id}
-                          onClick={() =>
-                            onRowClick(
-                              subRow.original.isStandard
-                                ? subRow.original.standardInstantiationId
-                                : subRow.original.id,
-                              subRow.original.isStandard,
-                            )
-                          }
-                          cursor="pointer"
-                        >
-                          {subRow.cells.map((cell) =>
-                            cell.isGrouped ? null : (
-                              <Td
-                                {...cell.getCellProps()}
-                                key={`${subRow.values.id}-${cell.column.id}`}
-                              >
-                                {cell.isPlaceholder ? null : cell.render("Cell")}
-                              </Td>
-                            ),
-                          )}
-                        </Tr>
-                      );
-                    })}
-                  </React.Fragment>
-                );
-              }
-
-              return null;
-            })}
+            {groupedRows.map(([category, rows]) => (
+              <React.Fragment key={category}>
+                <Tr backgroundColor="gray.50" fontWeight="bold">
+                  {table.getVisibleLeafColumns().map((column) => (
+                    <Td key={column.id}>
+                      {column.id === "name" ? `${category} (${rows.length})` : null}
+                    </Td>
+                  ))}
+                </Tr>
+                {rows.map((row) => (
+                  <Tr
+                    key={row.id}
+                    onClick={() =>
+                      onRowClick(
+                        row.original.isStandard
+                          ? (row.original.standardInstantiationId ?? row.original.id)
+                          : row.original.id,
+                        row.original.isStandard,
+                      )
+                    }
+                    cursor="pointer"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <Td key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </Td>
+                    ))}
+                  </Tr>
+                ))}
+              </React.Fragment>
+            ))}
           </Tbody>
         </Table>
       </Box>

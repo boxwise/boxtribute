@@ -1,8 +1,9 @@
 import { chakra } from "@chakra-ui/react";
 import { CellProps } from "react-table";
+import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { TagsCell } from "views/Boxes/components/TableCells";
-import SortableTable, { ISortableColumn } from "./SortableTable";
+import { FilteringSortingTable } from "components/Table/v8/Table";
 import { formatAge, formatDisplayDate } from "./transformers";
 
 export interface IFamilyMember {
@@ -16,6 +17,7 @@ export interface IFamilyMember {
   tags?: { id: string; name: string; color?: string | null }[] | null;
   comment?: string | null;
   lastModifiedOn?: string | null;
+  deactivatedOn?: string | null;
   familyHead?: { id: string } | null;
 }
 
@@ -32,64 +34,58 @@ function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFami
   const name = (member: IFamilyMember, value: string) => (
     <chakra.span fontWeight={member.familyHead == null ? "bold" : "normal"}>{value}</chakra.span>
   );
-  const columns: ISortableColumn<IFamilyMember>[] = [
-    {
+  const columnHelper = createColumnHelper<IFamilyMember>();
+  const columns: ColumnDef<IFamilyMember, any>[] = [
+    columnHelper.accessor((member) => member.lastName, {
       id: "lastName",
       header: "Surname",
-      render: (member) => name(member, member.lastName),
-      sortValue: (member) => member.lastName,
-    },
-    {
+      cell: ({ row }) => name(row.original, row.original.lastName),
+    }),
+    columnHelper.accessor((member) => member.firstName, {
       id: "firstName",
       header: "First name",
-      render: (member) => name(member, member.firstName),
-      sortValue: (member) => member.firstName,
-    },
-    {
+      cell: ({ row }) => name(row.original, row.original.firstName),
+    }),
+    columnHelper.accessor((member) => member.gender, {
       id: "gender",
       header: "Gender",
-      render: (member) => member.gender,
-      sortValue: (member) => member.gender,
-    },
-    {
+      cell: ({ row }) => row.original.gender,
+    }),
+    columnHelper.accessor((member) => member.age, {
       id: "age",
       header: "Age",
-      render: (member) => formatAge(member.age),
-      sortValue: (member) => member.age,
-    },
-    {
+      cell: ({ row }) => formatAge(row.original.age),
+    }),
+    columnHelper.accessor((member) => member.groupIdentifier, {
       id: "groupIdentifier",
       header: groupIdentifierLabel,
-      render: (member) => member.groupIdentifier,
-      sortValue: (member) => member.groupIdentifier,
-    },
-    {
+      cell: ({ row }) => row.original.groupIdentifier,
+    }),
+    columnHelper.display({
       id: "tags",
       header: "Tags",
-      render: (member) => <TagsCell {...({ value: member.tags ?? [] } as CellProps<any>)} />,
-    },
-    {
+      cell: ({ row }) => <TagsCell {...({ value: row.original.tags ?? [] } as CellProps<any>)} />,
+    }),
+    columnHelper.accessor((member) => member.comment, {
       id: "comment",
       header: "Comment",
-      render: (member) => member.comment,
-      sortValue: (member) => member.comment,
-    },
-    {
+      cell: ({ row }) => row.original.comment,
+    }),
+    columnHelper.accessor((member) => member.lastModifiedOn, {
       id: "lastModifiedOn",
       header: "Last modified on",
-      render: (member) => formatDisplayDate(member.lastModifiedOn),
-      sortValue: (member) => member.lastModifiedOn,
-    },
+      cell: ({ row }) => formatDisplayDate(row.original.lastModifiedOn),
+    }),
   ];
 
   return (
-    <SortableTable
+    <FilteringSortingTable
       testId="family-members-table"
       columns={columns}
-      rows={familyMembers}
-      getRowId={(member) => member.id}
-      defaultSort={{ columnId: "lastModifiedOn", descending: true }}
+      tableData={familyMembers}
+      initialState={{ sorting: [{ id: "lastModifiedOn", desc: true }] }}
       onRowClick={(member) => navigate(`/bases/${baseId}/beneficiaries/${member.id}/edit`)}
+      isRowClickable={(member) => member.deactivatedOn == null}
     />
   );
 }

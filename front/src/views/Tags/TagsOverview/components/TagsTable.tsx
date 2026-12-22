@@ -1,6 +1,5 @@
 import {
   ColumnDef,
-  FilterFn,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -11,8 +10,8 @@ import { Table, Tr, Tbody, Td, Spacer, Flex, HStack, Box } from "@chakra-ui/reac
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
 import ColumnSelector from "components/Table/v8/ColumnSelector";
+import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
 import { GlobalFilter } from "components/Table/GlobalFilter";
-import { formatDateText } from "components/Table/Cells";
 import { TagRow } from "./transformers";
 import IndeterminateCheckbox from "views/Boxes/components/Checkbox";
 import { TagsActions } from "views/Tags/TagsOverview/components/TagsActions";
@@ -26,18 +25,12 @@ type TagsTableProps = {
   onRowClick: (tagId: string) => void;
 };
 
-// Matches against displayed text so that date cells are searchable as rendered
-const globalFilterFn: FilterFn<TagRow> = (row, columnId, filterValue) => {
-  const value = row.getValue<unknown>(columnId);
-  const text = value instanceof Date ? formatDateText(value) : String(value ?? "");
-  return text.toLowerCase().includes(String(filterValue).toLowerCase());
-};
-
 const selectionColumn: ColumnDef<TagRow, any> = {
   id: "selection",
   enableSorting: false,
   enableColumnFilter: false,
   enableHiding: false,
+  meta: { globallySearchable: false },
   header: ({ table }) => (
     <IndeterminateCheckbox
       checked={table.getIsAllRowsSelected()}
@@ -65,7 +58,7 @@ export function TagsTable({ tableConfig, tableData, columns, onRowClick }: TagsT
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     globalFilterFn,
-    getColumnCanGlobalFilter: (column) => column.id !== "selection",
+    getColumnCanGlobalFilter: isGloballySearchable,
     // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState: {

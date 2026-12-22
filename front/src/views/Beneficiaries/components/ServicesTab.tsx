@@ -1,8 +1,9 @@
 import { Box } from "@chakra-ui/react";
 import { RiTeamLine } from "react-icons/ri";
+import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { IDropdownOption } from "@boxtribute/shared-components/form/SelectField";
+import { FilteringSortingTable } from "components/Table/v8/Table";
 import MultiSelectActionButton from "./MultiSelectActionButton";
-import SortableTable, { ISortableColumn } from "./SortableTable";
 import { formatDisplayDate } from "./transformers";
 
 export interface IServiceUsage {
@@ -17,25 +18,24 @@ interface IServicesTabProps {
   onRegisterServices: (serviceIds: string[]) => void;
 }
 
-const columns: ISortableColumn<IServiceUsage>[] = [
-  {
+const columnHelper = createColumnHelper<IServiceUsage>();
+
+const columns: ColumnDef<IServiceUsage, any>[] = [
+  columnHelper.accessor((usage) => usage.service.name, {
     id: "service",
     header: "Service",
-    render: (usage) => usage.service.name,
-    sortValue: (usage) => usage.service.name,
-  },
-  {
+    cell: ({ row }) => row.original.service.name,
+  }),
+  columnHelper.accessor((usage) => usage.usedOn, {
     id: "usedOn",
     header: "Used On",
-    render: (usage) => formatDisplayDate(usage.usedOn),
-    sortValue: (usage) => usage.usedOn,
-  },
-  {
+    cell: ({ row }) => formatDisplayDate(row.original.usedOn),
+  }),
+  columnHelper.accessor((usage) => usage.registeredBy?.name, {
     id: "registeredBy",
     header: "Registered By",
-    render: (usage) => usage.registeredBy?.name,
-    sortValue: (usage) => usage.registeredBy?.name,
-  },
+    cell: ({ row }) => row.original.registeredBy?.name,
+  }),
 ];
 
 function ServicesTab({ serviceOptions, serviceUsages, onRegisterServices }: IServicesTabProps) {
@@ -51,12 +51,11 @@ function ServicesTab({ serviceOptions, serviceUsages, onRegisterServices }: ISer
           onConfirm={onRegisterServices}
         />
       </Box>
-      <SortableTable
+      <FilteringSortingTable
         testId="services-table"
         columns={columns}
-        rows={serviceUsages}
-        getRowId={(usage, index) => `${usage.service.name}-${usage.usedOn}-${index}`}
-        defaultSort={{ columnId: "usedOn", descending: true }}
+        tableData={serviceUsages}
+        initialState={{ sorting: [{ id: "usedOn", desc: true }] }}
       />
     </Box>
   );
