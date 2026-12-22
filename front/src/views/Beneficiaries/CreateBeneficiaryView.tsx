@@ -69,7 +69,7 @@ function CreateBeneficiaryView() {
   return (
     <>
       <Heading fontWeight="bold" mb={4} as="h2">
-        Create New Beneficiary
+        Add Beneficiary
       </Heading>
       <BeneficiaryForm
         key={formKey}

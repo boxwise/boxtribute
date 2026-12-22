@@ -353,8 +353,8 @@ def test_invalid_permission_for_beneficiary_fields(client, mocker, default_benef
     # verify missing tag:read/transaction:read permission
     mock_user_for_request(mocker, permissions=["beneficiary:read"])
     id = default_beneficiary["id"]
-    query = f"query {{ beneficiary(id: {id}) {{ tokens }} }}"
-    assert_forbidden_request(client, query, value={"tokens": None})
+    query = f"query {{ beneficiary(id: {id}) {{ balance }} }}"
+    assert_forbidden_request(client, query, value={"balance": None})
 
     # Test case 4.1.8
     query = f"query {{ beneficiary(id: {id}) {{ tags {{ id }} }} }}"
@@ -366,6 +366,27 @@ def test_invalid_permission_for_base_locations(client, mocker):
     mock_user_for_request(mocker, permissions=["base:read"])
     query = "query { base(id: 1) { locations { id } } }"
     assert_forbidden_request(client, query, value=None)
+
+
+@pytest.mark.parametrize(
+    "field, expected",
+    [
+        # Non-null fields propagate the error up to `shipment`
+        ("groupIdentifier", None),
+        ("adultAge", None),
+        # Nullable field only nulls itself
+        (
+            "beneficiaryCustomTextField1Name",
+            {"targetBase": {"beneficiaryCustomTextField1Name": None}},
+        ),
+    ],
+)
+def test_invalid_permission_for_base_attribute_field(client, field, expected):
+    # Shipment 1 goes from base 1 to base 3. The user has base:read only for base 1,
+    # which passes the shipment's targetBase check but not the attribute check on
+    # base 3.
+    query = f"query {{ shipment(id: 1) {{ targetBase {{ {field} }} }} }}"
+    assert_forbidden_request(client, query, value=expected)
 
 
 def test_invalid_permission_for_tag_resources(client, mocker, tags):
@@ -639,6 +660,12 @@ def test_invalid_permission_for_user_read(client, default_product, default_user)
             "...on InsufficientPermissionError { name }",
             {"name": "beneficiary:edit"},
         ],
+        [
+            "adjustCreditForBeneficiaries",
+            """updateInput: { baseId: 1, creditPerAdult: 1, creditPerChild: 1 }""",
+            "...on InsufficientPermissionError { name }",
+            {"name": "transaction:create"},
+        ],
         # Test case 8.2.112
         [
             "createBoxes",
@@ -825,6 +852,12 @@ def test_mutate_insufficient_permission(
             "ids: [4]",
             "...on BeneficiariesResult { invalidBeneficiaryIds }",
             {"invalidBeneficiaryIds": [4]},
+        ],
+        [
+            "adjustCreditForBeneficiaries",
+            """updateInput: { baseId: 2, creditPerAdult: 1, creditPerChild: 1 }""",
+            "...on UnauthorizedForBaseError { id }",
+            {"id": "2"},
         ],
         # Test case 8.2.111
         [

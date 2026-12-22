@@ -8,6 +8,7 @@ import { selectedBaseAtom, organisationAtom } from "stores/globalPreferenceStore
 import { base2 } from "mocks/bases";
 import { organisation2 } from "mocks/organisations";
 import { BASE_OPTIONS_FOR_BENEFICIARY_FORM_QUERY } from "./hooks/useBeneficiaryFormBase";
+import { ADJUST_CREDIT_FOR_BENEFICIARIES } from "./hooks/useAdjustCredit";
 import { REGISTER_SERVICES_FOR_BENEFICIARIES } from "./hooks/useBeneficiariesActions";
 import { CREATE_BENEFICIARY_MUTATION, UPDATE_BENEFICIARY_MUTATION } from "./beneficiaryMutations";
 import CreateBeneficiaryView from "./CreateBeneficiaryView";
@@ -232,7 +233,7 @@ const beneficiary = (overrides: Record<string, any> = {}) => ({
   customDateField: null,
   signature: null,
   dateOfSignature: null,
-  tokens: 0,
+  balance: 0,
   transactions: [],
   serviceUsages: [],
   ...overrides,
@@ -271,7 +272,7 @@ describe("EditBeneficiaryView", () => {
               groupIdentifier: "1001",
               familyHeadId: 7,
               tagIds: [20],
-              gender: null,
+              gender: "Diverse",
               dateOfBirth: "2000-05-01",
               languages: ["en", "ar"],
               comment: "Note",
@@ -367,8 +368,8 @@ const familyMember = (overrides: Record<string, any> = {}) => ({
 const transaction = (overrides: Record<string, any> = {}) => ({
   __typename: "Transaction",
   id: "1",
-  tokens: 10,
-  count: 0,
+  value: 10,
+  amount: 0,
   description: "Welcome",
   createdOn: "2026-03-01T10:00:00Z",
   createdBy: { __typename: "User", name: "Ada" },
@@ -395,13 +396,13 @@ describe("Tabs of the EditBeneficiaryView", () => {
     renderEdit(
       beneficiary({
         familyMembers: [familyMember(), familyMember({ id: "7" })],
-        tokens: 7,
+        balance: 7,
         transactions: [
           transaction(),
           transaction({
             id: "2",
-            tokens: -3,
-            count: 1,
+            value: -3,
+            amount: 1,
             createdOn: "2026-03-02T10:00:00Z",
             product: { __typename: "Product", name: "Shirt", gender: "Men" },
           }),
@@ -431,11 +432,11 @@ describe("Tabs of the EditBeneficiaryView", () => {
   it("hides the balance tab if the beneficiary never received tokens", async () => {
     renderEdit(
       beneficiary({
-        tokens: -3,
+        balance: -3,
         transactions: [
           transaction({
-            tokens: -3,
-            count: 1,
+            value: -3,
+            amount: 1,
             product: { __typename: "Product", name: "Shirt", gender: "none" },
           }),
         ],
@@ -482,9 +483,9 @@ describe("Tabs of the EditBeneficiaryView", () => {
     expect(columnValues("family-members-table", 3)).toEqual(["3 mo", "8 yrs"]);
     expect(columnValues("family-members-table", 7)).toEqual(["Jan 2nd, 2026", "Jan 1st, 2025"]);
 
-    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    await user.click(screen.getByRole("button", { name: /^First name/ }));
     expect(columnValues("family-members-table", 1)).toEqual(["New", "Old"]);
-    await user.click(screen.getByRole("columnheader", { name: /^First name/ }));
+    await user.click(screen.getByRole("button", { name: /^First name/ }));
     expect(columnValues("family-members-table", 1)).toEqual(["Old", "New"]);
   });
 
@@ -492,19 +493,19 @@ describe("Tabs of the EditBeneficiaryView", () => {
     const user = userEvent.setup();
     renderEdit(
       beneficiary({
-        tokens: 4,
+        balance: 4,
         transactions: [
-          transaction({ id: "1", tokens: 1, description: "First" }),
+          transaction({ id: "1", value: 1, description: "First" }),
           transaction({
             id: "2",
-            tokens: 3,
+            value: 3,
             description: "Second",
             createdOn: "2026-04-01T10:00:00Z",
           }),
           transaction({
             id: "3",
-            tokens: -2,
-            count: 1,
+            value: -2,
+            amount: 1,
             product: { __typename: "Product", name: "Hat", gender: "none" },
           }),
         ],
@@ -516,9 +517,71 @@ describe("Tabs of the EditBeneficiaryView", () => {
     expect(screen.getByText(/Current balance:/)).toHaveTextContent("Current balance: 4 Tokens.");
     expect(columnValues("balance-table", 1)).toEqual(["Second", "First"]);
     expect(columnValues("balance-table", 3)).toEqual(["Apr 1st, 2026", "Mar 1st, 2026"]);
-    expect(screen.getByRole("link", { name: "Give Tokens" })).toHaveAttribute(
-      "href",
-      expect.stringMatching(/\?action=give&ids=5$/),
+    expect(screen.getByRole("button", { name: "Give Tokens" })).toBeInTheDocument();
+  });
+
+  it("gives credit to the family of the beneficiary", async () => {
+    const user = userEvent.setup();
+    const details = beneficiary({
+      transactions: [transaction({ id: "1", value: 3, createdOn: "2026-03-01T10:00:00Z" })],
+      balance: 3,
+    });
+    const adjustCreditMock = {
+      request: {
+        query: ADJUST_CREDIT_FOR_BENEFICIARIES,
+        variables: {
+          updateInput: {
+            baseId: 2,
+            familyHeadIds: [7],
+            creditPerFamily: 0,
+            creditPerAdult: 2,
+            creditPerChild: 0,
+            treatBeneficiaryWithoutDobAsAdult: false,
+          },
+        },
+      },
+      result: {
+        data: {
+          adjustCreditForBeneficiaries: {
+            __typename: "BeneficiariesResult",
+            updatedBeneficiaries: [{ __typename: "Beneficiary", id: "7" }],
+          },
+        },
+      },
+    };
+    renderEdit(details, [
+      adjustCreditMock,
+      {
+        request: { query: BENEFICIARY_DETAILS_QUERY, variables: { id: "5" } },
+        result: { data: { beneficiary: { ...details, balance: 5 } } },
+      },
+    ]);
+
+    await user.click(await screen.findByRole("tab", { name: "TOKENS (3)" }));
+    await user.click(screen.getByRole("button", { name: "Give Tokens" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await user.clear(within(dialog).getByLabelText("Tokens per adult"));
+    await user.type(within(dialog).getByLabelText("Tokens per adult"), "2");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockedCreateToast).toHaveBeenCalledWith({
+        type: "info",
+        message: "Successfully gave Tokens to one family",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    // The form around the tab is not submitted, so the view is not left
+    expect(
+      screen.queryByRole("heading", { name: "/bases/2/beneficiaries" }),
+    ).not.toBeInTheDocument();
+    expect(mockedCreateToast).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("tab", { name: "TOKENS (5)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
   });
 
@@ -529,21 +592,21 @@ describe("Tabs of the EditBeneficiaryView", () => {
         transactions: [
           transaction({
             id: "2",
-            tokens: -3,
-            count: 2,
+            value: -3,
+            amount: 2,
             product: { __typename: "Product", name: "Shirt", gender: "Men" },
           }),
           transaction({
             id: "3",
-            tokens: -1,
-            count: 1,
+            value: -1,
+            amount: 1,
             createdOn: "2026-02-01T10:00:00Z",
             product: { __typename: "Product", name: "Hat", gender: "none" },
           }),
           transaction({
             id: "4",
-            tokens: 0,
-            count: 0,
+            value: 0,
+            amount: 0,
             product: { __typename: "Product", name: "Free", gender: "none" },
           }),
         ],

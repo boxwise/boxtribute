@@ -22,7 +22,7 @@ export interface BeneficiaryRow {
   familyHeadLastName: string;
   isFamilyHead: boolean;
   groupIdentifier: string;
-  tokens: number;
+  balance: number;
   tags: IBeneficiaryTag[];
   comment: string | null;
   lastActiveOn: Date | null;

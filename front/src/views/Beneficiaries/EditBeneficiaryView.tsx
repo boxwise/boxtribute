@@ -77,11 +77,11 @@ export const BENEFICIARY_DETAILS_QUERY = graphql(`
       customDateField
       signature
       dateOfSignature
-      tokens
+      balance
       transactions {
         id
-        tokens
-        count
+        value
+        amount
         description
         createdOn
         createdBy {
@@ -261,8 +261,10 @@ function EditBeneficiaryView() {
         }
         details={{
           beneficiaryId: id,
+          familyHeadId: beneficiary.familyHead?.id,
+          onCreditGiven: () => void refetch(),
           familyMembers: beneficiary.familyMembers ?? [],
-          tokens: beneficiary.tokens ?? 0,
+          balance: beneficiary.balance ?? 0,
           transactions: beneficiary.transactions ?? [],
           serviceUsages: beneficiary.serviceUsages ?? [],
           serviceOptions,

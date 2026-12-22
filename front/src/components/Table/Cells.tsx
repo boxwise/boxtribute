@@ -12,27 +12,45 @@ import {
 import { BsFillCheckCircleFill } from "react-icons/bs";
 
 export function DateCell({ value }: CellProps<any>) {
-  return (
-    <chakra.span>
-      {isDate(value) &&
-        value.getTime() > new Date(0).getTime() &&
-        value.toLocaleString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-    </chakra.span>
-  );
+  return <DateText value={value} />;
+}
+
+export function formatDateText(value: unknown): string {
+  if (!isDate(value) || value.getTime() <= new Date(0).getTime()) return "";
+  return value.toLocaleString("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function DateText({ value }: { value: unknown }) {
+  return <chakra.span>{formatDateText(value)}</chakra.span>;
 }
 
 export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
   return (
+    <ProductNameWithSPCheckmark
+      name={value?.name || value}
+      isPartOfStandard={Boolean(row.original.isStandard || row.original.containsStandardProduct)}
+    />
+  );
+}
+
+export function ProductNameWithSPCheckmark({
+  name,
+  isPartOfStandard,
+}: {
+  name: string;
+  isPartOfStandard: boolean;
+}) {
+  return (
     <chakra.span display="flex" gap={2}>
-      {value?.name || value}{" "}
-      {(row.original.isStandard || row.original.containsStandardProduct) && (
+      {name}{" "}
+      {isPartOfStandard && (
         <Popover closeOnEsc closeOnBlur isLazy>
           <PopoverTrigger>
             <Box onClick={(e) => e.stopPropagation()}>

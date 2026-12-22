@@ -15,13 +15,16 @@ import { Link } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import { TRANSFER_AGREEMENT_FIELDS_FRAGMENT } from "queries/fragments";
 import { graphql, ResultOf } from "../../../../../graphql/graphql";
-import { AddIcon, ChevronRightIcon } from "@chakra-ui/icons";
-import { BreadcrumbNavigationSkeleton, TableSkeleton } from "components/Skeletons";
-import { Row } from "react-table";
+import { AddIcon } from "@chakra-ui/icons";
+import { TableSkeleton } from "components/Skeletons";
+import { Row, ColumnDef } from "@tanstack/react-table";
 import { useErrorHandling } from "hooks/useErrorHandling";
 import { useNotification } from "hooks/useNotification";
-import { FilteringSortingTable } from "components/Table/Table";
-import { SelectColumnFilter } from "components/Table/Filter";
+import { FilteringSortingTable } from "components/Table/v8/Table";
+import {
+  SelectColumnFilter,
+  includesOneOfMultipleStringsFilterFn,
+} from "components/Table/v8/Filter";
 import {
   CanAcceptTransferAgreementState,
   DirectionCell,
@@ -334,44 +337,42 @@ function TransferAgreementOverviewView() {
     }) || [];
 
   // Define columns
-  const columns = useMemo(
+  const columns = useMemo<ColumnDef<any, any>[]>(
     () => [
       {
-        Header: "",
-        accessor: "direction",
-        Cell: DirectionCell,
-        Filter: SelectColumnFilter,
-        filter: "includesSome",
+        header: "",
+        accessorKey: "direction",
+        cell: DirectionCell,
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Partner",
-        accessor: "partnerOrg",
-        disableFilters: true,
+        header: "Partner",
+        accessorKey: "partnerOrg",
+        enableColumnFilter: false,
       },
       {
-        Header: "Status",
-        accessor: "state",
-        Cell: ({ ...cellProps }) => (
-          <StatusCell onClick={openTransferAgreementOverlay} {...cellProps} />
-        ),
-        Filter: SelectColumnFilter,
-        filter: "includesSome",
+        header: "Status",
+        accessorKey: "state",
+        cell: (props) => <StatusCell onClick={openTransferAgreementOverlay} {...props} />,
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Shipments",
-        accessor: "shipments",
-        disableFilters: true,
-        Cell: ShipmentCell,
+        header: "Shipments",
+        accessorKey: "shipments",
+        enableColumnFilter: false,
+        cell: ShipmentCell,
       },
       {
-        Header: "Comments",
-        accessor: "comment",
-        disableFilters: true,
+        header: "Comments",
+        accessorKey: "comment",
+        enableColumnFilter: false,
       },
       {
-        Header: "Valid Until",
-        accessor: "validUntil",
-        disableFilters: true,
+        header: "Valid Until",
+        accessorKey: "validUntil",
+        enableColumnFilter: false,
       },
     ],
     [openTransferAgreementOverlay],
@@ -394,7 +395,7 @@ function TransferAgreementOverviewView() {
         columns={columns}
         tableData={graphqlToTableTransformer(data)}
         initialState={{
-          sortBy: [{ id: "partnerOrg", desc: false }],
+          sorting: [{ id: "partnerOrg", desc: false }],
         }}
       />
     );

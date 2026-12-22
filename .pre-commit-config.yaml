@@ -39,10 +39,10 @@ repos:
         args: ["--filter-files"]
       - id: generate-graphql-ts-types
         name: Generate GraphQL Typescript definitions
-        entry: docker-compose
+        entry: docker
         types: [graphql]
         files: back/boxtribute_server/graph_ql/definitions
         language: system
         require_serial: true
         pass_filenames: false
-        args: ["run", "--rm", "front", "pnpm", "-C", "..", "graphql-gen"]
+        args: ["compose", "run", "--rm", "front", "pnpm", "-C", "..", "graphql-gen"]

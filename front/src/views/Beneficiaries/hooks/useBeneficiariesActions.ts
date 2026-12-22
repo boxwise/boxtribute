@@ -6,6 +6,7 @@ import { useNotification } from "hooks/useNotification";
 import { PAGE_SIZE } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow } from "../components/types";
 import { FilterBeneficiaryInput } from "../components/transformers";
+import { IGiveCreditRecipient } from "../components/adjustCreditFormUtils";
 
 export const BENEFICIARY_IDS_QUERY = graphql(`
   query BeneficiaryIds($baseId: Int!, $filters: FilterBeneficiaryInput) {
@@ -13,6 +14,20 @@ export const BENEFICIARY_IDS_QUERY = graphql(`
       __typename
       ... on BeneficiaryIds {
         ids
+      }
+    }
+  }
+`);
+
+export const FAMILY_HEADS_FOR_CREDIT_QUERY = graphql(`
+  query FamilyHeadsForCredit($baseId: ID!, $filters: FilterBeneficiaryInput) {
+    base(id: $baseId) {
+      id
+      familyHeads(filterInput: $filters) {
+        id
+        firstName
+        lastName
+        groupIdentifier
       }
     }
   }
@@ -186,6 +201,9 @@ export function useBeneficiariesActions({
   const client = useApolloClient();
   const { createToast } = useNotification();
   const [actionsAreLoading, setActionsAreLoading] = useState(false);
+  const [giveCreditRecipients, setGiveCreditRecipients] = useState<IGiveCreditRecipient[] | null>(
+    null,
+  );
 
   /** `null` if the IDs could not be determined */
   const resolveIds = useCallback(async (): Promise<number[] | null> => {
@@ -378,17 +396,57 @@ export function useBeneficiariesActions({
     [client, execute],
   );
 
-  // The old app gives the tokens
-  const onGiveTokens = useCallback(async () => {
+  /** Credit is given to the families of the selected beneficiaries, i.e. their family heads */
+  const resolveFamilies = useCallback(async (): Promise<IGiveCreditRecipient[] | null> => {
+    const loadedRows = !isSelectAll || totalCount <= PAGE_SIZE;
+    const headIds = new Set(
+      selectedRows.map(({ original }) => Number(original.familyHeadId ?? original.id)),
+    );
+    const knownHeads = new Map(
+      selectedRows
+        .filter(({ original }) => original.isFamilyHead)
+        .map(({ original: row }) => [
+          Number(row.id),
+          `${row.groupIdentifier} ${row.firstName} ${row.lastName}`,
+        ]),
+    );
+    if (loadedRows && [...headIds].every((id) => knownHeads.has(id))) {
+      return [...headIds].map((id) => ({ id, label: knownHeads.get(id)! }));
+    }
+
+    // Family heads that are not selected (or selected beneficiaries that are not loaded) are
+    // requested, so that the families are named after their heads
+    try {
+      const { data } = await client.query({
+        query: FAMILY_HEADS_FOR_CREDIT_QUERY,
+        variables: { baseId, filters: loadedRows ? { deactivated: false } : filters },
+        fetchPolicy: "no-cache",
+      });
+      if (!data?.base) throw new Error("Could not fetch the families of the beneficiaries");
+      const heads = (data.base.familyHeads ?? []).map(
+        ({ id, firstName, lastName, groupIdentifier }) => ({
+          id: Number(id),
+          label: `${groupIdentifier} ${firstName} ${lastName}`,
+        }),
+      );
+      return loadedRows ? heads.filter(({ id }) => headIds.has(id)) : heads;
+    } catch (error) {
+      createToast({ type: "error", message: GENERIC_ERROR_MESSAGE });
+      return null;
+    }
+  }, [client, createToast, baseId, filters, isSelectAll, totalCount, selectedRows]);
+
+  const onGiveCredit = useCallback(async () => {
     setActionsAreLoading(true);
     try {
-      const ids = await resolveIds();
-      if (!ids?.length) return;
-      window.location.href = `${import.meta.env.FRONT_OLD_APP_BASE_URL}/?action=give&ids=${ids.join(",")}`;
+      const families = await resolveFamilies();
+      if (families?.length) setGiveCreditRecipients(families);
     } finally {
       setActionsAreLoading(false);
     }
-  }, [resolveIds]);
+  }, [resolveFamilies]);
+
+  const onCloseGiveCredit = useCallback(() => setGiveCreditRecipients(null), []);
 
   return {
     actionsAreLoading,
@@ -399,6 +457,9 @@ export function useBeneficiariesActions({
     onDetach,
     onDeactivate,
     onReactivate,
-    onGiveTokens,
+    onGiveCredit,
+    giveCreditRecipients,
+    onCloseGiveCredit,
+    onCreditGiven: onDone,
   };
 }

@@ -63,8 +63,11 @@ const inputStyle = { border: "2px", borderColor: "black", borderRadius: 0 } as c
 /** Data of an existing beneficiary that is displayed in additional tabs */
 export interface IBeneficiaryFormDetails {
   beneficiaryId: string;
+  /** Undefined if the beneficiary is a family head */
+  familyHeadId?: string;
+  onCreditGiven?: () => void;
   familyMembers: IFamilyMember[];
-  tokens: number;
+  balance: number;
   transactions: ITransaction[];
   serviceUsages: IServiceUsage[];
   serviceOptions: IDropdownOption[];
@@ -124,10 +127,10 @@ function BeneficiaryForm({
   const submit = (handler: (values: IBeneficiaryFormData) => Promise<void>) =>
     handleSubmit(handler, () => setTabIndex(0));
   const purchases = (details?.transactions ?? []).filter(
-    (transaction) => !!transaction.count && !!transaction.product,
+    (transaction) => !!transaction.amount && !!transaction.product,
   );
   const credits = (details?.transactions ?? []).filter(
-    (transaction) => (transaction.tokens ?? 0) > 0,
+    (transaction) => transaction.product === null,
   );
   // The privacy declaration is the last tab
   const privacyTabIndex =
@@ -152,7 +155,7 @@ function BeneficiaryForm({
           )}
           {credits.length > 0 && (
             <Tab fontWeight="bold">
-              {currencyName.toUpperCase()} ({details?.tokens ?? 0})
+              {currencyName.toUpperCase()} ({details?.balance ?? 0})
             </Tab>
           )}
           {purchases.length > 0 && <Tab fontWeight="bold">PURCHASES ({purchases.length})</Tab>}
@@ -342,9 +345,16 @@ function BeneficiaryForm({
           {credits.length > 0 && details && (
             <TabPanel px={0}>
               <BalanceTab
-                beneficiaryId={details.beneficiaryId}
+                baseId={baseId}
+                recipient={{
+                  id: Number(details.familyHeadId ?? details.beneficiaryId),
+                  label:
+                    familyHeadOptions.find((option) => option.value === details.familyHeadId)
+                      ?.label ?? `${groupIdentifier} ${firstName} ${lastName}`,
+                }}
+                onCreditGiven={details.onCreditGiven}
                 currencyName={currencyName}
-                balance={details.tokens}
+                balance={details.balance}
                 transactions={credits}
               />
             </TabPanel>

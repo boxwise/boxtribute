@@ -1093,7 +1093,7 @@ class Generator:
                 credit = 1000
                 create_transaction(
                     beneficiary_id=family_head.id,
-                    tokens=credit,
+                    value=credit,
                     user_id=self._user_id(b),
                 )
 
@@ -1101,18 +1101,18 @@ class Generator:
                 for _ in range(self.fake.random_int(max=4)):
                     count = self.fake.random_int(min=1, max=5)
                     product = self.fake.random_element(self.products[b])
-                    tokens = count * product.price
-                    if tokens > credit:
+                    value = count * product.price
+                    if value > credit:
                         # Make sure the credit remains positive
                         break
                     create_transaction(
                         beneficiary_id=family_head.id,
-                        tokens=-tokens,
-                        count=count,
+                        value=-value,
+                        amount=count,
                         product_id=product.id,
                         user_id=self._user_id(b),
                     )
-                    credit -= tokens
+                    credit -= value
 
     def _generate_shareable_links(self):
         now = utcnow()

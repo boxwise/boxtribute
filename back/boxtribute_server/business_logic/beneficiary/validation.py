@@ -10,6 +10,7 @@ from ...enums import TagType
 from ...errors import (
     BeneficiaryAlreadySigned,
     DeactivatedFamilyHead,
+    DeletedBase,
     DeletedBeneficiary,
     DeletedService,
     DeletedTag,
@@ -18,9 +19,9 @@ from ...errors import (
     FamilyHeadHasMembers,
     FamilyHeadIsMember,
     FamilyHeadSelfReference,
+    InvalidCredit,
     InvalidDate,
     InvalidEmail,
-    InvalidInitialCredit,
     ResourceDoesNotExist,
     ServiceBaseMismatch,
     TagBaseMismatch,
@@ -160,7 +161,7 @@ def validate_beneficiary_input(
             return error
 
     if initial_credit is not None and initial_credit < 0:
-        return InvalidInitialCredit(initial_credit=initial_credit)
+        return InvalidCredit(credit=initial_credit)
 
     email = data.get("email")
     if email and not EMAIL_PATTERN.match(email):
@@ -212,3 +213,16 @@ def validate_services(service_ids):
         )
     base_id = base_ids.pop() if base_ids else None
     return [service.id for service in valid_services], service_errors, base_id
+
+
+def validate_adjust_credit_input(
+    *, base, credit_per_adult, credit_per_child, credit_per_family=0, **_
+):
+    if base.deleted_on is not None:
+        return DeletedBase(name=base.name)
+    if credit_per_adult < 0:
+        return InvalidCredit(credit=credit_per_adult)
+    if credit_per_child < 0:
+        return InvalidCredit(credit=credit_per_child)
+    if credit_per_family < 0:
+        return InvalidCredit(credit=credit_per_family)

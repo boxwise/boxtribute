@@ -15,7 +15,7 @@ import { FilterValue } from "react-table";
 // Fix for https://github.com/chakra-ui/chakra-ui/issues/5896
 export const PopoverTrigger: FC<{ children: ReactNode }> = OrigPopoverTrigger;
 
-interface ISelectOption {
+export interface ISelectOption {
   label: string;
   value: string | object;
 }
@@ -23,6 +23,52 @@ interface ISelectOption {
 // Utility Function to show Objects in filter in a more readible way
 function ObjectToString(object: object) {
   return Object.values(object).join(" - ");
+}
+
+export function computeSelectOptions(
+  rows: any[],
+  id: string,
+  getValue: (row: any, columnId: string) => any,
+): ISelectOption[] {
+  const groupedOptionLabels = new Set<string | number>();
+  const optionValues = {};
+  rows.forEach((row) => {
+    const value = getValue(row, id);
+    // If the data passed to the table is more complex than a string we need to pass IDs as value
+    if (Array.isArray(value)) {
+      // E.g. TagsCell on BoxesView contains a list of tags
+      value.forEach((element: { name: string }) => {
+        const objectToString = ObjectToString(element);
+        groupedOptionLabels.add(objectToString);
+        optionValues[objectToString] = element;
+      });
+    } else if (typeof value === "object" && value !== null) {
+      const objectToString = ObjectToString(value);
+      groupedOptionLabels.add(objectToString);
+      if (id === "product") {
+        // Show gender info for BoxesView product filter
+        optionValues[objectToString] = {
+          id: value.id,
+          name: `${value.name} (${getValue(row, "gender")?.name})`,
+        };
+      } else {
+        optionValues[objectToString] = value;
+      }
+    } else if (value !== undefined) {
+      groupedOptionLabels.add(value);
+      optionValues[value] = value;
+    }
+  });
+
+  return Array.from(groupedOptionLabels.values())
+    .map(
+      (label) =>
+        ({
+          label: optionValues[label].name ?? label,
+          value: optionValues[label].id ?? optionValues[label],
+        }) as ISelectOption,
+    )
+    .sort((a, b) => a.label.localeCompare(b.label));
 }
 
 export function SelectColumnFilterUI({
@@ -90,48 +136,10 @@ export function SelectColumnFilter({
 }) {
   // Calculate the options for filtering
   // using the preFilteredRows
-  const options = useMemo(() => {
-    const groupedOptionLabels = new Set<string | number>();
-    const optionValues = {};
-    preFilteredRows.forEach((row) => {
-      const value = row.values[id];
-      // If the data passed to the table is more complex than a string we need to pass IDs as value
-      if (Array.isArray(value)) {
-        // E.g. TagsCell on BoxesView contains a list of tags
-        value.forEach((element: { name: string }) => {
-          const objectToString = ObjectToString(element);
-          groupedOptionLabels.add(objectToString);
-          optionValues[objectToString] = element;
-        });
-      } else if (typeof value === "object" && value !== null) {
-        const objectToString = ObjectToString(value);
-        groupedOptionLabels.add(objectToString);
-        if (id === "product") {
-          // Show gender info for BoxesView product filter
-          optionValues[objectToString] = {
-            id: value.id,
-            name: `${value.name} (${row.values.gender?.name})`,
-          };
-        } else {
-          optionValues[objectToString] = value;
-        }
-      } else if (value !== undefined) {
-        groupedOptionLabels.add(value);
-        optionValues[value] = value;
-      }
-    });
-
-    const result = Array.from(groupedOptionLabels.values())
-      .map(
-        (label) =>
-          ({
-            label: optionValues[label].name ?? label,
-            value: optionValues[label].id ?? optionValues[label],
-          }) as ISelectOption,
-      )
-      .sort((a, b) => a.label.localeCompare(b.label));
-    return result;
-  }, [id, preFilteredRows]);
+  const options = useMemo(
+    () => computeSelectOptions(preFilteredRows, id, (row, columnId) => row.values[columnId]),
+    [id, preFilteredRows],
+  );
 
   return (
     <SelectColumnFilterUI

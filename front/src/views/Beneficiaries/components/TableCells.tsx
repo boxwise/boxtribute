@@ -47,10 +47,6 @@ export function FirstNameCell({ value, row }: CellProps<BeneficiaryRow, string>)
   );
 }
 
-export function GenderCell({ value }: CellProps<BeneficiaryRow, string | null>) {
-  return <chakra.span>{value === "Diverse" ? "" : value}</chakra.span>;
-}
-
 export function AgeCell({ value }: CellProps<BeneficiaryRow, number | null>) {
   return <chakra.span>{formatAge(value)}</chakra.span>;
 }

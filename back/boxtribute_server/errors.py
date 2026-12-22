@@ -180,9 +180,9 @@ class BeneficiaryAlreadySigned(UserError):
     _ = None
 
 
-class InvalidInitialCredit(UserError):
-    def __init__(self, *, initial_credit):
-        self.initial_credit = initial_credit
+class InvalidCredit(UserError):
+    def __init__(self, *, credit):
+        self.credit = credit
 
 
 class InvalidEmail(UserError):

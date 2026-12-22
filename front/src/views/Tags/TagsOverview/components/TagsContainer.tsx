@@ -1,8 +1,11 @@
 import { useSuspenseQuery } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
-import { includesOneOfMultipleStringsFilterFn, SelectColumnFilter } from "components/Table/Filter";
+import {
+  includesOneOfMultipleStringsFilterFn,
+  SelectColumnFilter,
+} from "components/Table/v8/Filter";
 import { useMemo } from "react";
-import { Column } from "react-table";
+import { ColumnDef, Row } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
 import { useTableConfig } from "hooks/useTableConfig";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
@@ -13,7 +16,7 @@ import { Tag, TagLabel } from "@chakra-ui/react";
 import { colorIsBright } from "utils/helpers";
 import { Style } from "victory";
 import { TagsTable } from "./TagsTable";
-import { DateCell } from "components/Table/Cells";
+import { DateCellV8 } from "components/Table/v8/Cells";
 
 export const TAGS_QUERY = graphql(
   `
@@ -53,9 +56,9 @@ export type TagsForTagsContainerVariables = VariablesOf<typeof TAGS_QUERY>;
 export type TagsQuery = ResultOf<typeof TAGS_QUERY>;
 
 // Sort dates ascending, placing null/undefined values at the end.
-function nullableDateSortType(rowA: any, rowB: any, columnId: string) {
-  const a: Date | null | undefined = rowA.values[columnId];
-  const b: Date | null | undefined = rowB.values[columnId];
+function nullableDateSortingFn(rowA: Row<TagRow>, rowB: Row<TagRow>, columnId: string) {
+  const a = rowA.getValue<Date | null | undefined>(columnId);
+  const b = rowB.getValue<Date | null | undefined>(columnId);
   if (!a && !b) return 0;
   if (!a) return 1;
   if (!b) return -1;
@@ -85,69 +88,66 @@ export function TagsContainer() {
     variables: { baseId },
   });
 
-  const availableColumns: Column<TagRow>[] = useMemo(
+  const availableColumns: ColumnDef<TagRow, any>[] = useMemo(
     () => [
       {
-        Header: "Name",
-        accessor: "name",
+        header: "Name",
+        accessorKey: "name",
         id: "name",
-        Filter: SelectColumnFilter,
-        Cell: (args) => {
-          const { row } = args;
-          return (
-            <Tag
-              bg={Style.toTransformString(row.original.color)}
-              color={colorIsBright(row.original.color) ? "black" : "white"}
-            >
-              <TagLabel>{row.original.name}</TagLabel>
-            </Tag>
-          );
-        },
-        filter: includesOneOfMultipleStringsFilterFn,
-        sortType: (rowA, rowB) => {
-          const a = rowA.values.name.toLowerCase();
-          const b = rowB.values.name.toLowerCase();
+        cell: ({ row }) => (
+          <Tag
+            bg={Style.toTransformString(row.original.color)}
+            color={colorIsBright(row.original.color) ? "black" : "white"}
+          >
+            <TagLabel>{row.original.name}</TagLabel>
+          </Tag>
+        ),
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
+        sortingFn: (rowA, rowB, columnId) => {
+          const a = String(rowA.getValue(columnId)).toLowerCase();
+          const b = String(rowB.getValue(columnId)).toLowerCase();
           return a.localeCompare(b);
         },
       },
       {
-        Header: "Apply to",
-        accessor: "application",
+        header: "Apply to",
+        accessorKey: "application",
         id: "application",
-        Filter: SelectColumnFilter,
-        filter: includesOneOfMultipleStringsFilterFn,
+        meta: { Filter: SelectColumnFilter },
+        filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        Header: "Description",
-        accessor: "description",
+        header: "Description",
+        accessorKey: "description",
         id: "description",
       },
       {
-        Header: "Items Tagged",
-        accessor: "totalTaggedItemsCount",
+        header: "Items Tagged",
+        accessorKey: "totalTaggedItemsCount",
         id: "totalTaggedItemsCount",
-        disableFilters: true,
+        enableColumnFilter: false,
       },
       {
-        Header: "Created On",
-        accessor: "createdOn",
+        header: "Created On",
+        accessorKey: "createdOn",
         id: "createdOn",
-        Cell: DateCell,
-        sortType: nullableDateSortType,
+        cell: DateCellV8,
+        sortingFn: nullableDateSortingFn,
       },
       {
-        Header: "Last Modified On",
-        accessor: "lastModifiedOn",
+        header: "Last Modified On",
+        accessorKey: "lastModifiedOn",
         id: "lastModifiedOn",
-        Cell: DateCell,
-        sortType: nullableDateSortType,
+        cell: DateCellV8,
+        sortingFn: nullableDateSortingFn,
       },
       {
-        Header: "Last Used On",
-        accessor: "lastUsedOn",
+        header: "Last Used On",
+        accessorKey: "lastUsedOn",
         id: "lastUsedOn",
-        Cell: DateCell,
-        sortType: nullableDateSortType,
+        cell: DateCellV8,
+        sortingFn: nullableDateSortingFn,
       },
     ],
     [],

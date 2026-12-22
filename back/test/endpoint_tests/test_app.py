@@ -324,6 +324,12 @@ def test_update_non_existent_resource(client, operation, mutation_input, field):
             "...on ResourceDoesNotExistError { name id }",
             {"name": "Beneficiary", "id": "0"},
         ],
+        [
+            "adjustCreditForBeneficiaries",
+            "updateInput: { baseId: 0, creditPerAdult: 1, creditPerChild: 1 }",
+            "...on UnauthorizedForBaseError { id name organisationName }",
+            {"id": "0", "name": "", "organisationName": ""},
+        ],
         # Test case 4.2.5
         [
             "updateTag",
@@ -365,6 +371,28 @@ def test_update_non_existent_resource(client, operation, mutation_input, field):
 def test_mutate_resource_does_not_exist(
     client, operation, mutation_input, field, response
 ):
+    mutation = f"mutation {{ {operation}({mutation_input}) {{ {field} }} }}"
+    actual_response = assert_successful_request(client, mutation)
+    assert actual_response == response
+
+
+@pytest.mark.parametrize(
+    "operation,mutation_input,field,response",
+    [
+        [
+            "adjustCreditForBeneficiaries",
+            """updateInput:
+            { baseId: 0, creditPerAdult: 1, creditPerChild: 1}""",
+            "...on ResourceDoesNotExistError { id name }",
+            {"id": "0", "name": "Base"},
+        ],
+    ],
+)
+def test_mutate_resource_does_not_exist_for_god_users(
+    client, mocker, operation, mutation_input, field, response
+):
+    # Non-god users would not be authorized to access resource ID 0
+    mock_user_for_request(mocker, is_god=True)
     mutation = f"mutation {{ {operation}({mutation_input}) {{ {field} }} }}"
     actual_response = assert_successful_request(client, mutation)
     assert actual_response == response

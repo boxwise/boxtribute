@@ -1,66 +1,82 @@
-import { Box, Button, Text } from "@chakra-ui/react";
-import SortableTable, { ISortableColumn } from "./SortableTable";
+import { Box, Button, Text, useDisclosure } from "@chakra-ui/react";
+import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import { FilteringSortingTable } from "components/Table/v8/Table";
+import GiveCreditModal from "./GiveCreditModal";
+import { IGiveCreditRecipient } from "./adjustCreditFormUtils";
 import { formatDisplayDate } from "./transformers";
 
 export interface ITransaction {
   id: string;
-  tokens?: number | null;
-  count?: number | null;
+  value?: number | null;
+  amount?: number | null;
   description?: string | null;
   createdOn: string;
   createdBy?: { name?: string | null } | null;
   product?: { name: string; gender?: string | null } | null;
 }
 
+const columnHelper = createColumnHelper<ITransaction>();
+
 interface IBalanceTabProps {
-  beneficiaryId: string;
+  baseId: string;
+  /** The beneficiary's family, i.e. the family head, is given credit */
+  recipient: IGiveCreditRecipient;
   currencyName: string;
   /** Number of tokens the beneficiary holds */
   balance: number;
   /** Transactions that gave tokens to the beneficiary */
   transactions: ITransaction[];
+  /** Is called after credit was given */
+  onCreditGiven?: () => void;
 }
 
-function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBalanceTabProps) {
-  const columns: ISortableColumn<ITransaction>[] = [
-    {
+function BalanceTab({
+  baseId,
+  recipient,
+  currencyName,
+  balance,
+  transactions,
+  onCreditGiven,
+}: IBalanceTabProps) {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const columns: ColumnDef<ITransaction, any>[] = [
+    columnHelper.accessor((transaction) => transaction.value, {
       id: "tokens",
       header: `${currencyName} Given`,
-      render: (transaction) => transaction.tokens,
-      sortValue: (transaction) => transaction.tokens,
-      isNumeric: true,
-    },
-    {
+      cell: ({ row }) => row.original.value,
+      meta: { isNumeric: true },
+    }),
+    columnHelper.accessor((transaction) => transaction.description, {
       id: "description",
       header: "Note",
-      render: (transaction) => transaction.description,
-      sortValue: (transaction) => transaction.description,
-    },
-    {
+      cell: ({ row }) => row.original.description,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdBy?.name, {
       id: "createdBy",
       header: "Given by",
-      render: (transaction) => transaction.createdBy?.name,
-      sortValue: (transaction) => transaction.createdBy?.name,
-    },
-    {
+      cell: ({ row }) => row.original.createdBy?.name,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdOn, {
       id: "createdOn",
       header: "Date",
-      render: (transaction) => formatDisplayDate(transaction.createdOn),
-      sortValue: (transaction) => transaction.createdOn,
-    },
+      cell: ({ row }) => formatDisplayDate(row.original.createdOn),
+    }),
   ];
 
   return (
     <Box>
-      <Button
-        as="a"
-        href={`${import.meta.env.FRONT_OLD_APP_BASE_URL}/?action=give&ids=${beneficiaryId}`}
-        colorScheme="blue"
-        borderRadius={0}
-        mb={4}
-      >
+      <Button colorScheme="blue" borderRadius={0} mb={4} onClick={onOpen}>
         Give {currencyName}
       </Button>
+      <GiveCreditModal
+        baseId={baseId}
+        currencyName={currencyName}
+        recipients={[recipient]}
+        isOpen={isOpen}
+        onClose={onClose}
+        onDone={onCreditGiven}
+      />
       <Text fontSize="xl" color="gray.500" mb={4}>
         Current balance:{" "}
         <Text as="span" color="red.500" fontWeight="bold">
@@ -68,12 +84,11 @@ function BalanceTab({ beneficiaryId, currencyName, balance, transactions }: IBal
         </Text>{" "}
         {currencyName}.
       </Text>
-      <SortableTable
+      <FilteringSortingTable
         testId="balance-table"
         columns={columns}
-        rows={transactions}
-        getRowId={(transaction) => transaction.id}
-        defaultSort={{ columnId: "createdOn", descending: true }}
+        tableData={transactions}
+        initialState={{ sorting: [{ id: "createdOn", desc: true }] }}
       />
     </Box>
   );

@@ -43,6 +43,14 @@ export function BeneficiaryFilterChips({
         onRemove: () => onRemoveFilter("genders", gender),
       }),
     );
+    filters.ageRanges.forEach((ageRange) =>
+      result.push({
+        key: `ageRanges-${ageRange}`,
+        testId: `filter-chip-ageRanges-${ageRange}`,
+        label: ageRange,
+        onRemove: () => onRemoveFilter("ageRanges", ageRange),
+      }),
+    );
     filters.tagIds.forEach((id) =>
       result.push({
         key: `tagIds-${id}`,

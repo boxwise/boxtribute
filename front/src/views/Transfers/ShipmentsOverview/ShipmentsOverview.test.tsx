@@ -342,6 +342,44 @@ it("4.4.1.9 - GlobalFilter searches BoxesCell text", async () => {
   );
 });
 
+it("4.4.1.12 - GlobalFilter searches Last Updated, Est. weight and Est. value as displayed", async () => {
+  mockAuthenticatedUser(mockedUseAuth0, "dev_volunteer@boxaid.org", ["be_user"], "7");
+  render(<ShipmentsOverviewView />, {
+    routePath: "/bases/:baseId/transfers/shipments",
+    initialUrl: "/bases/1/transfers/shipments",
+    mocks: [mockSuccessfulShipmentsQuery({})],
+  });
+
+  const user = userEvent.setup();
+  await user.click(screen.getByText(/Sending \(/i));
+  const searchInput = screen.getByPlaceholderText("Search");
+  const row = screen.getByRole("row", { name: /2 boxes/i });
+
+  const displayedTextOf = (headerName: RegExp) => {
+    const index = screen
+      .getAllByRole("columnheader")
+      .findIndex((header) => headerName.test(header.textContent ?? ""));
+    return within(row).getAllByRole("cell")[index].textContent!;
+  };
+
+  await user.type(searchInput, "jan 2023");
+  expect(await screen.findByRole("cell", { name: /2 boxes/i })).toBeInTheDocument();
+
+  for (const headerName of [/Est. weight/, /Est. value/]) {
+    const text = displayedTextOf(headerName);
+    expect(text).not.toBe("");
+    await user.clear(searchInput);
+    await user.type(searchInput, text);
+    expect(await screen.findByRole("cell", { name: /2 boxes/i })).toBeInTheDocument();
+  }
+
+  await user.clear(searchInput);
+  await user.type(searchInput, "jun 1999");
+  await waitFor(() =>
+    expect(screen.queryByRole("cell", { name: /2 boxes/i })).not.toBeInTheDocument(),
+  );
+});
+
 it("4.4.1.10 - Tab counts reflect active GlobalFilter", async () => {
   // iAmSource: true → Sending shipment, sourceBase name contains "Lesvos"
   render(<ShipmentsOverviewView />, {
