@@ -250,9 +250,6 @@ importers:
       rehype-raw:
         specifier: ^7.0.0
         version: 7.0.0
-      victory:
-        specifier: ^37.3.6
-        version: 37.3.6(react@18.3.1)
     devDependencies:
       '@types/react-big-calendar':
         specifier: ^1.16.3
@@ -2012,9 +2009,6 @@ packages:
   '@types/d3-array@3.0.3':
     resolution: {integrity: sha512-Reoy+pKnvsksN0lQUlcH6dOGjRZ/3WRwXR//m+/8lt1BXeI4xyaUZoqULNjyXXRuh0Mj4LNpkCvhUpQlY3X5xQ==}
 
-  '@types/d3-array@3.2.1':
-    resolution: {integrity: sha512-Y2Jn2idRrLzUfAKV2LyRImR+y4oa2AntrgID95SHJxuMUrkNXmanDSed71sRNZysveJVt1hLLemQZIady0FpEg==}
-
   '@types/d3-color@3.1.0':
     resolution: {integrity: sha512-HKuicPHJuvPgCD+np6Se9MQvS6OCbJmOjGvylzMJRlDwUXjKTTXs6Pwgk79O09Vj/ho3u1ofXnhFOaEWWPrlwA==}
 
@@ -2026,9 +2020,6 @@ packages:
 
   '@types/d3-delaunay@6.0.4':
     resolution: {integrity: sha512-ZMaSKu4THYCU6sV64Lhg6qjf1orxBthaC161plr5KuPHo3CNm8DTHiLw/5Eq2b6TsNP0W0iJrUOFscY6Q450Hw==}
-
-  '@types/d3-ease@3.0.2':
-    resolution: {integrity: sha512-NcV1JjO5oDzoK26oMzbILE6HW7uVXOHLQvHshBUW4UMdZGfiY6v5BeQwh9a9tCzv+CeefZQHJt5SRgK154RtiA==}
 
   '@types/d3-format@1.4.5':
     resolution: {integrity: sha512-mLxrC1MSWupOSncXN/HOlWUAAIffAEBaI4+PKy2uMPsKe4FNZlk7qrbTjmzJXITQQqBHivaks4Td18azgqnotA==}
@@ -2089,9 +2080,6 @@ packages:
 
   '@types/d3-time@3.0.4':
     resolution: {integrity: sha512-yuzZug1nkAAaBlBBikKZTgzCeA+k1uy4ZFwWANOfKw5z5LRhV0gNA7gNkKm7HoK+HRN0wX3EkxGk0fpbWhmB7g==}
-
-  '@types/d3-timer@3.0.2':
-    resolution: {integrity: sha512-Ps3T8E8dZDam6fUyNiMkekK3XUsaUEik+idO9/YjPtfj2qruF8tFBXS7XhtE4iIXBLxhmLjP3SXpLhVf21I9Lw==}
 
   '@types/date-arithmetic@4.1.4':
     resolution: {integrity: sha512-p9eZ2X9B80iKiTW4ukVj8B4K6q9/+xFtQ5MGYA5HWToY9nL4EkhV9+6ftT2VHpVMEZb5Tv00Iel516bVdO+yRw==}
@@ -2893,10 +2881,6 @@ packages:
     resolution: {integrity: sha512-mdjtIZ1XLAM8bm/hx3WwjfHt6Sggek7qH043O8KEjDXN40xi3vx/6pYSVTwLjEgiXQTbvaouWKynLBiUZ6SK6A==}
     engines: {node: '>=12'}
 
-  d3-ease@3.0.1:
-    resolution: {integrity: sha512-wR/XK3D3XcLIZwpbvQwQ5fK+8Ykds1ip7A2Txe0yxncXSdq1L9skcG7blcedkOX+ZcgxGAmLX1FrRGbADwzi0w==}
-    engines: {node: '>=12'}
-
   d3-format@1.4.5:
     resolution: {integrity: sha512-J0piedu6Z8iB6TbIGfZgDzfXxUFN3qQRMofy2oPdXzQibYGqPB/9iMcxr/TGalU+2RsyDO+U4f33id8tbnSRMQ==}
 
@@ -2956,13 +2940,6 @@ packages:
   d3-time@3.1.0:
     resolution: {integrity: sha512-VqKjzBLejbSMT4IgbmVgDjpkYrNWUYJnbCGo874u7MMKIWsILRX+OpX/gTk8MqjpT1A/c6HY2dCA77ZN0lkQ2Q==}
     engines: {node: '>=12'}
-
-  d3-timer@3.0.1:
-    resolution: {integrity: sha512-ndfJ/JxxMd3nw31uyKoY2naivF+r29V+Lc0svZxe1JvvIRmi8hUsrMvdOwgS1o6uBHmiz91geQ0ylPP0aj1VUA==}
-    engines: {node: '>=12'}
-
-  d3-voronoi@1.1.4:
-    resolution: {integrity: sha512-dArJ32hchFsrQ8uMiTBLq256MpnZjeuBtdHpaDlYuQyjU0CVzCJl/BVW+SkszaAeH95D/8gxqAhgx0ouAWAfRg==}
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
@@ -3054,14 +3031,8 @@ packages:
     resolution: {integrity: sha512-8QmQKqEASLd5nx0U1B1okLElbUuuttJ/AnYmRXbbbGDWh6uS208EjD4Xqq/I9wK7u0v6O08XhTWnt5XtEbR6Dg==}
     engines: {node: '>= 0.4'}
 
-  delaunator@4.0.1:
-    resolution: {integrity: sha512-WNPWi1IRKZfCt/qIDMfERkDp93+iZEmOxN2yy4Jg+Xhv8SLk2UTqqbe1sfiipn0and9QrE914/ihdx82Y/Giag==}
-
   delaunator@5.0.1:
     resolution: {integrity: sha512-8nvh+XBe96aCESrGOqMp/84b13H9cdKbG5P2ejQCh4d4sK9RL4371qou9drQjMhvnPmhWl5hnmqbEE0fXr9Xnw==}
-
-  delaunay-find@0.0.6:
-    resolution: {integrity: sha512-1+almjfrnR7ZamBk0q3Nhg6lqSe6Le4vL0WJDSMx4IDbQwTpUTXPjxC00lqLBT8MYsJpPCbI16sIkw9cPsbi7Q==}
 
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
@@ -3949,9 +3920,6 @@ packages:
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
-
-  json-stringify-safe@5.0.1:
-    resolution: {integrity: sha512-ZClg6AaYvamvYEE82d3Iyd3vSSIjQ+odgjaTzRuO3s7toCdFKczob2i0zCh7JE8kWn17yvAWhUVxvqGwUalsRA==}
 
   json5@1.0.2:
     resolution: {integrity: sha512-g1MWMLBiz8FKi1e4w0UyVL3w+iJceWAFBAaBnnGKOpNa5f8TLktkbre1+s6oICydWAm+HRUGTmI+//xv2hvXYA==}
@@ -5171,177 +5139,6 @@ packages:
 
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
-
-  victory-area@37.3.6:
-    resolution: {integrity: sha512-wVC8LKrZJLiSySNuJLRCB449qZTsPiRyzLlNoJwe21y+XA/a2HJbmJSeywmo8P153aX8viKe1H8ygDsTFXQhHw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-axis@37.3.6:
-    resolution: {integrity: sha512-Vi0dZvgmXmnCdoqc49WckeG5cMXnl7FTtqVhXu9JweA9cgCnkZabBd5mRvAjblb3Lo4j0HZCSPKHYWUPW70qZg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-bar@37.3.6:
-    resolution: {integrity: sha512-jdATFRWL1LUW/yEpKWx/aId2BiU2o1pPF9+Kh1TFISBduJoI4ZqvZD90H1QK4f/z50PikqiqiDECaKoKM1jfOQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-box-plot@37.3.6:
-    resolution: {integrity: sha512-GOucnD63h14ScBuISC/nd1GBTEx6gIZfLE+0P0gyeH1poBKq0trTTvpQDvAMuGR8zICfEETG3ltmUMCwRrFyUg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-brush-container@37.3.6:
-    resolution: {integrity: sha512-LfZ2CgX1cYAqCtYxcSB68OfZS2v0T2VLXoEArd0lCXfRBY1Gya7GacCUcuo7GoK9XOXeslx7S/U95aVutt1VLg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-brush-line@37.3.6:
-    resolution: {integrity: sha512-zsZJfF1fUj4F7mUoIMV+h73qoTClPA4bKM1terlYrDBD8l/c/f0KBbEotu3E1X+n4QMmDRruswaB/YUdqK5QLA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-candlestick@37.3.6:
-    resolution: {integrity: sha512-h/mOmkCrsWrirn4dFnpLxJPXpxT+uHxuYxnXGrAyH+YUOrVj3iKaDJlEiVlz5vy30syE5j5hzTQCMsZ/hzHNdg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-canvas@37.3.6:
-    resolution: {integrity: sha512-1CD4S0uZ92sUGGSIEQferEfSqd/z9EXw9G6zkzPIoJeTKFshpfqCjUkNRx9Iu9Upxt3fUpId8Qwl1YfchmbrFg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-chart@37.3.6:
-    resolution: {integrity: sha512-IkPo/W4AJ7bPu902TGER09OseR9ODm+FQAKfOBw4JsdEhZZ7BiG9zgd/25+x0r5EsTLu81CYGQVkBa+ZazcOlA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-core@37.3.6:
-    resolution: {integrity: sha512-aFgO6KokxPbUCPznZP5UPhOdI22pMuwDXKDt6eoQOnkVim66Ia+K95TQar2nwVKGYV5j26aKVf/n9blwphGJRw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-create-container@37.3.6:
-    resolution: {integrity: sha512-Uf5bFQvqUsXCjqpvBW4LhrdrHkM6dBqxYgub6FCsBb86f84xZQ3vY7jFkg/JfvF0oGKMoWXYYrYLC1sk+fcWVA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-cursor-container@37.3.6:
-    resolution: {integrity: sha512-+Oiw57d5nE+iq8As8RvepknzmNtKq1Gsc50u1X3IRd4jXtX8zqZrgXGlVZ+BP/tkLsWnGYVjKulwKBf2oaEUuw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-errorbar@37.3.6:
-    resolution: {integrity: sha512-WGAv/qizOlfmwKv+Yfxr4q6pDgTfloNQwi3Z3M0h8povjMZt74tHYkvi/TASSRYr3zv5kjUqUJ28qAyGMWwryQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-group@37.3.6:
-    resolution: {integrity: sha512-kgy/Azl5BxwlJAV0KDPGypv35TMrOD1J2ZxnJW2Wyyq+e8i0GGBIv5MoBzou64BRsDlS9V0CYRIjnkHgrBpB5w==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-histogram@37.3.6:
-    resolution: {integrity: sha512-K4d43MpXHYnGCLEMzfRpJ+lCRRDKALPi/juxfMGVzBPzSMgjC8h9x6hKdxaejiTd/E04UdzNO7J24plL3Uz8rA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-legend@37.3.6:
-    resolution: {integrity: sha512-vRRrhj3/ENqKVLdaBMzEmR83N6BOjox1bthYT1eJjN2H5SIK35bxn30IkiV/Pz3y627EqZe4TAWaxc0jiJlCiA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-line@37.3.6:
-    resolution: {integrity: sha512-Ke817uf/qFbN9jU7Dba7CrcHXYO5wAZuKKnyeHJmLDeQeFST0773xejnIuC+dBgZipjFr4KIbSd+VcUafFNE1g==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-pie@37.3.6:
-    resolution: {integrity: sha512-tvdgAZ/HQWlo3KDDe0XAVbizHuaNMbgkkiF7zfA7Ww+3bHSs+0P9dsDtK2xP365D8gBCOv8pWmuzvKRhzNbqeA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-polar-axis@37.3.6:
-    resolution: {integrity: sha512-RpFsCkzHezJq5P+C/wtVdjEHX25JIFsSgs6qYSnfr/hayaFbWgK5HhRFpriQm5hg61cx47WxAOLyHvzf0nasvw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-scatter@37.3.6:
-    resolution: {integrity: sha512-fp95zMTPXgW1cmTowzDXhn+KxePMVDrzU0lotsHQMdBV7eB+ioXdu9hORlx4VHmMYg2ihsGwRTF+VAZ7rGxphA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-selection-container@37.3.6:
-    resolution: {integrity: sha512-gd3qODDlBtLEJM7+2jCXk2YcLBUmIpYEEHswytMhwc6zihxXipGBUHRulhLj/I05mKay2gaOAg5ewiJHd4Awgw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-shared-events@37.3.6:
-    resolution: {integrity: sha512-ygrbOtzLUTbtKebacZKyQRekhSAROnAvMkVI/PKsAGsz0ClY9P7qDEJG7eTUUygjO6ax0tI6WNE6JogQzeD1gw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-stack@37.3.6:
-    resolution: {integrity: sha512-ldod04RdqGJGH5p5eWXCofdTkbhZqIp3iwW7NpxSbMDLs8zPQIVvDFVtuJgMwQiC5vnIpbhMmxVeFbr8m64ZKA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-tooltip@37.3.6:
-    resolution: {integrity: sha512-vqaJS9noauOqDDBBAV9Ln9duOY/i17h1DCfCPAqhwPFyvFbwKvAub9zPTeYWAm/14VvWX5O/0yekFCVbcC7hjg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-vendor@37.3.6:
-    resolution: {integrity: sha512-SbPDPdDBYp+5MJHhBCAyI7wKM3d5ivekigc2Dk2s7pgbZ9wIgIBYGVw4zGHBml/qTFbexrofXW6Gu4noGxrOwQ==}
-
-  victory-voronoi-container@37.3.6:
-    resolution: {integrity: sha512-qAAG0rMuK7A4EoJ4cyUk5wNdOW+HuCXNKPOko+hYK6wWOYXJvFhiglYyA85a695YyAXECc6JyJS/crm4IOEFag==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-voronoi@37.3.6:
-    resolution: {integrity: sha512-Q+1FWHp8IAbmDL9pGWS0y0N4Cb5qmD9OOgxoxCfIDsLlhGvd6LddhRoknWsN7WnreaK+XiwjSfQkdMTCZ4hdhQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory-zoom-container@37.3.6:
-    resolution: {integrity: sha512-AGL+k20mI44OL5b0VgIxlmnNSefIoFmbbim5NraPmIxbtns9qQW/56ivIncJcYomBungIx99gUpsEpcQaMNHgQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
-
-  victory@37.3.6:
-    resolution: {integrity: sha512-CZ1vjvra0R1U3T2dMI4EsjI8Ng+JmQ2ox/EweSzjkTnHfW/Vn5ylryadawDiYjDMcBvABjO3uODsIlSEm4d/Sw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=16.6.0'
 
   vite-node@3.2.4:
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
@@ -7485,8 +7282,6 @@ snapshots:
 
   '@types/d3-array@3.0.3': {}
 
-  '@types/d3-array@3.2.1': {}
-
   '@types/d3-color@3.1.0': {}
 
   '@types/d3-color@3.1.3': {}
@@ -7494,8 +7289,6 @@ snapshots:
   '@types/d3-delaunay@6.0.1': {}
 
   '@types/d3-delaunay@6.0.4': {}
-
-  '@types/d3-ease@3.0.2': {}
 
   '@types/d3-format@1.4.5': {}
 
@@ -7552,8 +7345,6 @@ snapshots:
   '@types/d3-time@3.0.0': {}
 
   '@types/d3-time@3.0.4': {}
-
-  '@types/d3-timer@3.0.2': {}
 
   '@types/date-arithmetic@4.1.4': {}
 
@@ -8495,8 +8286,6 @@ snapshots:
     dependencies:
       delaunator: 5.0.1
 
-  d3-ease@3.0.1: {}
-
   d3-format@1.4.5: {}
 
   d3-format@3.1.0: {}
@@ -8558,10 +8347,6 @@ snapshots:
   d3-time@3.1.0:
     dependencies:
       d3-array: 3.2.4
-
-  d3-timer@3.0.1: {}
-
-  d3-voronoi@1.1.4: {}
 
   damerau-levenshtein@1.0.8: {}
 
@@ -8648,15 +8433,9 @@ snapshots:
       has-property-descriptors: 1.0.2
       object-keys: 1.1.1
 
-  delaunator@4.0.1: {}
-
   delaunator@5.0.1:
     dependencies:
       robust-predicates: 3.0.2
-
-  delaunay-find@0.0.6:
-    dependencies:
-      delaunator: 4.0.1
 
   dequal@2.0.3: {}
 
@@ -9909,8 +9688,6 @@ snapshots:
   json-schema-traverse@0.4.1: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
-
-  json-stringify-safe@5.0.1: {}
 
   json5@1.0.2:
     dependencies:
@@ -11465,247 +11242,6 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
-
-  victory-area@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-axis@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-bar@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-box-plot@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-brush-container@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-brush-line@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-candlestick@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-canvas@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-bar: 37.3.6(react@18.3.1)
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-chart@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-axis: 37.3.6(react@18.3.1)
-      victory-core: 37.3.6(react@18.3.1)
-      victory-polar-axis: 37.3.6(react@18.3.1)
-      victory-shared-events: 37.3.6(react@18.3.1)
-
-  victory-core@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-vendor: 37.3.6
-
-  victory-create-container@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-brush-container: 37.3.6(react@18.3.1)
-      victory-core: 37.3.6(react@18.3.1)
-      victory-cursor-container: 37.3.6(react@18.3.1)
-      victory-selection-container: 37.3.6(react@18.3.1)
-      victory-voronoi-container: 37.3.6(react@18.3.1)
-      victory-zoom-container: 37.3.6(react@18.3.1)
-
-  victory-cursor-container@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-errorbar@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-group@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-      victory-shared-events: 37.3.6(react@18.3.1)
-
-  victory-histogram@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-bar: 37.3.6(react@18.3.1)
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-legend@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-line@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-pie@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-      victory-vendor: 37.3.6
-
-  victory-polar-axis@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-scatter@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-selection-container@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-shared-events@37.3.6(react@18.3.1):
-    dependencies:
-      json-stringify-safe: 5.0.1
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-stack@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-      victory-shared-events: 37.3.6(react@18.3.1)
-
-  victory-tooltip@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-vendor@37.3.6:
-    dependencies:
-      '@types/d3-array': 3.2.1
-      '@types/d3-ease': 3.0.2
-      '@types/d3-interpolate': 3.0.4
-      '@types/d3-scale': 4.0.9
-      '@types/d3-shape': 3.1.7
-      '@types/d3-time': 3.0.4
-      '@types/d3-timer': 3.0.2
-      d3-array: 3.2.4
-      d3-ease: 3.0.1
-      d3-interpolate: 3.0.1
-      d3-scale: 4.0.2
-      d3-shape: 3.2.0
-      d3-time: 3.1.0
-      d3-timer: 3.0.1
-
-  victory-voronoi-container@37.3.6(react@18.3.1):
-    dependencies:
-      delaunay-find: 0.0.6
-      lodash: 4.18.1
-      react: 18.3.1
-      react-fast-compare: 3.2.2
-      victory-core: 37.3.6(react@18.3.1)
-      victory-tooltip: 37.3.6(react@18.3.1)
-
-  victory-voronoi@37.3.6(react@18.3.1):
-    dependencies:
-      d3-voronoi: 1.1.4
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory-zoom-container@37.3.6(react@18.3.1):
-    dependencies:
-      lodash: 4.18.1
-      react: 18.3.1
-      victory-core: 37.3.6(react@18.3.1)
-
-  victory@37.3.6(react@18.3.1):
-    dependencies:
-      react: 18.3.1
-      victory-area: 37.3.6(react@18.3.1)
-      victory-axis: 37.3.6(react@18.3.1)
-      victory-bar: 37.3.6(react@18.3.1)
-      victory-box-plot: 37.3.6(react@18.3.1)
-      victory-brush-container: 37.3.6(react@18.3.1)
-      victory-brush-line: 37.3.6(react@18.3.1)
-      victory-candlestick: 37.3.6(react@18.3.1)
-      victory-canvas: 37.3.6(react@18.3.1)
-      victory-chart: 37.3.6(react@18.3.1)
-      victory-core: 37.3.6(react@18.3.1)
-      victory-create-container: 37.3.6(react@18.3.1)
-      victory-cursor-container: 37.3.6(react@18.3.1)
-      victory-errorbar: 37.3.6(react@18.3.1)
-      victory-group: 37.3.6(react@18.3.1)
-      victory-histogram: 37.3.6(react@18.3.1)
-      victory-legend: 37.3.6(react@18.3.1)
-      victory-line: 37.3.6(react@18.3.1)
-      victory-pie: 37.3.6(react@18.3.1)
-      victory-polar-axis: 37.3.6(react@18.3.1)
-      victory-scatter: 37.3.6(react@18.3.1)
-      victory-selection-container: 37.3.6(react@18.3.1)
-      victory-shared-events: 37.3.6(react@18.3.1)
-      victory-stack: 37.3.6(react@18.3.1)
-      victory-tooltip: 37.3.6(react@18.3.1)
-      victory-voronoi: 37.3.6(react@18.3.1)
-      victory-voronoi-container: 37.3.6(react@18.3.1)
-      victory-zoom-container: 37.3.6(react@18.3.1)
 
   vite-node@3.2.4(@types/node@25.8.0)(yaml@2.8.2):
     dependencies:
