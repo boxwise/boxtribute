@@ -221,7 +221,7 @@ importers:
         specifier: workspace:*
         version: link:../shared-components
       '@tanstack/react-table':
-        specifier: ^8
+        specifier: 8.21.3
         version: 8.21.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@yudiel/react-qr-scanner':
         specifier: 2.6.0
