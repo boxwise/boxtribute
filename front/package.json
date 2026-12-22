@@ -21,7 +21,6 @@
   "devDependencies": {
     "@types/react-big-calendar": "^1.16.3",
     "@types/react-table": "^7.7.20",
-    "msw": "^2.14.6",
     "mutationobserver-shim": "^0.3.7",
     "vite-plugin-static-copy": "^3.4.0"
   },
@@ -42,8 +41,5 @@
     "format:check": "prettier --check --ignore-path ../.eslintignore",
     "format:write:all": "pnpm format:write \"src/**/*.{js,jsx,json,scss,md,ts,tsx}\"",
     "format:write": "prettier --write --ignore-path ../.eslintignore"
-  },
-  "msw": {
-    "workerDirectory": "public"
   }
 }
