@@ -17,6 +17,7 @@ export interface IFamilyMember {
   tags?: { id: string; name: string; color?: string | null }[] | null;
   comment?: string | null;
   lastModifiedOn?: string | null;
+  deactivatedOn?: string | null;
   familyHead?: { id: string } | null;
 }
 
@@ -84,6 +85,7 @@ function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFami
       tableData={familyMembers}
       initialState={{ sorting: [{ id: "lastModifiedOn", desc: true }] }}
       onRowClick={(member) => navigate(`/bases/${baseId}/beneficiaries/${member.id}/edit`)}
+      isRowClickable={(member) => member.deactivatedOn == null}
     />
   );
 }

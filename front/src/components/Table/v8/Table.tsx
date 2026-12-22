@@ -16,6 +16,7 @@ interface IFilteringSortingTableProps<T> {
   initialState?: Partial<InitialTableState>;
   testId?: string;
   onRowClick?: (row: T) => void;
+  isRowClickable?: (row: T) => boolean;
 }
 
 export function FilteringSortingTable<T>({
@@ -24,6 +25,7 @@ export function FilteringSortingTable<T>({
   initialState = {},
   testId,
   onRowClick,
+  isRowClickable = () => true,
 }: IFilteringSortingTableProps<T>) {
   const table = useReactTable({
     columns,
@@ -41,20 +43,23 @@ export function FilteringSortingTable<T>({
       <Table>
         <FilteringSortingTableHeader table={table} />
         <Tbody>
-          {table.getRowModel().rows.map((row) => (
-            <Tr
-              key={row.id}
-              cursor={onRowClick ? "pointer" : undefined}
-              _hover={onRowClick ? { bg: "gray.50" } : undefined}
-              onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <Td key={cell.id} isNumeric={cell.column.columnDef.meta?.isNumeric}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </Td>
-              ))}
-            </Tr>
-          ))}
+          {table.getRowModel().rows.map((row) => {
+            const clickable = onRowClick != null && isRowClickable(row.original);
+            return (
+              <Tr
+                key={row.id}
+                cursor={clickable ? "pointer" : undefined}
+                _hover={clickable ? { bg: "gray.50" } : undefined}
+                onClick={clickable ? () => onRowClick(row.original) : undefined}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <Td key={cell.id} isNumeric={cell.column.columnDef.meta?.isNumeric}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </Td>
+                ))}
+              </Tr>
+            );
+          })}
         </Tbody>
       </Table>
     </TableContainer>
