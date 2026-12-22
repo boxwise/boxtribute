@@ -16,8 +16,7 @@
     "react-markdown": "^10.1.0",
     "react-table": "^7.8.0",
     "regenerator-runtime": "^0.14.1",
-    "rehype-raw": "^7.0.0",
-    "victory": "^37.3.6"
+    "rehype-raw": "^7.0.0"
   },
   "devDependencies": {
     "@types/react-big-calendar": "^1.16.3",

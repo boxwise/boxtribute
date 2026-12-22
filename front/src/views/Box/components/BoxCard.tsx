@@ -26,7 +26,6 @@ import {
 import { MdHistory } from "react-icons/md";
 import { NavLink } from "react-router-dom";
 import { colorIsBright, formatWeight, formatMonetaryValue } from "utils/helpers";
-import { Style } from "victory";
 import HistoryEntries from "./HistoryEntries";
 import { BoxByLabelIdentifier } from "queries/types";
 import { RiQrCodeLine } from "react-icons/ri";
@@ -124,7 +123,7 @@ function BoxCard({
             {boxData.tags?.map((tag) => (
               <Tag
                 key={tag.id}
-                bg={Style.toTransformString(tag.color)}
+                bg={tag.color ?? "white"}
                 color={colorIsBright(tag.color) ? "black" : "white"}
               >
                 <TagLabel>{tag.name}</TagLabel>

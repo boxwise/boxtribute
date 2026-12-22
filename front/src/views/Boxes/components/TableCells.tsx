@@ -1,6 +1,5 @@
 import { CellProps } from "react-table";
 import { Tag, TagLabel, Wrap, WrapItem, chakra } from "@chakra-ui/react";
-import { Style } from "victory";
 import { RiQrCodeLine } from "react-icons/ri";
 
 import { colorIsBright } from "utils/helpers";
@@ -34,10 +33,7 @@ export function TagsCell({ value }: CellProps<any>) {
     <Wrap spacing={1}>
       {value.map((tag) => (
         <WrapItem key={tag.id}>
-          <Tag
-            bg={Style.toTransformString(tag.color)}
-            color={colorIsBright(tag.color) ? "black" : "white"}
-          >
+          <Tag bg={tag.color} color={colorIsBright(tag.color) ? "black" : "white"}>
             <TagLabel>{tag.name}</TagLabel>
           </Tag>
         </WrapItem>
