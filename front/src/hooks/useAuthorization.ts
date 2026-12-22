@@ -10,10 +10,12 @@ export type AuthorizeProps = {
   minBeta?: number;
 };
 
+export type AuthorizeFunc = ({ requiredAbps, minBeta }: AuthorizeProps) => any;
+
 export function useAuthorization() {
   const { user } = useAuth0();
 
-  const authorize = ({ requiredAbps, minBeta }: AuthorizeProps) =>
+  const authorize: AuthorizeFunc = ({ requiredAbps, minBeta }: AuthorizeProps) =>
     user &&
     (user[JWT_ROLE].includes("boxtribute_god") ||
       ((requiredAbps?.every((abp) =>
@@ -23,5 +25,6 @@ export function useAuthorization() {
       ) ??
         true) &&
         parseInt(user[JWT_BETA], 10) >= (minBeta ?? 0)));
+
   return authorize;
 }
