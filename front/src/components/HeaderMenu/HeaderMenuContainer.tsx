@@ -27,7 +27,7 @@ function HeaderMenuContainer() {
       routeList,
       authorize,
     });
-  }, [baseId, user]);
+  }, [baseId, user, authorize]);
 
   return (
     <>

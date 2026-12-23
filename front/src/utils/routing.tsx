@@ -99,7 +99,7 @@ function Protected({ component, requiredAbps = [], minBeta = 0 }: ProtectedRoute
     } else {
       return;
     }
-  }, [location.pathname]);
+  }, []);
 
   useEffect(() => {
     if (!isAuthorized)
