@@ -14,7 +14,6 @@ import { TAG_BASIC_FIELDS_FRAGMENT } from "queries/fragments";
 import { TagRow, tagsRawToTableDataTransformer } from "./transformers";
 import { Tag, TagLabel } from "@chakra-ui/react";
 import { colorIsBright } from "utils/helpers";
-import { Style } from "victory";
 import { TagsTable } from "./TagsTable";
 import { DateCellV8 } from "components/Table/v8/Cells";
 
@@ -96,7 +95,7 @@ export function TagsContainer() {
         id: "name",
         cell: ({ row }) => (
           <Tag
-            bg={Style.toTransformString(row.original.color)}
+            bg={row.original.color}
             color={colorIsBright(row.original.color) ? "black" : "white"}
           >
             <TagLabel>{row.original.name}</TagLabel>

@@ -1,4 +1,3 @@
-import "regenerator-runtime/runtime";
 import { useEffect, useMemo } from "react";
 import { Route, Routes } from "react-router-dom";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";

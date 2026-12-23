@@ -15,14 +15,11 @@
     "react-joyride": "^3.2.0",
     "react-markdown": "^10.1.0",
     "react-table": "^7.8.0",
-    "regenerator-runtime": "^0.14.1",
-    "rehype-raw": "^7.0.0",
-    "victory": "^37.3.6"
+    "rehype-raw": "^7.0.0"
   },
   "devDependencies": {
     "@types/react-big-calendar": "^1.16.3",
     "@types/react-table": "^7.7.20",
-    "msw": "^2.14.6",
     "mutationobserver-shim": "^0.3.7",
     "vite-plugin-static-copy": "^3.4.0"
   },
@@ -43,8 +40,5 @@
     "format:check": "prettier --check --ignore-path ../.eslintignore",
     "format:write:all": "pnpm format:write \"src/**/*.{js,jsx,json,scss,md,ts,tsx}\"",
     "format:write": "prettier --write --ignore-path ../.eslintignore"
-  },
-  "msw": {
-    "workerDirectory": "public"
   }
 }
