@@ -15,7 +15,6 @@ import {
   SelectColumnFilter,
   includesOneOfMultipleStringsFilterFn,
 } from "components/Table/v8/Filter";
-import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
 import {
   CanAcceptTransferAgreementState,
   DirectionCell,
@@ -390,7 +389,6 @@ function TransferAgreementOverviewView() {
 
   return (
     <>
-      <BreadcrumbNavigation items={[{ label: "Aid Transfers" }, { label: "My Network" }]} />
       <Heading fontWeight="bold" mb={4} as="h2">
         My Transfer Network
       </Heading>

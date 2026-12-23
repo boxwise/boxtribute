@@ -25,7 +25,7 @@ import { BoxReconciliationOverlay } from "components/BoxReconciliationOverlay/Bo
 import { UPDATE_SHIPMENT_WHEN_RECEIVING } from "queries/mutations";
 import { UNASSIGN_BOXES_FROM_SHIPMENTS } from "hooks/useAssignBoxesToShipment";
 import { boxReconciliationOverlayVar } from "queries/cache";
-import { MobileBreadcrumbButton } from "components/BreadcrumbNavigation";
+import { MobileBreadcrumbButton } from "components/MobileBreadcrumbButton";
 import { ITimelineEntry } from "components/Timeline/Timeline";
 import ShipmentCard from "./components/ShipmentCard";
 import ShipmentTabs from "./components/ShipmentTabs";

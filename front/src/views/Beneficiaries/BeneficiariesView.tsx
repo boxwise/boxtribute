@@ -13,7 +13,6 @@ import { BeneficiaryRow } from "./components/types";
 import { AgeCell, BeneficiaryDateCell, FirstNameCell, SurnameCell } from "./components/TableCells";
 import BeneficiariesTable from "./components/BeneficiariesTable";
 import { useBeneficiariesViewUrlState } from "./hooks/useBeneficiariesViewUrlState";
-import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
 
 export const BENEFICIARY_ROW_FIELDS_FRAGMENT = graphql(`
   fragment BeneficiaryRowFields on BeneficiaryRow @_unmask {
@@ -205,7 +204,6 @@ function Beneficiaries() {
 
   return (
     <>
-      <BreadcrumbNavigation items={[{ label: "Manage Beneficiaries" }]} />
       <Heading fontWeight="bold" mb={4} as="h2">
         Manage Beneficiaries
       </Heading>

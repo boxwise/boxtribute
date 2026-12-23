@@ -119,29 +119,6 @@ it("4.2.1 - Initial Load of Page", async () => {
     },
     { timeout: 10000 },
   );
-
-  // Breadcrumbs are there - wait for them to be rendered
-  await waitFor(
-    () => {
-      expect(
-        screen.getByRole("link", {
-          name: /aid transfers/i,
-        }),
-      ).toBeInTheDocument();
-    },
-    { timeout: 10000 },
-  );
-
-  await waitFor(
-    () => {
-      expect(
-        screen.getByRole("link", {
-          name: /my network/i,
-        }),
-      ).toBeInTheDocument();
-    },
-    { timeout: 10000 },
-  );
 }, 40000);
 
 const failedMutationTests = [
