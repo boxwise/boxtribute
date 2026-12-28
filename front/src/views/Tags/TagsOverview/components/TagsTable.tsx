@@ -8,9 +8,9 @@ import {
 } from "@tanstack/react-table";
 import { Table, Tr, Tbody, Td, Spacer, Flex, HStack, Box } from "@chakra-ui/react";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
-import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
-import ColumnSelector from "components/Table/v8/ColumnSelector";
-import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
+import { FilteringSortingTableHeader } from "components/Table/TableHeader";
+import ColumnSelector from "components/Table/ColumnSelector";
+import { globalFilterFn, isGloballySearchable } from "components/Table/globalFilter";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { TagRow } from "./transformers";
 import IndeterminateCheckbox from "views/Boxes/components/Checkbox";

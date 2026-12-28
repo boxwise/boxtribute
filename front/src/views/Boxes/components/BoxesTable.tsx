@@ -12,7 +12,7 @@ import {
   Box,
   useDisclosure,
 } from "@chakra-ui/react";
-import type { Filters } from "react-table";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import {
   Column,
   ColumnDef,
@@ -22,13 +22,13 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
-import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
+import { FilteringSortingTableHeader } from "components/Table/TableHeader";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import IndeterminateCheckbox from "./Checkbox";
 import { BoxRow } from "./types";
 import { boxesRawDataToTableDataTransformer } from "./transformers";
 import { ActionOptionsForBoxesViewQuery } from "queries/types";
-import ColumnSelector from "components/Table/v8/ColumnSelector";
+import ColumnSelector from "components/Table/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { PaginationControls } from "components/Table/PaginationControls";
 import { SelectAll } from "components/Table/SelectAll";
@@ -273,7 +273,7 @@ function BoxesTable({
   const filterDisclosure = useDisclosure();
 
   const handleApplyFilters = useCallback(
-    (newFilters: Filters<any>) => {
+    (newFilters: ColumnFiltersState) => {
       setFilters(newFilters);
     },
     [setFilters],

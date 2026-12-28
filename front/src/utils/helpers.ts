@@ -1,11 +1,11 @@
-import type { Filters } from "react-table";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import { currencySymbol } from "./currencySymbol";
 
-export function removeFilter<TRow extends object>(
+export function removeFilter(
   filterId: string,
   valueToRemove: string | undefined,
-  filters: Filters<TRow>,
-  setAllFilters: (filters: Filters<TRow>) => void,
+  filters: ColumnFiltersState,
+  setAllFilters: (filters: ColumnFiltersState) => void,
 ): void {
   const updatedFilters = filters
     .map((filter) => {
@@ -20,7 +20,7 @@ export function removeFilter<TRow extends object>(
       }
       return filter;
     })
-    .filter((f): f is Filters<TRow>[number] => f !== null);
+    .filter((f): f is ColumnFiltersState[number] => f !== null);
   setAllFilters(updatedFilters);
 }
 

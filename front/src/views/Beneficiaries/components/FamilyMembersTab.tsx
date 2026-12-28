@@ -1,9 +1,8 @@
 import { chakra } from "@chakra-ui/react";
-import { CellProps } from "react-table";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { TagsCell } from "views/Boxes/components/TableCells";
-import { FilteringSortingTable } from "components/Table/v8/Table";
+import { FilteringSortingTable } from "components/Table/Table";
 import { formatAge, formatDisplayDate } from "./transformers";
 
 export interface IFamilyMember {
@@ -61,10 +60,10 @@ function FamilyMembersTab({ baseId, groupIdentifierLabel, familyMembers }: IFami
       header: groupIdentifierLabel,
       cell: ({ row }) => row.original.groupIdentifier,
     }),
-    columnHelper.display({
+    columnHelper.accessor((member) => member.tags ?? [], {
       id: "tags",
       header: "Tags",
-      cell: ({ row }) => <TagsCell {...({ value: row.original.tags ?? [] } as CellProps<any>)} />,
+      cell: TagsCell,
     }),
     columnHelper.accessor((member) => member.comment, {
       id: "comment",

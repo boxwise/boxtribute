@@ -1,4 +1,4 @@
-import { Filters } from "react-table";
+import { ColumnFiltersState } from "@tanstack/react-table";
 import { BoxRow } from "./types";
 import {
   ActionOptionsForBoxesViewQuery,
@@ -35,7 +35,10 @@ const toInts = (value: unknown): number[] =>
 /** Maps the react-table filters and the search string of the boxes view to the filters of the
  * `boxRows` query (and of the bulk-mutations). Empty filters are omitted, as well as a search
  * string that is empty or consists of whitespace only. */
-export const filtersToFilterBoxInput = (filters: Filters<any>, search = ""): FilterBoxInput => {
+export const filtersToFilterBoxInput = (
+  filters: ColumnFiltersState,
+  search = "",
+): FilterBoxInput => {
   const input: FilterBoxInput = {};
 
   filters.forEach(({ id, value }) => {

@@ -37,9 +37,9 @@ import {
 import { createOptions } from "utils/filterOptions";
 import { formatWeight, formatMonetaryValue, removeFilter } from "utils/helpers";
 import { useAuthorization } from "hooks/useAuthorization";
-import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
-import ColumnSelector from "components/Table/v8/ColumnSelector";
-import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
+import { FilteringSortingTableHeader } from "components/Table/TableHeader";
+import ColumnSelector from "components/Table/ColumnSelector";
+import { globalFilterFn, isGloballySearchable } from "components/Table/globalFilter";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import { BaseOrgCell, BoxesCell, StateCell } from "./components/TableCells";
@@ -49,7 +49,7 @@ import { shipmentsDirectionAtom } from "stores/globalCacheStore";
 import { SendingIcon } from "components/Icon/Transfer/SendingIcon";
 import { ReceivingIcon } from "components/Icon/Transfer/ReceivingIcon";
 import { ShipmentState } from "queries/types";
-import { DateCellV8 } from "components/Table/v8/Cells";
+import { DateCell } from "components/Table/Cells";
 import ShipmentExportButton from "./components/ShipmentExportButton";
 import { ShipmentFilter } from "./components/ShipmentFilter";
 import { ShipmentFilterChips } from "./components/ShipmentFilterChips";
@@ -271,7 +271,7 @@ function ShipmentsOverviewView() {
         accessorKey: "lastUpdated",
         id: "lastUpdated",
         enableColumnFilter: false,
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: "datetime",
       },
       {

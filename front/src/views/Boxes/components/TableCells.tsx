@@ -1,5 +1,4 @@
 import { CellContext } from "@tanstack/react-table";
-import { CellProps } from "react-table";
 import { Tag, TagLabel, Wrap, WrapItem, chakra } from "@chakra-ui/react";
 import { RiQrCodeLine } from "react-icons/ri";
 
@@ -43,12 +42,7 @@ function TagList({ tags }: { tags: { id: string; name: string; color: string }[]
   );
 }
 
-/** For tables that still use react-table v7 */
-export function TagsCell({ value }: CellProps<any>) {
-  return <TagList tags={value} />;
-}
-
-export function TagsCellV8({ getValue }: CellContext<any, any>) {
+export function TagsCell({ getValue }: CellContext<any, any>) {
   return <TagList tags={getValue()} />;
 }
 

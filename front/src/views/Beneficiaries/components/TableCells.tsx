@@ -1,4 +1,4 @@
-import { CellProps } from "react-table";
+import { CellContext } from "@tanstack/react-table";
 import { chakra, Tooltip } from "@chakra-ui/react";
 import { MdWarning } from "react-icons/md";
 import { useAtomValue } from "jotai";
@@ -8,7 +8,7 @@ import { useBeneficiariesViewUrlState } from "../hooks/useBeneficiariesViewUrlSt
 import { BeneficiaryRow } from "./types";
 import { formatAge } from "./transformers";
 
-export function SurnameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
+export function SurnameCell({ getValue, row }: CellContext<BeneficiaryRow, string>) {
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { tab } = useBeneficiariesViewUrlState();
@@ -36,23 +36,28 @@ export function SurnameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
           </chakra.button>
         </Tooltip>
       )}
-      <chakra.span fontWeight={row.original.isFamilyHead ? "bold" : "normal"}>{value}</chakra.span>
+      <chakra.span fontWeight={row.original.isFamilyHead ? "bold" : "normal"}>
+        {getValue()}
+      </chakra.span>
     </chakra.span>
   );
 }
 
-export function FirstNameCell({ value, row }: CellProps<BeneficiaryRow, string>) {
+export function FirstNameCell({ getValue, row }: CellContext<BeneficiaryRow, string>) {
   return (
-    <chakra.span fontWeight={row.original.isFamilyHead ? "bold" : "normal"}>{value}</chakra.span>
+    <chakra.span fontWeight={row.original.isFamilyHead ? "bold" : "normal"}>
+      {getValue()}
+    </chakra.span>
   );
 }
 
-export function AgeCell({ value }: CellProps<BeneficiaryRow, number | null>) {
-  return <chakra.span>{formatAge(value)}</chakra.span>;
+export function AgeCell({ getValue }: CellContext<BeneficiaryRow, number | null>) {
+  return <chakra.span>{formatAge(getValue())}</chakra.span>;
 }
 
 /** The dates of beneficiaries have no time information */
-export function BeneficiaryDateCell({ value }: CellProps<BeneficiaryRow, Date | null>) {
+export function BeneficiaryDateCell({ getValue }: CellContext<BeneficiaryRow, Date | null>) {
+  const value = getValue();
   return (
     <chakra.span>
       {value instanceof Date && !Number.isNaN(value.getTime())

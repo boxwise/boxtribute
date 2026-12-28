@@ -1,11 +1,11 @@
 import { useReactiveVar } from "@apollo/client";
 import { tableConfigsVar } from "queries/cache";
-import { Filters, SortingRule } from "react-table";
+import { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 
 export interface ITableConfig {
   globalFilter?: string;
-  columnFilters?: Filters<any>;
-  sortBy?: SortingRule<any>[];
+  columnFilters?: ColumnFiltersState;
+  sortBy?: SortingState;
   hiddenColumns?: string[];
 }
 
@@ -16,19 +16,19 @@ interface IUseTableConfigProps {
 
 export interface IUseTableConfigReturnType {
   getGlobalFilter: () => string | undefined;
-  getColumnFilters: () => Filters<any>;
-  getSortBy: () => SortingRule<any>[];
+  getColumnFilters: () => ColumnFiltersState;
+  getSortBy: () => SortingState;
   getHiddenColumns: () => string[] | undefined;
   setGlobalFilter: (globalFilter: string | undefined) => void;
-  setColumnFilters: (columnFilters: Filters<any>) => void;
-  setSortBy: (sortBy: SortingRule<any>[]) => void;
+  setColumnFilters: (columnFilters: ColumnFiltersState) => void;
+  setSortBy: (sortBy: SortingState) => void;
   setHiddenColumns: (hiddenColumns: string[] | undefined) => void;
 }
 
 // Stable references for configs that do not define filters or sorting. The boxes view stores only
 // its hidden columns here; its filters, sorting and page live in the URL.
-const NO_FILTERS: Filters<any> = [];
-const NO_SORTING: SortingRule<any>[] = [];
+const NO_FILTERS: ColumnFiltersState = [];
+const NO_SORTING: SortingState = [];
 
 export const useTableConfig = ({
   tableConfigKey,
@@ -63,7 +63,7 @@ export const useTableConfig = ({
     tableConfigsVar(tableConfigsState);
   }
 
-  function setColumnFilters(columnFilters: Filters<any>) {
+  function setColumnFilters(columnFilters: ColumnFiltersState) {
     const prevConfig = tableConfigsState.get(tableConfigKey) || defaultTableConfig;
 
     tableConfigsState.set(tableConfigKey, {
@@ -75,7 +75,7 @@ export const useTableConfig = ({
     tableConfigsVar(tableConfigsState);
   }
 
-  function setSortBy(sortBy: SortingRule<any>[]) {
+  function setSortBy(sortBy: SortingState) {
     const tableConfig = tableConfigsState.get(tableConfigKey) || defaultTableConfig;
     tableConfig.sortBy = sortBy;
     tableConfigsState.set(tableConfigKey, tableConfig);

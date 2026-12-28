@@ -1,9 +1,6 @@
 import { useSuspenseQuery } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
-import {
-  includesOneOfMultipleStringsFilterFn,
-  SelectColumnFilter,
-} from "components/Table/v8/Filter";
+import { includesOneOfMultipleStringsFilterFn, SelectColumnFilter } from "components/Table/Filter";
 import { useMemo } from "react";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
@@ -15,7 +12,7 @@ import { TagRow, tagsRawToTableDataTransformer } from "./transformers";
 import { Tag, TagLabel } from "@chakra-ui/react";
 import { colorIsBright } from "utils/helpers";
 import { TagsTable } from "./TagsTable";
-import { DateCellV8 } from "components/Table/v8/Cells";
+import { DateCell } from "components/Table/Cells";
 
 export const TAGS_QUERY = graphql(
   `
@@ -131,21 +128,21 @@ export function TagsContainer() {
         header: "Created On",
         accessorKey: "createdOn",
         id: "createdOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
       {
         header: "Last Modified On",
         accessorKey: "lastModifiedOn",
         id: "lastModifiedOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
       {
         header: "Last Used On",
         accessorKey: "lastUsedOn",
         id: "lastUsedOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
     ],

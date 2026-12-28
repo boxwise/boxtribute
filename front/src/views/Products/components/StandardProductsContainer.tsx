@@ -1,10 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { Button, Badge } from "@chakra-ui/react";
 import { TableSkeleton } from "components/Skeletons";
-import {
-  SelectColumnFilter,
-  includesOneOfMultipleStringsFilterFn,
-} from "components/Table/v8/Filter";
+import { SelectColumnFilter, includesOneOfMultipleStringsFilterFn } from "components/Table/Filter";
 import { useTableConfig } from "hooks/useTableConfig";
 import { useCallback, useMemo } from "react";
 import { FaCheckCircle } from "react-icons/fa";
@@ -24,7 +21,7 @@ import {
   createOptions,
 } from "./transformers";
 import StandardProductsTable from "./StandardProductsTable";
-import { DateCellV8 } from "components/Table/v8/Cells";
+import { DateCell } from "components/Table/Cells";
 import { useDisableOrDeleteProducts } from "../../../hooks/useDisableOrDeleteProducts";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
 
@@ -238,7 +235,7 @@ function StandardProductsContainer() {
         accessorKey: "enabledOn",
         id: "enabledOn",
         enableColumnFilter: false,
-        cell: DateCellV8,
+        cell: DateCell,
       },
       {
         header: "Enabled By",
@@ -252,7 +249,7 @@ function StandardProductsContainer() {
         accessorKey: "disabledOn",
         id: "disabledOn",
         enableColumnFilter: false,
-        cell: DateCellV8,
+        cell: DateCell,
       },
     ],
     [disableStandardProductMutationLoading, handleDisableOrDeleteProduct, handleEnableProduct],

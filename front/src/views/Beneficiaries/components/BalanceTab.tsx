@@ -1,6 +1,6 @@
 import { Box, Button, Text, useDisclosure } from "@chakra-ui/react";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import { FilteringSortingTable } from "components/Table/v8/Table";
+import { FilteringSortingTable } from "components/Table/Table";
 import GiveCreditModal from "./GiveCreditModal";
 import { IGiveCreditRecipient } from "./adjustCreditFormUtils";
 import { formatDisplayDate } from "./transformers";

@@ -1,4 +1,4 @@
-import type { Filters } from "react-table";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import { boxStateIds, genderIds } from "utils/constants";
 
 /** Number of rows per page as displayed in the UI. */
@@ -84,7 +84,7 @@ export const SORT_BY_TO_COLUMN_ID = Object.fromEntries(
 export interface IBoxesViewState {
   /** react-table style filters, in canonical order. Values are lists of ID strings, except for
    * `createdOn` which is a `[from, to]` tuple of date strings (empty string if unset). */
-  filters: Filters<any>;
+  filters: ColumnFiltersState;
   /** Search string for the comments of the boxes. Empty if there is none (a string that consists of
    * whitespace only is treated as empty). */
   search: string;
@@ -141,7 +141,7 @@ export function hasBoxesViewParams(searchParams: URLSearchParams): boolean {
 /** Defensively reads the state of the boxes view from URL search parameters. Invalid values are
  * ignored. */
 export function parseBoxesViewSearchParams(searchParams: URLSearchParams): IBoxesViewState {
-  const filters: Filters<any> = [];
+  const filters: ColumnFiltersState = [];
 
   URL_FILTER_CONFIG.forEach(({ filterId, urlParam }) => {
     let ids = parseIds(searchParams.get(urlParam));

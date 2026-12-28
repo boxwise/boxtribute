@@ -1,6 +1,6 @@
 import { Box, Button } from "@chakra-ui/react";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import { FilteringSortingTable } from "components/Table/v8/Table";
+import { FilteringSortingTable } from "components/Table/Table";
 import { ITransaction } from "./BalanceTab";
 import { formatDisplayDate } from "./transformers";
 

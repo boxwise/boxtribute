@@ -17,15 +17,14 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import {
-  CellProps,
   Column,
-  HeaderGroup,
-  TableState,
-  useRowSelect,
-  usePagination,
-  useSortBy,
-  useTable,
-} from "react-table";
+  ColumnDef,
+  RowSelectionState,
+  VisibilityState,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import { FilteringSortingTableHeader } from "components/Table/TableHeader";
 import ColumnSelector from "components/Table/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
@@ -61,7 +60,7 @@ interface IBeneficiariesTableProps {
   /** The state of the view derived from the URL */
   urlState: ReturnType<typeof useBeneficiariesViewUrlState>;
   tableConfig: IUseTableConfigReturnType;
-  columns: Column<BeneficiaryRow>[];
+  columns: ColumnDef<BeneficiaryRow, any>[];
   tags: IBeneficiaryTag[];
   tagOptions: IFilterValue[];
   serviceOptions: IDropdownOption[];
@@ -149,14 +148,9 @@ function BeneficiariesTable({
     () => [{ id: SORT_BY_TO_COLUMN_ID[sortBy], desc: descending }],
     [sortBy, descending],
   );
-  const useControlledState = useCallback(
-    (state: TableState<BeneficiaryRow>): TableState<BeneficiaryRow> => ({
-      ...state,
-      sortBy: controlledSortBy,
-      pageIndex: currentPage - 1,
-      pageSize: PAGE_SIZE,
-    }),
-    [controlledSortBy, currentPage],
+  const pagination = useMemo(
+    () => ({ pageIndex: currentPage - 1, pageSize: PAGE_SIZE }),
+    [currentPage],
   );
 
   // Select-all per tab: all beneficiaries matching the filters of the view are selected, including
@@ -170,60 +164,64 @@ function BeneficiariesTable({
   const isSelectAllRef = useRef(isSelectAll);
   isSelectAllRef.current = isSelectAll;
 
-  const {
-    headerGroups,
-    prepareRow,
-    allColumns,
-    state: { hiddenColumns },
-    page,
-    selectedFlatRows,
-    toggleAllRowsSelected,
-    dispatch,
-  } = useTable<BeneficiaryRow>(
-    {
-      columns,
-      data: tableData,
-      getRowId: (row) => row.id,
-      initialState: {
-        hiddenColumns: tableConfig.getHiddenColumns(),
-      },
-      manualPagination: true,
-      manualSortBy: true,
-      disableMultiSort: true,
-      autoResetPage: false,
-      autoResetSortBy: false,
-      autoResetSelectedRows: false,
-      pageCount: maxPage,
-      useControlledState,
-    },
-    useSortBy,
-    usePagination,
-    useRowSelect,
-    (hooks) => {
-      hooks.visibleColumns.push((col) => [
-        {
-          id: "selection",
-          Header: ({ getToggleAllPageRowsSelectedProps }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...getToggleAllPageRowsSelectedProps()}
-              disabled={isSelectAllRef.current}
-            />
-          ),
-          Cell: ({ row }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...row.getToggleRowSelectedProps()}
-              disabled={isSelectAllRef.current}
-            />
-          ),
-        },
-        ...col,
-      ]);
-    },
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  // Only the hidden columns are persisted in the table config
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
+    Object.fromEntries((tableConfig.getHiddenColumns() ?? []).map((id) => [id, false])),
   );
+
+  const columnsWithSelection = useMemo<ColumnDef<BeneficiaryRow, any>[]>(
+    () => [
+      {
+        id: "selection",
+        enableSorting: false,
+        header: ({ table }) => (
+          <IndeterminateCheckbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onChange={table.getToggleAllPageRowsSelectedHandler()}
+            title="Toggle All Current Page Rows Selected"
+            disabled={isSelectAllRef.current}
+          />
+        ),
+        cell: ({ row }) => (
+          <IndeterminateCheckbox
+            checked={row.getIsSelected()}
+            onChange={row.getToggleSelectedHandler()}
+            title="Toggle Row Selected"
+            disabled={isSelectAllRef.current}
+          />
+        ),
+      },
+      ...columns,
+    ],
+    [columns],
+  );
+
+  const table = useReactTable<BeneficiaryRow>({
+    columns: columnsWithSelection,
+    data: tableData,
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.id,
+    state: { sorting: controlledSortBy, pagination, rowSelection, columnVisibility },
+    onRowSelectionChange: setRowSelection,
+    onColumnVisibilityChange: setColumnVisibility,
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    enableMultiSort: false,
+    autoResetPageIndex: false,
+    pageCount: maxPage,
+    // sorting is cycled by the URL state (see getNextSort), which starts with ascending
+    defaultColumn: { sortDescFirst: false, sortUndefined: false },
+  });
+  const selectedFlatRows = table.getSelectedRowModel().flatRows;
+  const toggleAllRowsSelected = table.toggleAllRowsSelected;
 
   const selectedCount = isSelectAll ? (totalNumberOfBeneficiaries ?? 0) : selectedFlatRows.length;
 
-  const resetSelectedRows = useCallback(() => dispatch({ type: "resetSelectedRows" }), [dispatch]);
+  // toggleAllRowsSelected(false) only deselects the rows that are currently loaded
+  const resetSelectedRows = useCallback(() => setRowSelection({}), []);
   const resetSelection = useCallback(() => {
     setSelectAllTabs({ active: false, deactivated: false });
     resetSelectedRows();
@@ -269,6 +267,13 @@ function BeneficiariesTable({
   }, [isSelectAll, tableData, toggleAllRowsSelected]);
 
   // Only the hidden columns are persisted in the table config
+  const hiddenColumns = useMemo(
+    () =>
+      Object.entries(columnVisibility)
+        .filter(([, isVisible]) => !isVisible)
+        .map(([columnId]) => columnId),
+    [columnVisibility],
+  );
   useEffect(() => {
     if (hiddenColumns !== tableConfig.getHiddenColumns()) {
       tableConfig.setHiddenColumns(hiddenColumns);
@@ -310,7 +315,7 @@ function BeneficiariesTable({
   );
 
   const handleSortColumn = useCallback(
-    (column: HeaderGroup<any>) => {
+    (column: Column<any, unknown>) => {
       const clicked = COLUMN_ID_TO_SORT_BY[column.id];
       if (clicked) {
         setSort(getNextSort({ sortBy, descending }, clicked));
@@ -319,7 +324,7 @@ function BeneficiariesTable({
     [setSort, sortBy, descending],
   );
 
-  const columnCount = columns.length + 1;
+  const columnCount = table.getVisibleLeafColumns().length;
   const tabTitle = (t: BeneficiariesTab) => {
     const total = rowsOfTabs[t].totalNumberOfBeneficiaries;
     return total === null ? TAB_TITLES[t] : `${TAB_TITLES[t]} (${total})`;
@@ -354,14 +359,14 @@ function BeneficiariesTable({
       <Box flex="1" minHeight={0} overflow="auto">
         <Table key="beneficiaries-table">
           <FilteringSortingTableHeader
-            headerGroups={headerGroups}
+            table={table}
             hideColumnFilters={true}
             onSortColumn={handleSortColumn}
           />
           <Tbody>
             {isLoading && <SkeletonRows columnCount={columnCount} />}
 
-            {!isLoading && page.length === 0 && (
+            {!isLoading && table.getRowModel().rows.length === 0 && (
               <Tr>
                 <Td colSpan={columnCount} textAlign="center">
                   No beneficiaries registered.
@@ -370,19 +375,17 @@ function BeneficiariesTable({
             )}
 
             {!isLoading &&
-              page.map((row) => {
-                prepareRow(row);
+              table.getRowModel().rows.map((row) => {
                 const { groupHeader } = row.original;
                 return [
                   groupHeader && (
                     <Tr key={`group-${row.original.id}`} bg="gray.50" data-testid="group-header">
-                      <Td colSpan={row.cells.length} fontWeight="bold">
+                      <Td colSpan={columnCount} fontWeight="bold">
                         {groupHeader.name} ({groupHeader.count})
                       </Td>
                     </Tr>
                   ),
                   <Tr
-                    {...row.getRowProps()}
                     key={row.original.id}
                     opacity={tab === "active" && row.original.soonToBeDeactivated ? 0.5 : undefined}
                     // Deactivated beneficiaries cannot be edited
@@ -394,9 +397,9 @@ function BeneficiariesTable({
                         : undefined
                     }
                   >
-                    {row.cells.map((cell) => (
+                    {row.getVisibleCells().map((cell) => (
                       <Td
-                        key={`${row.original.id}-${cell.column.id}`}
+                        key={cell.id}
                         // Separates families and individuals from each other
                         borderTop={row.original.familyHeadId == null ? "2px solid" : undefined}
                         borderTopColor="gray.300"
@@ -405,7 +408,7 @@ function BeneficiariesTable({
                           cell.column.id === "selection" ? (e) => e.stopPropagation() : undefined
                         }
                       >
-                        {cell.render("Cell")}
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </Td>
                     ))}
                   </Tr>,
@@ -445,7 +448,9 @@ function BeneficiariesTable({
         <Spacer />
         <HStack spacing={2} mb={2}>
           <ColumnSelector
-            availableColumns={allColumns.filter((column) => column.id !== "selection")}
+            availableColumns={table
+              .getAllLeafColumns()
+              .filter((column) => column.id !== "selection")}
           />
           <GlobalFilter
             globalFilter={search}
