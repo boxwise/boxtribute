@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { useMemo } from "react";
-import ShipmentReceivingTable from "./ShipmentReceivingTable";
+import { ColumnDef } from "@tanstack/react-table";
+import ShipmentReceivingTable, { IShipmentReceivingRow } from "./ShipmentReceivingTable";
 import { ShipmentDetailWithAutomatchProduct } from "queries/types";
 
 interface IShipmentReceivingContentProps {
@@ -24,23 +25,22 @@ function ShipmentReceivingContent({ items, onReconciliationBox }: IShipmentRecei
     .value();
 
   // Define columns
-  const columns = useMemo(
+  const columns = useMemo<ColumnDef<IShipmentReceivingRow>[]>(
     () => [
       {
         id: "labelIdentifier",
-        Header: "BOX #",
-        accessor: "labelIdentifier",
+        header: "BOX #",
+        accessorKey: "labelIdentifier",
       },
       {
         id: "product",
-        Header: "PRODUCT",
-        style: { overflowWrap: "break-word" },
-        accessor: "product",
+        header: "PRODUCT",
+        accessorKey: "product",
       },
       {
         id: "gender",
-        Header: "Gender",
-        accessor: "gender",
+        header: "Gender",
+        accessorKey: "gender",
       },
     ],
     [],

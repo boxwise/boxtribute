@@ -14,12 +14,10 @@
     "react-csv": "^2.2.2",
     "react-joyride": "^3.2.0",
     "react-markdown": "^10.1.0",
-    "react-table": "^7.8.0",
     "rehype-raw": "^7.0.0"
   },
   "devDependencies": {
     "@types/react-big-calendar": "^1.16.3",
-    "@types/react-table": "^7.7.20",
     "mutationobserver-shim": "^0.3.7",
     "vite-plugin-static-copy": "^3.4.0"
   },
