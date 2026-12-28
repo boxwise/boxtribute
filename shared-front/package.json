@@ -25,6 +25,6 @@
     "@boxtribute/shared-components": "workspace:*"
   },
   "devDependencies": {
-    "vite-plugin-static-copy": "^3.4.0"
+    "vite-plugin-static-copy": "^4.1.1"
   }
 }
