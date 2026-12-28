@@ -10,11 +10,8 @@ import { TableSkeleton } from "components/Skeletons";
 import { Row, ColumnDef } from "@tanstack/react-table";
 import { useErrorHandling } from "hooks/useErrorHandling";
 import { useNotification } from "hooks/useNotification";
-import { FilteringSortingTable } from "components/Table/v8/Table";
-import {
-  SelectColumnFilter,
-  includesOneOfMultipleStringsFilterFn,
-} from "components/Table/v8/Filter";
+import { FilteringSortingTable } from "components/Table/Table";
+import { SelectColumnFilter, includesOneOfMultipleStringsFilterFn } from "components/Table/Filter";
 import { BreadcrumbNavigation } from "components/BreadcrumbNavigation";
 import {
   CanAcceptTransferAgreementState,

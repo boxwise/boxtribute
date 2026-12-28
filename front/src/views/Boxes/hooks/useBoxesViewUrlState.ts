@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Filters } from "react-table";
+import { ColumnFiltersState } from "@tanstack/react-table";
 import {
   BoxesSortBy,
   IBoxesViewState,
@@ -96,7 +96,7 @@ export function useBoxesViewUrlState(baseId: string) {
   );
 
   const setFilters = useCallback(
-    (filters: Filters<any>) => write({ ...state, filters, page: 1 }, true),
+    (filters: ColumnFiltersState) => write({ ...state, filters, page: 1 }, true),
     [state, write],
   );
 

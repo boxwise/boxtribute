@@ -1,4 +1,4 @@
-import { CellProps } from "react-table";
+import { CellContext } from "@tanstack/react-table";
 import { isDate } from "date-fns";
 import {
   Box,
@@ -11,8 +11,8 @@ import {
 } from "@chakra-ui/react";
 import { BsFillCheckCircleFill } from "react-icons/bs";
 
-export function DateCell({ value }: CellProps<any>) {
-  return <DateText value={value} />;
+export function DateCell({ getValue }: CellContext<any, any>) {
+  return <DateText value={getValue()} />;
 }
 
 export function formatDateText(value: unknown): string {
@@ -31,10 +31,10 @@ export function DateText({ value }: { value: unknown }) {
   return <chakra.span>{formatDateText(value)}</chakra.span>;
 }
 
-export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
+export function ProductWithSPCheckmarkCell({ getValue, row }: CellContext<any, any>) {
   return (
     <ProductNameWithSPCheckmark
-      name={value?.name || value}
+      name={getValue()}
       isPartOfStandard={Boolean(row.original.isStandard || row.original.containsStandardProduct)}
     />
   );

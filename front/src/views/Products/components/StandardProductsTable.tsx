@@ -12,8 +12,8 @@ import { Table, Tr, Tbody, Td, Spacer, Flex, HStack, useDisclosure, Box } from "
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import { StandardProductRow } from "./transformers";
 import { removeFilter } from "utils/helpers";
-import { FilteringSortingTableHeader } from "components/Table/v8/TableHeader";
-import ColumnSelector from "components/Table/v8/ColumnSelector";
+import { FilteringSortingTableHeader } from "components/Table/TableHeader";
+import ColumnSelector from "components/Table/ColumnSelector";
 import { GlobalFilter } from "components/Table/GlobalFilter";
 import { FilterPanel } from "@boxtribute/shared-components/filter/FilterPanel";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
@@ -25,7 +25,7 @@ import {
   groupRowsByCategory,
   useSyncTableConfig,
 } from "./productsTableUtils";
-import { globalFilterFn, isGloballySearchable } from "components/Table/v8/globalFilter";
+import { globalFilterFn, isGloballySearchable } from "components/Table/globalFilter";
 
 type StandardProductTableProps = {
   tableConfig: IUseTableConfigReturnType;

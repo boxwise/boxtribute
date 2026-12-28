@@ -1,6 +1,6 @@
 import { useApolloClient } from "@apollo/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Filters } from "react-table";
+import { ColumnFiltersState } from "@tanstack/react-table";
 import { BOXES_FOR_BOXESVIEW_QUERY } from "../BoxesView";
 import { BoxesSortBy, PAGE_SIZE, getMaxPage } from "../boxesViewUrlState";
 import { FIRST_REQUEST_UI_PAGES, prepareQueryVariables } from "../components/transformers";
@@ -25,7 +25,7 @@ interface IBoxRowsStore {
 
 interface IBoxRowsView {
   baseId: string;
-  filters: Filters<any>;
+  filters: ColumnFiltersState;
   search: string;
   sortBy: BoxesSortBy | undefined;
   descending: boolean;

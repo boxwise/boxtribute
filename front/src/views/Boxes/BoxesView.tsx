@@ -15,7 +15,7 @@ import {
 } from "../../../../graphql/fragments";
 import { BASE_ORG_FIELDS_FRAGMENT, TAG_BASIC_FIELDS_FRAGMENT } from "queries/fragments";
 import { BoxRow } from "./components/types";
-import { DaysCell, StateCell, TagsCellV8, QrCodeCell } from "./components/TableCells";
+import { DaysCell, StateCell, TagsCell, QrCodeCell } from "./components/TableCells";
 import {
   categoriesToFilterOptions,
   genderFilterOptions,
@@ -36,7 +36,7 @@ import {
 import { FaInfoCircle } from "react-icons/fa";
 import { useAtomValue } from "jotai";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
-import { DateCellV8, ProductWithSPCheckmarkCellV8 } from "components/Table/v8/Cells";
+import { DateCell, ProductWithSPCheckmarkCell } from "components/Table/Cells";
 import BoxesTable from "./components/BoxesTable";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
 import { useBoxesViewUrlState } from "./hooks/useBoxesViewUrlState";
@@ -260,7 +260,7 @@ function Boxes() {
         header: "Product",
         accessorKey: "productName",
         id: "product",
-        cell: ProductWithSPCheckmarkCellV8,
+        cell: ProductWithSPCheckmarkCell,
       },
       {
         header: "Product Category",
@@ -313,7 +313,7 @@ function Boxes() {
         header: "Tags",
         accessorKey: "tags",
         id: "tags",
-        cell: TagsCellV8,
+        cell: TagsCell,
         enableSorting: false,
       },
       {
@@ -358,7 +358,7 @@ function Boxes() {
         header: "Last Modified On",
         accessorKey: "lastModified",
         id: "lastModified",
-        cell: DateCellV8,
+        cell: DateCell,
       },
       {
         header: "Last Modified By",

@@ -2,7 +2,7 @@ import { Box } from "@chakra-ui/react";
 import { RiTeamLine } from "react-icons/ri";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { IDropdownOption } from "@boxtribute/shared-components/form/SelectField";
-import { FilteringSortingTable } from "components/Table/v8/Table";
+import { FilteringSortingTable } from "components/Table/Table";
 import MultiSelectActionButton from "./MultiSelectActionButton";
 import { formatDisplayDate } from "./transformers";
 

@@ -1,10 +1,7 @@
 import { useSuspenseQuery } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
 import { Badge, Button } from "@chakra-ui/react";
-import {
-  SelectColumnFilter,
-  includesOneOfMultipleStringsFilterFn,
-} from "components/Table/v8/Filter";
+import { SelectColumnFilter, includesOneOfMultipleStringsFilterFn } from "components/Table/Filter";
 import { useMemo } from "react";
 import { CellContext, ColumnDef } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
@@ -17,7 +14,7 @@ import { useTableConfig } from "hooks/useTableConfig";
 import { useDisableOrDeleteProducts } from "hooks/useDisableOrDeleteProducts";
 import { ProductRow, productsRawToTableDataTransformer, createOptions } from "./transformers";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
-import { DateCellV8, ProductWithSPCheckmarkCellV8 } from "components/Table/v8/Cells";
+import { DateCell, ProductWithSPCheckmarkCell } from "components/Table/Cells";
 import ProductsTable from "./ProductsTable";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
 
@@ -93,7 +90,7 @@ function ProductsContainer() {
         id: "name",
         meta: { Filter: SelectColumnFilter },
         filterFn: includesOneOfMultipleStringsFilterFn,
-        cell: ProductWithSPCheckmarkCellV8,
+        cell: ProductWithSPCheckmarkCell,
         sortingFn: (rowA, rowB, columnId) => {
           const a = (rowA.getValue<string>(columnId) ?? "").toLowerCase();
           const b = (rowB.getValue<string>(columnId) ?? "").toLowerCase();
@@ -196,7 +193,7 @@ function ProductsContainer() {
         header: "Last Modified On",
         accessorKey: "lastModified",
         id: "lastModified",
-        cell: DateCellV8,
+        cell: DateCell,
         enableColumnFilter: false,
         sortingFn: "datetime",
       },
@@ -211,7 +208,7 @@ function ProductsContainer() {
         header: "Created On",
         accessorKey: "created",
         id: "created",
-        cell: DateCellV8,
+        cell: DateCell,
         enableColumnFilter: false,
         sortingFn: "datetime",
       },
