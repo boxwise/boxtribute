@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 
 import { BoxRow } from "./types";
 import { useNotification } from "hooks/useNotification";

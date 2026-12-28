@@ -1,6 +1,6 @@
 import React from "react";
 import { Button } from "@chakra-ui/react";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 
 import { BoxRow } from "./types";
 import { useNotification } from "hooks/useNotification";

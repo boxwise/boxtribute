@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 
 import { BoxRow } from "./types";
 import { FilterBoxInput } from "queries/types";
