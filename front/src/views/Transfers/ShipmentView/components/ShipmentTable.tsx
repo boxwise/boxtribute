@@ -9,63 +9,47 @@ import {
   Tr,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { useMemo } from "react";
-import { Column, useTable } from "react-table";
+import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 
-interface IShipmentTablePros {
-  columns: Array<Column<any>>;
-  data: Array<any>;
+interface IShipmentTablePros<T> {
+  columns: ColumnDef<T, any>[];
+  data: T[];
 }
 
-function ShipmentTable({ columns, data }: IShipmentTablePros) {
-  const tableData = useMemo(() => data, [data]);
-
-  const tableInstance = useTable({
-    columns,
-    data: tableData,
-    initialState: {
-      hiddenColumns: columns
-        .filter((col: any) => col.show === false)
-        .map((col) => col.id || col.accessor) as any,
-    },
-  });
-  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } = tableInstance;
+function ShipmentTable<T>({ columns, data }: IShipmentTablePros<T>) {
+  const table = useReactTable({ columns, data, getCoreRowModel: getCoreRowModel() });
 
   const maxTableWidth = useBreakpointValue({ base: "full", md: "100%" });
 
   return (
     <BoxWrapper overflowX="hidden" overflowY="hidden">
       <TableContainer maxW={maxTableWidth}>
-        <Table {...getTableProps()} variant="simple" size="sm">
+        <Table variant="simple" size="sm">
           <Thead>
-            {headerGroups.map((headerGroup, idx) => (
-              <Tr {...headerGroup.getHeaderGroupProps()} key={idx}>
-                {headerGroup.headers.map((column, idx) => (
-                  <Th {...column.getHeaderProps()} key={idx}>
-                    {column.render("Header")}
+            {table.getHeaderGroups().map((headerGroup) => (
+              <Tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <Th key={header.id} colSpan={header.colSpan}>
+                    {flexRender(header.column.columnDef.header, header.getContext())}
                   </Th>
                 ))}
               </Tr>
             ))}
           </Thead>
-          <Tbody {...getTableBodyProps()}>
-            {rows.map((row, idx) => {
-              prepareRow(row);
-              return (
-                <Tr {...row.getRowProps()} key={idx}>
-                  {row.cells.map((cell, idx) => (
-                    <Td
-                      data-testid={cell.column.id}
-                      {...cell.getCellProps()}
-                      key={idx}
-                      style={{ whiteSpace: "pre-wrap", wordWrap: "break-word", fontSize: "xs" }}
-                    >
-                      {cell.render("Cell")}
-                    </Td>
-                  ))}
-                </Tr>
-              );
-            })}
+          <Tbody>
+            {table.getRowModel().rows.map((row) => (
+              <Tr key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <Td
+                    data-testid={cell.column.id}
+                    key={cell.id}
+                    style={{ whiteSpace: "pre-wrap", wordWrap: "break-word", fontSize: "xs" }}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </Td>
+                ))}
+              </Tr>
+            ))}
           </Tbody>
         </Table>
       </TableContainer>
