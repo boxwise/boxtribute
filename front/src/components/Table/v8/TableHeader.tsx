@@ -1,15 +1,19 @@
 import { TriangleDownIcon, TriangleUpIcon } from "@chakra-ui/icons";
 import { Thead, Tr, Th, chakra, HStack } from "@chakra-ui/react";
-import { flexRender, Table } from "@tanstack/react-table";
+import { flexRender, Column, Table } from "@tanstack/react-table";
 
 interface IFilteringSortingTableHeaderProps {
   table: Table<any>;
   hideColumnFilters?: boolean;
+  /** Replaces the sort handling of react-table if the sort state is controlled externally (e.g.
+   * by URL search params). Only called for sortable columns. */
+  onSortColumn?: (column: Column<any, unknown>) => void;
 }
 
 export function FilteringSortingTableHeader({
   table,
   hideColumnFilters = false,
+  onSortColumn,
 }: IFilteringSortingTableHeaderProps) {
   return (
     <Thead position="sticky" top={0} background="gray.100" zIndex={2}>
@@ -19,6 +23,12 @@ export function FilteringSortingTableHeader({
             const { column } = header;
             const sorted = column.getIsSorted();
             const Filter = column.columnDef.meta?.Filter;
+            const handleSort = column.getCanSort()
+              ? (event: unknown) => {
+                  if (onSortColumn) onSortColumn(column);
+                  else column.getToggleSortingHandler()?.(event);
+                }
+              : undefined;
             return (
               <Th
                 key={header.id}
@@ -34,10 +44,9 @@ export function FilteringSortingTableHeader({
                     <div
                       role={column.getCanSort() ? "button" : undefined}
                       tabIndex={column.getCanSort() ? 0 : undefined}
-                      onClick={column.getToggleSortingHandler()}
+                      onClick={handleSort}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ")
-                          column.getToggleSortingHandler()?.(e);
+                        if (e.key === "Enter" || e.key === " ") handleSort?.(e);
                       }}
                       title={column.getCanSort() ? "Toggle SortBy" : undefined}
                       style={column.getCanSort() ? { cursor: "pointer" } : undefined}

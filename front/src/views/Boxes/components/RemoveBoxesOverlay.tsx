@@ -1,6 +1,6 @@
 import { VStack, chakra } from "@chakra-ui/react";
 import { AreYouSureDialog } from "components/AreYouSure";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { BoxRow } from "./types";
 import { FaTrashAlt } from "react-icons/fa";
 
