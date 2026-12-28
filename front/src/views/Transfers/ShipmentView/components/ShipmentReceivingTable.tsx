@@ -55,7 +55,6 @@ function ShipmentReceivingTable({
     data: tableData,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
   });
 

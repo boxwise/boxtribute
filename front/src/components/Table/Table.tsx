@@ -33,7 +33,6 @@ export function FilteringSortingTable<T>({
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState,
   });

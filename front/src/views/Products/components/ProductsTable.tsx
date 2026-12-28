@@ -76,7 +76,6 @@ function ProductsTable({
     getSortedRowModel: getSortedRowModel(),
     globalFilterFn,
     getColumnCanGlobalFilter: isGloballySearchable,
-    // v7 sorted ascending first on every column
     defaultColumn: { sortDescFirst: false, sortUndefined: false },
     initialState: {
       sorting: getInitialSorting(tableConfig),
