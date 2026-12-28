@@ -24,9 +24,10 @@ export function FilteringSortingTableHeader({
             const sorted = column.getIsSorted();
             const Filter = column.columnDef.meta?.Filter;
             const handleSort = column.getCanSort()
-              ? onSortColumn
-                ? () => onSortColumn(column)
-                : column.getToggleSortingHandler()
+              ? (event: unknown) => {
+                  if (onSortColumn) onSortColumn(column);
+                  else column.getToggleSortingHandler()?.(event);
+                }
               : undefined;
             return (
               <Th
