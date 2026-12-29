@@ -6,7 +6,6 @@ import { Select, chakraComponents } from "chakra-react-select";
 import { colorIsBright } from "../../../utils/helpers";
 import { ITagFilterValue } from "../../state/filter";
 import i18next from "../../../utils/i18n";
-import { useTranslation } from "react-i18next";
 
 interface ITabbedTagDropdownProps {
   availableTags: ITagFilterValue[];
@@ -123,7 +122,6 @@ export default function TabbedTagDropdown({
   onClearAll,
   placeholder = i18next.t("filterByTags", "Filter by tags"),
 }: ITabbedTagDropdownProps) {
-  const { t } = useTranslation();
   // Ref to track the currently active tab (0 = Include, 1 = Exclude).
   // Using a ref instead of state avoids re-rendering the Select on tab change.
   const tabIndexRef = useRef<number>(0);
