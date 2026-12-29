@@ -217,9 +217,7 @@ export default function TabbedTagDropdown({
           return {
             ...provided,
             background: isIncluded ? tagData.color : "transparent",
-            border: isIncluded
-              ? t("none", "none")
-              : t("2pxSolidColor", "2px solid {{color}}", { color: tagData.color }),
+            border: isIncluded ? "none" : `2px solid ${tagData.color}`,
             borderRadius: "full",
             paddingLeft: "6px",
             paddingRight: "6px",

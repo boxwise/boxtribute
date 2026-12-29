@@ -1,6 +1,4 @@
 {
-  "2pxSolidColor": "2px solid {{color}}",
-  "4pxSolidBlue500": "4px solid blue.500",
   "aBeneficiaryWasSuccessfullyDoneText": "A beneficiary was successfully {{doneText}}",
   "aBoxMustBeInTheInstockStateToBeAssigned": "A box must be in the InStock state to be assigned to a shipment.",
   "aBoxWithThisLabelNumberDoesntExist": "A box with this label number doesn't exist!",
