@@ -12,18 +12,16 @@ import {
   Box,
   useDisclosure,
 } from "@chakra-ui/react";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import {
   Column,
-  useTable,
-  useFilters,
-  useSortBy,
-  useRowSelect,
-  usePagination,
-  CellProps,
-  Filters,
-  HeaderGroup,
-  TableState,
-} from "react-table";
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  RowSelectionState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
 import { FilteringSortingTableHeader } from "components/Table/TableHeader";
 import { IUseTableConfigReturnType } from "hooks/useTableConfig";
 import IndeterminateCheckbox from "./Checkbox";
@@ -60,7 +58,7 @@ interface IBoxesTableProps {
   urlState: ReturnType<typeof useBoxesViewUrlState>;
   tableConfig: IUseTableConfigReturnType;
   actionOptionsData: ActionOptionsForBoxesViewQuery;
-  columns: Column<BoxRow>[];
+  columns: ColumnDef<BoxRow, any>[];
   locationOptions: IFilterValue[];
   tagOptions: IFilterValue[];
   shipmentOptions: IDropdownOption[];
@@ -119,15 +117,9 @@ function BoxesTable({
     () => (sortBy ? [{ id: SORT_BY_TO_COLUMN_ID[sortBy], desc: descending }] : []),
     [sortBy, descending],
   );
-  const useControlledState = useCallback(
-    (state: TableState<BoxRow>): TableState<BoxRow> => ({
-      ...state,
-      filters,
-      sortBy: controlledSortBy,
-      pageIndex: currentPage - 1,
-      pageSize: PAGE_SIZE,
-    }),
-    [filters, controlledSortBy, currentPage],
+  const pagination = useMemo(
+    () => ({ pageIndex: currentPage - 1, pageSize: PAGE_SIZE }),
+    [currentPage],
   );
 
   // Select-all: all boxes matching the filters of the view are selected, including the ones that
@@ -136,66 +128,72 @@ function BoxesTable({
   const isSelectAllRef = useRef(isSelectAll);
   isSelectAllRef.current = isSelectAll;
 
-  const {
-    headerGroups,
-    prepareRow,
-    allColumns,
-    state: { hiddenColumns },
-    page,
-    selectedFlatRows,
-    toggleAllRowsSelected,
-    dispatch,
-  } = useTable<BoxRow>(
-    {
-      columns,
-      data: tableData,
-      getRowId: (row) => row.labelIdentifier,
-      initialState: {
-        hiddenColumns: tableConfig.getHiddenColumns(),
-      },
-      manualPagination: true,
-      manualFilters: true,
-      manualSortBy: true,
-      disableMultiSort: true,
-      autoResetPage: false,
-      autoResetFilters: false,
-      autoResetSortBy: false,
-      autoResetSelectedRows: false,
-      pageCount: maxPage,
-      useControlledState,
-    },
-    useFilters,
-    useSortBy,
-    usePagination,
-    useRowSelect,
-    (hooks) => {
-      hooks.visibleColumns.push((col) => [
-        {
-          id: "selection",
-          Header: ({ getToggleAllPageRowsSelectedProps }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...getToggleAllPageRowsSelectedProps()}
-              disabled={isSelectAllRef.current}
-            />
-          ),
-          Cell: ({ row }: CellProps<any, any>) => (
-            <IndeterminateCheckbox
-              {...row.getToggleRowSelectedProps()}
-              disabled={isSelectAllRef.current}
-            />
-          ),
-        },
-        ...col,
-      ]);
-    },
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  // Only the hidden columns are persisted in the table config
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
+    Object.fromEntries((tableConfig.getHiddenColumns() ?? []).map((id) => [id, false])),
   );
+
+  const columnsWithSelection = useMemo<ColumnDef<BoxRow, any>[]>(
+    () => [
+      {
+        id: "selection",
+        enableSorting: false,
+        header: ({ table }) => (
+          <IndeterminateCheckbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onChange={table.getToggleAllPageRowsSelectedHandler()}
+            title={t("toggleAllCurrentPageRowsSelected", "Toggle All Current Page Rows Selected")}
+            disabled={isSelectAllRef.current}
+          />
+        ),
+        cell: ({ row }) => (
+          <IndeterminateCheckbox
+            checked={row.getIsSelected()}
+            onChange={row.getToggleSelectedHandler()}
+            title={t("toggleRowSelected", "Toggle Row Selected")}
+            disabled={isSelectAllRef.current}
+          />
+        ),
+      },
+      ...columns,
+    ],
+    [columns, t],
+  );
+
+  const table = useReactTable<BoxRow>({
+    columns: columnsWithSelection,
+    data: tableData,
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.labelIdentifier,
+    state: {
+      columnFilters: filters,
+      sorting: controlledSortBy,
+      pagination,
+      rowSelection,
+      columnVisibility,
+    },
+    onRowSelectionChange: setRowSelection,
+    onColumnVisibilityChange: setColumnVisibility,
+    manualPagination: true,
+    manualFiltering: true,
+    manualSorting: true,
+    enableMultiSort: false,
+    autoResetPageIndex: false,
+    pageCount: maxPage,
+    // sorting is cycled by the URL state (see getNextSort), which starts with ascending
+    defaultColumn: { sortDescFirst: false, sortUndefined: false },
+  });
+  const selectedFlatRows = table.getSelectedRowModel().flatRows;
+  const toggleAllRowsSelected = table.toggleAllRowsSelected;
   const totalNumberOfBoxes = totals?.totalNumberOfBoxes ?? 0;
   const selectedCount = isSelectAll ? totalNumberOfBoxes : selectedFlatRows.length;
   const weightUnit = "kg";
   const currency = actionOptionsData.base?.monetaryCurrencyCode ?? null;
 
   // toggleAllRowsSelected(false) only deselects the rows that are currently loaded
-  const resetSelectedRows = useCallback(() => dispatch({ type: "resetSelectedRows" }), [dispatch]);
+  const resetSelectedRows = useCallback(() => setRowSelection({}), []);
 
   const resetSelection = useCallback(() => {
     setIsSelectAll(false);
@@ -254,7 +252,13 @@ function BoxesTable({
     }
   }, [isSelectAll, tableData, toggleAllRowsSelected]);
 
-  // Only the hidden columns are persisted in the table config
+  const hiddenColumns = useMemo(
+    () =>
+      Object.entries(columnVisibility)
+        .filter(([, isVisible]) => !isVisible)
+        .map(([columnId]) => columnId),
+    [columnVisibility],
+  );
   useEffect(() => {
     if (hiddenColumns !== tableConfig.getHiddenColumns()) {
       tableConfig.setHiddenColumns(hiddenColumns);
@@ -271,7 +275,7 @@ function BoxesTable({
   const filterDisclosure = useDisclosure();
 
   const handleApplyFilters = useCallback(
-    (newFilters: Filters<any>) => {
+    (newFilters: ColumnFiltersState) => {
       setFilters(newFilters);
     },
     [setFilters],
@@ -316,7 +320,7 @@ function BoxesTable({
   );
 
   const handleSortColumn = useCallback(
-    (column: HeaderGroup<any>) => {
+    (column: Column<any, unknown>) => {
       const clicked = COLUMN_ID_TO_SORT_BY[column.id];
       if (clicked) {
         setSort(getNextSort({ sortBy, descending }, clicked));
@@ -325,7 +329,7 @@ function BoxesTable({
     [setSort, sortBy, descending],
   );
 
-  const columnCount = columns.length + 1;
+  const columnCount = table.getVisibleLeafColumns().length;
   const isRowLoading = actionsAreLoading || isRefetching;
 
   return (
@@ -352,9 +356,9 @@ function BoxesTable({
         <Spacer />
         <HStack spacing={2} mb={2}>
           <ColumnSelector
-            availableColumns={allColumns.filter(
-              (column) => column.id !== "selection" && column.id !== "shipmentId",
-            )}
+            availableColumns={table
+              .getAllLeafColumns()
+              .filter((column) => column.id !== "selection" && column.id !== "shipmentId")}
           />
           <GlobalFilter
             globalFilter={search}
@@ -456,7 +460,7 @@ function BoxesTable({
       />
       <Table key="boxes-table">
         <FilteringSortingTableHeader
-          headerGroups={headerGroups}
+          table={table}
           hideColumnFilters={true}
           onSortColumn={handleSortColumn}
         />
@@ -464,9 +468,8 @@ function BoxesTable({
           {isLoading && <SkeletonRows columnCount={columnCount} />}
 
           {!isLoading &&
-            page.map((row) => {
-              prepareRow(row);
-              if (row.isSelected && isRowLoading) {
+            table.getRowModel().rows.map((row) => {
+              if (row.getIsSelected() && isRowLoading) {
                 return (
                   <Tr key={row.original.labelIdentifier}>
                     <Td colSpan={columnCount}>
@@ -479,13 +482,12 @@ function BoxesTable({
               return (
                 <Tr
                   cursor="pointer"
-                  {...row.getRowProps()}
                   onClick={() => onBoxRowClick(row.original.labelIdentifier)}
                   key={row.original.labelIdentifier}
                 >
-                  {row.cells.map((cell) => (
-                    <Td key={`${row.original.labelIdentifier}-${cell.column.id}`}>
-                      {cell.render("Cell")}
+                  {row.getVisibleCells().map((cell) => (
+                    <Td key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </Td>
                   ))}
                 </Tr>

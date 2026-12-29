@@ -1,4 +1,3 @@
-import "regenerator-runtime/runtime";
 import { ReactElement, Suspense, useEffect, useMemo } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";

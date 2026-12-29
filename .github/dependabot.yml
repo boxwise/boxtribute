@@ -48,23 +48,6 @@ updates:
       # https://github.com/boxwise/boxtribute/pull/2561
       # v0.5 requires eslint flat config
       - dependency-name: "eslint-plugin-react-refresh"
-      # v17 requires Node 22.22+
-      - dependency-name: "lint-staged"
-        versions: ["17.x"]
-      # v4 requires Node 20.19+ or 22+
-      - dependency-name: "@vitejs/plugin-react-swc"
-        versions: ["4.x"]
-      # https://github.com/boxwise/boxtribute/pull/2659
-      # v4 requires Node 22 or 24+
-      - dependency-name: "vite-plugin-static-copy"
-        versions: ["4.x"]
-      # v7 requires Node >=22
-      - dependency-name: "@testing-library/jest-dom"
-        versions: ["7.x"]
-      # v27 requires Node 20.19+ or 22+
-      - dependency-name: "jsdom"
-        update-types:
-          - "version-update:semver-major"
       # Major SDK upgrade, cf. https://trello.com/c/I4BqskML
       - dependency-name: "@apollo/client"
         versions: ["4.x"]
@@ -86,6 +69,3 @@ updates:
         update-types:
           - "minor"
           - "patch"
-        exclude-patterns:
-          # v4.3 brings new features and should be separately tested
-          - "zod"

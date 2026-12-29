@@ -9,7 +9,7 @@ import {
   Input,
   Text,
 } from "@chakra-ui/react";
-import { Filters } from "react-table";
+import { ColumnFiltersState } from "@tanstack/react-table";
 import { boxStateIds } from "utils/constants";
 import MultiSelectFilter from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
@@ -20,8 +20,8 @@ import { useTranslation } from "react-i18next";
 interface BoxesFilterProps {
   isOpen: boolean;
   onClose: () => void;
-  columnFilters: Filters<any>;
-  onApplyFilters: (filters: Filters<any>) => void;
+  columnFilters: ColumnFiltersState;
+  onApplyFilters: (filters: ColumnFiltersState) => void;
   productOptions: IFilterValue[];
   categoryOptions: IFilterValue[];
   genderOptions: IFilterValue[];
@@ -126,7 +126,7 @@ export function BoxesFilter({
   }, []);
 
   const handleApply = useCallback(() => {
-    const filters: Filters<any> = Object.entries(stagedFilters)
+    const filters: ColumnFiltersState = Object.entries(stagedFilters)
       .filter(([id, value]) => id !== "createdOn" && value.length > 0)
       .map(([id, value]) => ({ id, value }));
 

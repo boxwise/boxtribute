@@ -1,9 +1,6 @@
 import { useSuspenseQuery } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
-import {
-  includesOneOfMultipleStringsFilterFn,
-  SelectColumnFilter,
-} from "components/Table/v8/Filter";
+import { includesOneOfMultipleStringsFilterFn, SelectColumnFilter } from "components/Table/Filter";
 import { useMemo } from "react";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
@@ -14,9 +11,8 @@ import { TAG_BASIC_FIELDS_FRAGMENT } from "queries/fragments";
 import { TagRow, tagsRawToTableDataTransformer } from "./transformers";
 import { Tag, TagLabel } from "@chakra-ui/react";
 import { colorIsBright } from "utils/helpers";
-import { Style } from "victory";
 import { TagsTable } from "./TagsTable";
-import { DateCellV8 } from "components/Table/v8/Cells";
+import { DateCell } from "components/Table/Cells";
 import { useTranslation } from "react-i18next";
 
 export const TAGS_QUERY = graphql(
@@ -98,7 +94,7 @@ export function TagsContainer() {
         id: "name",
         cell: ({ row }) => (
           <Tag
-            bg={Style.toTransformString(row.original.color)}
+            bg={row.original.color}
             color={colorIsBright(row.original.color) ? "black" : "white"}
           >
             <TagLabel>{row.original.name}</TagLabel>
@@ -134,21 +130,21 @@ export function TagsContainer() {
         header: "Created On",
         accessorKey: "createdOn",
         id: "createdOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
       {
         header: t("lastModifiedOn", "Last Modified On"),
         accessorKey: "lastModifiedOn",
         id: "lastModifiedOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
       {
         header: t("lastUsedOn", "Last Used On"),
         accessorKey: "lastUsedOn",
         id: "lastUsedOn",
-        cell: DateCellV8,
+        cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
     ],

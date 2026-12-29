@@ -1,4 +1,5 @@
 from ariadne import ObjectType
+from ariadne.utils import convert_camel_case_to_snake
 
 from ....authz import authorize
 from ....enums import LocationType, TaggableObjectType, TagType
@@ -9,6 +10,46 @@ from ....models.definitions.product import Product
 from ....models.definitions.tag import Tag
 
 base = ObjectType("Base")
+
+BASE_ATTRIBUTE_FIELDS = (
+    "lastModifiedOn",
+    "deletedOn",
+    "freeshopCurrencyName",
+    "groupIdentifier",
+    "adultAge",
+    "daysToKeepInactiveBeneficiaries",
+    "cyclicCreditPerAdult",
+    "cyclicCreditPerChild",
+    "trackingRegisteredBeneficiariesEnabled",
+    "beneficiariesAsVolunteersEnabled",
+    "beneficiaryEmailEnabled",
+    "beneficiaryPhoneEnabled",
+    "beneficiaryCustomTextField1Enabled",
+    "beneficiaryCustomTextField2Enabled",
+    "beneficiaryCustomNumberFieldEnabled",
+    "beneficiaryCustomDateFieldEnabled",
+    "beneficiaryCustomTextField1Name",
+    "beneficiaryCustomTextField2Name",
+    "beneficiaryCustomNumberFieldName",
+    "beneficiaryCustomDateFieldName",
+)
+
+
+def _authorized_attribute_resolver(attribute_name):
+    def resolver(base_obj, _):
+        authorize(permission="base:read", base_id=base_obj.id)
+        return getattr(base_obj, attribute_name)
+
+    return resolver
+
+
+# When resolving shipment source/target bases, users are permitted to view ID, name, and
+# monetaryCurrencyCode for the opposite base but none of the opposite base's settings
+for _field_name in BASE_ATTRIBUTE_FIELDS:
+    base.set_field(
+        _field_name,
+        _authorized_attribute_resolver(convert_camel_case_to_snake(_field_name)),
+    )
 
 
 @base.field("organisation")
@@ -50,6 +91,7 @@ def resolve_base_tags(base_obj, _, resource_type=None):
 
 @base.field("services")
 def resolve_base_services(base_obj, info):
+    authorize(permission="service:read", base_id=base_obj.id)
     return info.context["services_for_base_loader"].load(base_obj.id)
 
 

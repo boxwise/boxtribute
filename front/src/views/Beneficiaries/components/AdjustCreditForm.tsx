@@ -27,8 +27,8 @@ import { useTranslation } from "react-i18next";
 interface IAdjustCreditFormProps {
   title: string;
   currencyName: string;
-  /** Text for a non-editable field, or the families that are listed */
-  families: string | IGiveCreditRecipient[];
+  /** The families that are listed. The families section is hidden if omitted */
+  families?: IGiveCreditRecipient[];
   initialValues: IAdjustCreditFormInput;
   isLoading: boolean;
   /** Draws the box with the outline around the form */
@@ -81,40 +81,38 @@ function AdjustCreditForm({
         }}
         noValidate
       >
-        <FormControl mb={4}>
-          <FormLabel htmlFor="families">{t("families", "Families")}</FormLabel>
-          {typeof families === "string" ? (
-            <Input id="families" {...inputStyle} value={families} isReadOnly />
-          ) : (
-            <Box
-              id="families"
-              role="list"
-              aria-label={t("families", "Families")}
-              {...inputStyle}
-              p={2}
-              maxH="200px"
-              overflowY="auto"
-            >
-              <Wrap>
-                {families.map(({ id, label }) => (
-                  <WrapItem key={id} role="listitem">
-                    <Tag borderRadius="full" colorScheme="blue">
-                      <TagLabel>{label}</TagLabel>
-                    </Tag>
-                  </WrapItem>
-                ))}
-              </Wrap>
-            </Box>
-          )}
-        </FormControl>
-        <Divider borderColor="black" mb={4} />
+        {families && (
+          <>
+            <FormControl mb={4}>
+              <FormLabel htmlFor="families">{t("families", "Families")}</FormLabel>
+              <Box
+                id="families"
+                role="list"
+                aria-label={t("families", "Families")}
+                {...inputStyle}
+                p={2}
+                maxH="200px"
+                overflowY="auto"
+              >
+                <Wrap>
+                  {families.map(({ id, label }) => (
+                    <WrapItem key={id} role="listitem">
+                      <Tag borderRadius="full" colorScheme="blue">
+                        <TagLabel>{label}</TagLabel>
+                      </Tag>
+                    </WrapItem>
+                  ))}
+                </Wrap>
+              </Box>
+            </FormControl>
+            <Divider borderColor="black" mb={4} />
+          </>
+        )}
         <Box mb={4}>
           <NumberField
             id="creditPerFamily"
             fieldId="creditPerFamily"
-            fieldLabel={t("giveCurrencyNamePerFamily", "Give {{currencyName}} per family", {
-              currencyName,
-            })}
+            fieldLabel={t("currencyNamePerFamily", "{{currencyName}} per family", { currencyName })}
             errors={errors}
             control={control}
           />
@@ -129,9 +127,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerAdult"
             fieldId="creditPerAdult"
-            fieldLabel={t("giveCurrencyNamePerAdult", "Give {{currencyName}} per adult", {
-              currencyName,
-            })}
+            fieldLabel={t("currencyNamePerAdult", "{{currencyName}} per adult", { currencyName })}
             errors={errors}
             control={control}
           />
@@ -140,9 +136,7 @@ function AdjustCreditForm({
           <NumberField
             id="creditPerChild"
             fieldId="creditPerChild"
-            fieldLabel={t("giveCurrencyNamePerChild", "Give {{currencyName}} per child", {
-              currencyName,
-            })}
+            fieldLabel={t("currencyNamePerChild", "{{currencyName}} per child", { currencyName })}
             errors={errors}
             control={control}
           />

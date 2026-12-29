@@ -7,7 +7,7 @@ import {
   shipmentToDropdownOptionTransformer,
   tagToDropdownOptionsTransformer,
 } from "utils/transformers";
-import { Column } from "react-table";
+import { ColumnDef } from "@tanstack/react-table";
 import { useTableConfig } from "hooks/useTableConfig";
 import {
   PRODUCT_BASIC_FIELDS_FRAGMENT,
@@ -244,87 +244,87 @@ function Boxes() {
     },
   });
 
-  const availableColumns: Column<BoxRow>[] = useMemo(
+  const availableColumns: ColumnDef<BoxRow, any>[] = useMemo(
     () => [
       {
-        Header: "QR label",
-        accessor: "hasQrCode",
+        header: "QR label",
+        accessorKey: "hasQrCode",
         id: "qrLabel",
-        Cell: QrCodeCell,
-        disableSortBy: true,
+        cell: QrCodeCell,
+        enableSorting: false,
       },
       {
-        Header: "Box #",
-        accessor: "labelIdentifier",
+        header: "Box #",
+        accessorKey: "labelIdentifier",
         id: "labelIdentifier",
       },
       {
-        Header: "Product",
-        accessor: "productName",
+        header: "Product",
+        accessorKey: "productName",
         id: "product",
-        Cell: ProductWithSPCheckmarkCell,
+        cell: ProductWithSPCheckmarkCell,
       },
       {
-        Header: "Product Category",
-        accessor: "productCategoryName",
+        header: "Product Category",
+        accessorKey: "productCategoryName",
         id: "productCategory",
       },
       {
-        Header: "Gender",
-        accessor: "productGender",
+        header: "Gender",
+        accessorKey: "productGender",
         id: "gender",
       },
       {
-        Header: "Size",
-        accessor: "sizeName",
+        header: "Size",
+        accessorKey: "sizeName",
         id: "size",
       },
       {
-        Header: "Items",
-        accessor: "numberOfItems",
+        header: "Items",
+        accessorKey: "numberOfItems",
         id: "numberOfItems",
       },
-      ...((showWeightAndValue
+      ...(showWeightAndValue
         ? [
             {
-              Header: "Weight",
-              accessor: "weight",
+              header: "Weight",
+              accessorKey: "weight",
               id: "weight",
-              Cell: ({ value, row }) => formatWeight(value, row.original.weightUnitSymbol),
+              cell: ({ getValue, row }) => formatWeight(getValue(), row.original.weightUnitSymbol),
             },
             {
-              Header: "Value",
-              accessor: "monetaryValue",
+              header: "Value",
+              accessorKey: "monetaryValue",
               id: "monetaryValue",
-              Cell: ({ value, row }) => formatMonetaryValue(value, row.original.currency),
+              cell: ({ getValue, row }) => formatMonetaryValue(getValue(), row.original.currency),
             },
           ]
-        : []) as Column<BoxRow>[]),
+        : []),
       {
-        Header: "Status",
-        accessor: "state",
+        header: "Status",
+        accessorKey: "state",
         id: "state",
-        Cell: StateCell,
+        cell: StateCell,
       },
       {
-        Header: "Location",
-        accessor: "locationName",
+        header: "Location",
+        accessorKey: "locationName",
         id: "location",
       },
       {
-        Header: "Tags",
-        accessor: "tags",
+        header: "Tags",
+        accessorKey: "tags",
         id: "tags",
-        Cell: TagsCell,
-        disableSortBy: true,
+        cell: TagsCell,
+        enableSorting: false,
       },
       {
-        Header: "Comments",
-        accessor: "comment",
+        header: "Comments",
+        accessorKey: "comment",
         id: "comment",
       },
       {
-        Header: (
+        header: () => (
           <Popover
             isOpen={isPopoverOpen}
             onOpen={setIsPopoverOpen.on}
@@ -354,33 +354,33 @@ function Boxes() {
             </PopoverContent>
           </Popover>
         ),
-        accessor: "age",
+        accessorKey: "age",
         id: "age",
-        Cell: DaysCell,
+        cell: DaysCell,
       },
       {
-        Header: t("lastModifiedOn", "Last Modified On"),
-        accessor: "lastModified",
+        header: t("lastModifiedOn", "Last Modified On"),
+        accessorKey: "lastModified",
         id: "lastModified",
-        Cell: DateCell,
+        cell: DateCell,
       },
       {
-        Header: t("lastModifiedBy", "Last Modified By"),
-        accessor: "lastModifiedBy",
+        header: t("lastModifiedBy", "Last Modified By"),
+        accessorKey: "lastModifiedBy",
         id: "lastModifiedBy",
-        disableSortBy: true,
+        enableSorting: false,
       },
       {
-        Header: "Created By",
-        accessor: "createdBy",
+        header: "Created By",
+        accessorKey: "createdBy",
         id: "createdBy",
-        disableSortBy: true,
+        enableSorting: false,
       },
       {
-        Header: "Shipment ID",
-        accessor: "shipmentId",
+        header: "Shipment ID",
+        accessorKey: "shipmentId",
         id: "shipmentId",
-        disableSortBy: true,
+        enableSorting: false,
       },
     ],
     [isPopoverOpen, setIsPopoverOpen.off, setIsPopoverOpen.on, showWeightAndValue, t],

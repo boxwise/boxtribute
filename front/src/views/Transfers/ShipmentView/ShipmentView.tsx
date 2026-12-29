@@ -34,7 +34,7 @@ import ShipmentActionButtons from "./components/ShipmentActionButtons";
 import ShipmentReceivingContent from "./components/ShipmentReceivingContent";
 import ShipmentReceivingCard from "./components/ShipmentReceivingCard";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";
-import { availableBasesAtom } from "stores/globalPreferenceStore";
+import { availableBasesAtom, selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { User } from "../../../../../graphql/types";
 import { ShipmentDetail, ShipmentDetailWithAutomatchProduct, ShipmentState } from "queries/types";
 import { MOVED_BOXES_QUERY } from "@boxtribute/shared-components/statviz/queries/queries";
@@ -159,6 +159,7 @@ function ShipmentView() {
   const { triggerError } = useErrorHandling();
   const { createToast } = useNotification();
   const availableBases = useAtomValue(availableBasesAtom);
+  const selectedBaseId = useAtomValue(selectedBaseIdAtom);
 
   const {
     isOpen: isShipmentOverlayOpen,
@@ -649,10 +650,18 @@ function ShipmentView() {
     .orderBy((entry) => new Date(entry.date), "desc")
     .value();
 
-  const isSender =
-    availableBases && data?.shipment && data?.shipment?.sourceBase?.id
-      ? availableBases.some((b) => b.id === data.shipment?.sourceBase.id)
-      : undefined;
+  // The currently selected base decides the side of the shipment. Fall back to all available bases
+  // (e.g. for users who have access to bases of multiple organisations).
+  let isSender: boolean | undefined;
+  if (availableBases && data?.shipment && data?.shipment?.sourceBase?.id) {
+    if (data.shipment.targetBase?.id === selectedBaseId) {
+      isSender = false;
+    } else if (data.shipment.sourceBase.id === selectedBaseId) {
+      isSender = true;
+    } else {
+      isSender = availableBases.some((b) => b.id === data.shipment?.sourceBase.id);
+    }
+  }
 
   let shipmentTitle = <Heading>{t("viewShipment", "View Shipment")}</Heading>;
   let shipmentTab;

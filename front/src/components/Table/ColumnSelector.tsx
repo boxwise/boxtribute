@@ -10,23 +10,19 @@ import {
   PopoverTrigger as OrigPopoverTrigger,
   Button,
 } from "@chakra-ui/react";
-import { ColumnInstance } from "react-table";
+import { Column } from "@tanstack/react-table";
 import { RiLayoutColumnFill } from "react-icons/ri";
 import { useTranslation } from "react-i18next";
 
 const PopoverTrigger: React.FC<{ children: React.ReactNode }> = OrigPopoverTrigger;
 
-interface IColumnSelectorProps<D extends object = Record<string, unknown>> {
-  availableColumns: ColumnInstance<D>[];
+interface IColumnSelectorProps {
+  availableColumns: Column<any, any>[];
 }
 
-function ColumnSelector<D extends object = Record<string, unknown>>({
-  availableColumns,
-}: IColumnSelectorProps<D>) {
+function ColumnSelector({ availableColumns }: IColumnSelectorProps) {
   const { t } = useTranslation();
-  const selectedColumnsCount = availableColumns.filter(
-    (column) => column.getToggleHiddenProps().checked,
-  ).length;
+  const selectedColumnsCount = availableColumns.filter((column) => column.getIsVisible()).length;
 
   return (
     <Popover>
@@ -51,10 +47,10 @@ function ColumnSelector<D extends object = Record<string, unknown>>({
                 colorScheme="gray"
                 borderColor="gray.200"
                 key={`ColumnSelector-${column.id}`}
-                defaultChecked={column.getToggleHiddenProps().checked}
-                {...column.getToggleHiddenProps()}
+                isChecked={column.getIsVisible()}
+                onChange={column.getToggleVisibilityHandler()}
               >
-                {column.render("Header")}
+                {typeof column.columnDef.header === "string" ? column.columnDef.header : column.id}
               </Checkbox>
             ))}
           </Flex>

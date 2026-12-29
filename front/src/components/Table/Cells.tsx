@@ -1,4 +1,4 @@
-import { CellProps } from "react-table";
+import { CellContext } from "@tanstack/react-table";
 import { isDate } from "date-fns";
 import {
   Box,
@@ -12,8 +12,8 @@ import {
 import { BsFillCheckCircleFill } from "react-icons/bs";
 import { useTranslation } from "react-i18next";
 
-export function DateCell({ value }: CellProps<any>) {
-  return <DateText value={value} />;
+export function DateCell({ getValue }: CellContext<any, any>) {
+  return <DateText value={getValue()} />;
 }
 
 export function formatDateText(value: unknown): string {
@@ -32,12 +32,27 @@ export function DateText({ value }: { value: unknown }) {
   return <chakra.span>{formatDateText(value)}</chakra.span>;
 }
 
-export function ProductWithSPCheckmarkCell({ value, row }: CellProps<any>) {
+export function ProductWithSPCheckmarkCell({ getValue, row }: CellContext<any, any>) {
+  return (
+    <ProductNameWithSPCheckmark
+      name={getValue()}
+      isPartOfStandard={Boolean(row.original.isStandard || row.original.containsStandardProduct)}
+    />
+  );
+}
+
+export function ProductNameWithSPCheckmark({
+  name,
+  isPartOfStandard,
+}: {
+  name: string;
+  isPartOfStandard: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <chakra.span display="flex" gap={2}>
-      {value?.name || value}{" "}
-      {(row.original.isStandard || row.original.containsStandardProduct) && (
+      {name}{" "}
+      {isPartOfStandard && (
         <Popover closeOnEsc closeOnBlur isLazy>
           <PopoverTrigger>
             <Box onClick={(e) => e.stopPropagation()}>

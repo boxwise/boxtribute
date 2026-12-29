@@ -67,7 +67,6 @@ function GiveCreditView() {
           currencyName,
         })}
         currencyName={currencyName}
-        families={t("allFamilies", "All families")}
         initialValues={{
           creditPerFamily: 0,
           treatBeneficiaryWithoutDobAsAdult: false,

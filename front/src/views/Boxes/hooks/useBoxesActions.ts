@@ -3,7 +3,7 @@ import { useNotification } from "hooks/useNotification";
 import { useAtomValue } from "jotai";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { BoxRow } from "../components/types";
 import { IDeleteBoxResultKind, useDeleteBoxes } from "hooks/useDeleteBoxes";

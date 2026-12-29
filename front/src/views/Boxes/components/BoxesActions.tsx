@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import { SelectButton } from "./ActionButtons";
 import { FaDollyFlatbed } from "react-icons/fa";
 import RemoveBoxesButton from "./RemoveBoxesButton";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { BoxRow } from "./types";
 import ExportToCsvButton from "./ExportToCsvButton";
 import MakeLabelsButton from "./MakeLabelsButton";

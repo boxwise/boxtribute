@@ -5,6 +5,7 @@ interface IProps {
   indeterminate?: boolean;
   checked?: boolean;
   name?: string;
+  title?: string;
   disabled?: boolean;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
 }

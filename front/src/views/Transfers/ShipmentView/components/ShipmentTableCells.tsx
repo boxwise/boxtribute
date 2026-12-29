@@ -1,13 +1,26 @@
 import { Box, Button, HStack, Input, Text, VStack } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { AiFillMinusCircle } from "react-icons/ai";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
 import { currencySymbol } from "utils/currencySymbol";
+import { ShipmentState } from "queries/types";
 import { useTranslation } from "react-i18next";
 
+export interface IShipmentBoxRow {
+  id: string | undefined;
+  labelIdentifier: string;
+  shipmentState: ShipmentState | undefined;
+  isLost: boolean;
+  product: string;
+  items: number;
+  weight: number | null;
+  monetaryValue: number | null;
+  weightUnit: string | null;
+}
+
 interface IRemoveBoxCellProps {
-  row: Row<any>;
+  row: Row<IShipmentBoxRow>;
   onRemoveIconClick: (id: string) => void;
   isLoadingMutation: boolean | undefined;
 }
@@ -34,7 +47,7 @@ function isValidNonNegativeFloat(value: string): boolean {
 }
 
 interface IWeightCellProps {
-  row: Row<any>;
+  row: Row<IShipmentBoxRow>;
   onSave: (labelIdentifier: string, weight: number) => void;
   canEdit: boolean;
 }
@@ -136,7 +149,7 @@ export function WeightCell({ row, onSave, canEdit }: IWeightCellProps) {
 }
 
 interface IMonetaryValueCellProps {
-  row: Row<any>;
+  row: Row<IShipmentBoxRow>;
   onSave: (labelIdentifier: string, monetaryValue: number) => void;
   canEdit: boolean;
   currency: string | null;

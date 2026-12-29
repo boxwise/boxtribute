@@ -1,5 +1,6 @@
 import { Box, Button, Text, useDisclosure } from "@chakra-ui/react";
-import SortableTable, { ISortableColumn } from "./SortableTable";
+import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import { FilteringSortingTable } from "components/Table/Table";
 import GiveCreditModal from "./GiveCreditModal";
 import { IGiveCreditRecipient } from "./adjustCreditFormUtils";
 import { formatDisplayDate } from "./transformers";
@@ -14,6 +15,8 @@ export interface ITransaction {
   createdBy?: { name?: string | null } | null;
   product?: { name: string; gender?: string | null } | null;
 }
+
+const columnHelper = createColumnHelper<ITransaction>();
 
 interface IBalanceTabProps {
   baseId: string;
@@ -39,32 +42,28 @@ function BalanceTab({
   const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const columns: ISortableColumn<ITransaction>[] = [
-    {
+  const columns: ColumnDef<ITransaction, any>[] = [
+    columnHelper.accessor((transaction) => transaction.value, {
       id: "tokens",
       header: t("currencyNameGiven", "{{currencyName}} Given", { currencyName }),
-      render: (transaction) => transaction.value,
-      sortValue: (transaction) => transaction.value,
-      isNumeric: true,
-    },
-    {
+      cell: ({ row }) => row.original.value,
+      meta: { isNumeric: true },
+    }),
+    columnHelper.accessor((transaction) => transaction.description, {
       id: "description",
       header: "Note",
-      render: (transaction) => transaction.description,
-      sortValue: (transaction) => transaction.description,
-    },
-    {
+      cell: ({ row }) => row.original.description,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdBy?.name, {
       id: "createdBy",
       header: "Given by",
-      render: (transaction) => transaction.createdBy?.name,
-      sortValue: (transaction) => transaction.createdBy?.name,
-    },
-    {
+      cell: ({ row }) => row.original.createdBy?.name,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdOn, {
       id: "createdOn",
       header: "Date",
-      render: (transaction) => formatDisplayDate(transaction.createdOn),
-      sortValue: (transaction) => transaction.createdOn,
-    },
+      cell: ({ row }) => formatDisplayDate(row.original.createdOn),
+    }),
   ];
 
   return (
@@ -87,12 +86,11 @@ function BalanceTab({
         </Text>{" "}
         {currencyName}.
       </Text>
-      <SortableTable
+      <FilteringSortingTable
         testId="balance-table"
         columns={columns}
-        rows={transactions}
-        getRowId={(transaction) => transaction.id}
-        defaultSort={{ columnId: "createdOn", descending: true }}
+        tableData={transactions}
+        initialState={{ sorting: [{ id: "createdOn", desc: true }] }}
       />
     </Box>
   );

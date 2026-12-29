@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useApolloClient } from "@apollo/client";
-import { Row } from "react-table";
+import { Row } from "@tanstack/react-table";
 import { graphql } from "../../../../../graphql/graphql";
 import { useNotification } from "hooks/useNotification";
 import { PAGE_SIZE } from "views/Boxes/boxesViewUrlState";

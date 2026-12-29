@@ -1,5 +1,6 @@
 import { Box, Button } from "@chakra-ui/react";
-import SortableTable, { ISortableColumn } from "./SortableTable";
+import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import { FilteringSortingTable } from "components/Table/Table";
 import { ITransaction } from "./BalanceTab";
 import { formatDisplayDate } from "./transformers";
 import { useTranslation } from "react-i18next";
@@ -20,47 +21,43 @@ const productName = (transaction: ITransaction) =>
       }`
     : "";
 
+const columnHelper = createColumnHelper<ITransaction>();
+
 function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabProps) {
   const { t } = useTranslation();
-  const columns: ISortableColumn<ITransaction>[] = [
-    {
+  const columns: ColumnDef<ITransaction, any>[] = [
+    columnHelper.accessor(productName, {
       id: "product",
       header: "Product",
-      render: productName,
-      sortValue: productName,
-    },
-    {
+      cell: ({ row }) => productName(row.original),
+    }),
+    columnHelper.accessor((transaction) => transaction.amount, {
       id: "count",
       header: "Amount",
-      render: (transaction) => transaction.amount,
-      sortValue: (transaction) => transaction.amount,
-      isNumeric: true,
-    },
-    {
+      cell: ({ row }) => row.original.amount,
+      meta: { isNumeric: true },
+    }),
+    columnHelper.accessor((transaction) => Math.abs(transaction.value ?? 0), {
       id: "tokens",
       header: t("currencyNameSpent", "{{currencyName}} Spent", { currencyName }),
-      render: (transaction) => Math.abs(transaction.value ?? 0),
-      sortValue: (transaction) => Math.abs(transaction.value ?? 0),
-      isNumeric: true,
-    },
-    {
+      cell: ({ row }) => Math.abs(row.original.value ?? 0),
+      meta: { isNumeric: true },
+    }),
+    columnHelper.accessor((transaction) => transaction.description, {
       id: "description",
       header: "Note",
-      render: (transaction) => transaction.description,
-      sortValue: (transaction) => transaction.description,
-    },
-    {
+      cell: ({ row }) => row.original.description,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdBy?.name, {
       id: "createdBy",
       header: t("checkedOutBy", "Checked out by"),
-      render: (transaction) => transaction.createdBy?.name,
-      sortValue: (transaction) => transaction.createdBy?.name,
-    },
-    {
+      cell: ({ row }) => row.original.createdBy?.name,
+    }),
+    columnHelper.accessor((transaction) => transaction.createdOn, {
       id: "createdOn",
       header: "Date",
-      render: (transaction) => formatDisplayDate(transaction.createdOn),
-      sortValue: (transaction) => transaction.createdOn,
-    },
+      cell: ({ row }) => formatDisplayDate(row.original.createdOn),
+    }),
   ];
 
   return (
@@ -74,12 +71,11 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
       >
         {t("newPurchase", "New Purchase")}
       </Button>
-      <SortableTable
+      <FilteringSortingTable
         testId="purchases-table"
         columns={columns}
-        rows={purchases}
-        getRowId={(transaction) => transaction.id}
-        defaultSort={{ columnId: "createdOn", descending: true }}
+        tableData={purchases}
+        initialState={{ sorting: [{ id: "createdOn", desc: true }] }}
       />
     </Box>
   );

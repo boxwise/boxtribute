@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useSuspenseQuery } from "@apollo/client";
 import { Heading } from "@chakra-ui/react";
-import { Column } from "react-table";
+import { ColumnDef } from "@tanstack/react-table";
 import { useAtomValue } from "jotai";
 import { graphql } from "../../../../graphql/graphql";
 import { TAG_BASIC_FIELDS_FRAGMENT } from "queries/fragments";
@@ -120,72 +120,77 @@ function Beneficiaries() {
   });
   const base = data.base;
 
-  const columns: Column<BeneficiaryRow>[] = useMemo(
+  const columns = useMemo<ColumnDef<BeneficiaryRow, any>[]>(
     () => [
-      { Header: "Surname", accessor: "lastName", id: "lastName", Cell: SurnameCell },
-      { Header: "First name", accessor: "firstName", id: "firstName", Cell: FirstNameCell },
-      { Header: "Gender", accessor: "gender", id: "gender" },
-      { Header: "Age", accessor: "age", id: "age", Cell: AgeCell },
+      { header: "Surname", accessorKey: "lastName", id: "lastName", cell: SurnameCell },
+      { header: "First name", accessorKey: "firstName", id: "firstName", cell: FirstNameCell },
+      { header: "Gender", accessorKey: "gender", id: "gender" },
+      { header: "Age", accessorKey: "age", id: "age", cell: AgeCell },
       {
-        Header: base?.groupIdentifier ?? "Group",
-        accessor: "groupIdentifier",
+        header: base?.groupIdentifier ?? "Group",
+        accessorKey: "groupIdentifier",
         id: "groupIdentifier",
       },
-      { Header: base?.freeshopCurrencyName ?? "Tokens", accessor: "balance", id: "tokens" },
-      { Header: "Tags", accessor: "tags", id: "tags", Cell: TagsCell, disableSortBy: true },
-      { Header: "Comment", accessor: "comment", id: "comment", disableSortBy: true },
+      { header: base?.freeshopCurrencyName ?? "Tokens", accessorKey: "balance", id: "tokens" },
+      { header: "Tags", accessorKey: "tags", id: "tags", cell: TagsCell, enableSorting: false },
+      { header: "Comment", accessorKey: "comment", id: "comment", enableSorting: false },
       {
-        Header: "Last active",
-        accessor: "lastActiveOn",
+        header: "Last active",
+        accessorKey: "lastActiveOn",
         id: "lastActiveOn",
-        Cell: BeneficiaryDateCell,
+        cell: BeneficiaryDateCell,
       },
-      { Header: "Created on", accessor: "createdOn", id: "createdOn", Cell: BeneficiaryDateCell },
-      ...((base?.beneficiaryEmailEnabled
-        ? [{ Header: "Email", accessor: "email", id: "email" }]
-        : []) as Column<BeneficiaryRow>[]),
-      ...((base?.beneficiaryPhoneEnabled
-        ? [{ Header: "Phone", accessor: "phoneNumber", id: "phoneNumber" }]
-        : []) as Column<BeneficiaryRow>[]),
-      ...((base?.beneficiaryCustomTextField1Enabled
+      {
+        header: "Created on",
+        accessorKey: "createdOn",
+        id: "createdOn",
+        cell: BeneficiaryDateCell,
+      },
+      ...(base?.beneficiaryEmailEnabled
+        ? [{ header: "Email", accessorKey: "email", id: "email" }]
+        : []),
+      ...(base?.beneficiaryPhoneEnabled
+        ? [{ header: "Phone", accessorKey: "phoneNumber", id: "phoneNumber" }]
+        : []),
+      ...(base?.beneficiaryCustomTextField1Enabled
         ? [
             {
-              Header: base.beneficiaryCustomTextField1Name ?? FALLBACK_FIELD_NAME,
-              accessor: "customTextField1",
+              header: base.beneficiaryCustomTextField1Name ?? FALLBACK_FIELD_NAME,
+              accessorKey: "customTextField1",
               id: "customTextField1",
             },
           ]
-        : []) as Column<BeneficiaryRow>[]),
-      ...((base?.beneficiaryCustomTextField2Enabled
+        : []),
+      ...(base?.beneficiaryCustomTextField2Enabled
         ? [
             {
-              Header: base.beneficiaryCustomTextField2Name ?? FALLBACK_FIELD_NAME,
-              accessor: "customTextField2",
+              header: base.beneficiaryCustomTextField2Name ?? FALLBACK_FIELD_NAME,
+              accessorKey: "customTextField2",
               id: "customTextField2",
             },
           ]
-        : []) as Column<BeneficiaryRow>[]),
-      ...((base?.beneficiaryCustomNumberFieldEnabled
+        : []),
+      ...(base?.beneficiaryCustomNumberFieldEnabled
         ? [
             {
-              Header: base.beneficiaryCustomNumberFieldName ?? FALLBACK_FIELD_NAME,
-              accessor: "customNumberField",
+              header: base.beneficiaryCustomNumberFieldName ?? FALLBACK_FIELD_NAME,
+              accessorKey: "customNumberField",
               id: "customNumberField",
-              disableSortBy: true,
+              enableSorting: false,
             },
           ]
-        : []) as Column<BeneficiaryRow>[]),
-      ...((base?.beneficiaryCustomDateFieldEnabled
+        : []),
+      ...(base?.beneficiaryCustomDateFieldEnabled
         ? [
             {
-              Header: base.beneficiaryCustomDateFieldName ?? FALLBACK_FIELD_NAME,
-              accessor: "customDateField",
+              header: base.beneficiaryCustomDateFieldName ?? FALLBACK_FIELD_NAME,
+              accessorKey: "customDateField",
               id: "customDateField",
-              Cell: BeneficiaryDateCell,
-              disableSortBy: true,
+              cell: BeneficiaryDateCell,
+              enableSorting: false,
             },
           ]
-        : []) as Column<BeneficiaryRow>[]),
+        : []),
     ],
     [base],
   );

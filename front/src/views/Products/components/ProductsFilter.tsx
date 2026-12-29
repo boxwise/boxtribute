@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { VStack, Button, Box, SimpleGrid } from "@chakra-ui/react";
-import { Filters } from "react-table";
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import MultiSelectFilter from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import { useTranslation } from "react-i18next";
@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next";
 interface ProductsFilterProps {
   isOpen: boolean;
   onClose: () => void;
-  columnFilters: Filters<any>;
-  onApplyFilters: (filters: Filters<any>) => void;
+  columnFilters: ColumnFiltersState;
+  onApplyFilters: (filters: ColumnFiltersState) => void;
   categoryOptions: IFilterValue[];
   genderOptions: IFilterValue[];
   sizeRangeOptions: IFilterValue[];
@@ -52,7 +52,7 @@ export function ProductsFilter({
   }, []);
 
   const handleApply = useCallback(() => {
-    const filters: Filters<any> = Object.entries(stagedFilters)
+    const filters: ColumnFiltersState = Object.entries(stagedFilters)
       .filter(([, value]) => value.length > 0)
       .map(([id, value]) => ({ id, value }));
     onApplyFilters(filters);

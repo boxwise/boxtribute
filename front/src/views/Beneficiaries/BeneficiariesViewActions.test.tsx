@@ -495,7 +495,7 @@ describe("Actions", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("1001 Mia Miller")).toBeInTheDocument();
     expect(within(dialog).getByText("1001 Sam Smith")).toBeInTheDocument();
-    await user.type(within(dialog).getByLabelText("Give Tokens per adult"), "5");
+    await user.type(within(dialog).getByLabelText("Tokens per adult"), "5");
     return dialog;
   };
 

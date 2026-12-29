@@ -12,10 +12,15 @@ import {
 } from "@chakra-ui/react";
 import _ from "lodash";
 import { useCallback, useMemo, useState } from "react";
-import { CellProps } from "react-table";
+import { CellContext, ColumnDef } from "@tanstack/react-table";
 import { AiFillMinusCircle } from "react-icons/ai";
 import ShipmentTable from "./ShipmentTable";
-import { RemoveBoxCell, WeightCell, MonetaryValueCell } from "./ShipmentTableCells";
+import {
+  IShipmentBoxRow,
+  RemoveBoxCell,
+  WeightCell,
+  MonetaryValueCell,
+} from "./ShipmentTableCells";
 import { Product } from "../../../../../../graphql/types";
 import { Box as BoxType, ShipmentState } from "queries/types";
 import { useAuthorization } from "hooks/useAuthorization";
@@ -75,7 +80,7 @@ function ShipmentContent({
   }, [expandedIndices, manualExpanded]);
 
   const boxesToTableTransformer = useCallback(
-    (boxes: BoxType[]) =>
+    (boxes: BoxType[]): IShipmentBoxRow[] =>
       _.map(boxes, (box) => ({
         id: box?.product?.id,
         labelIdentifier: box.labelIdentifier,
@@ -92,39 +97,37 @@ function ShipmentContent({
     [shipmentState],
   );
 
-  const renderCell = (cell) => {
-    const value = cell?.value;
-    const isStrikethrough = cell.row.original.isLost;
+  const renderCell = ({ getValue, row }: CellContext<IShipmentBoxRow, unknown>) => {
+    const value = getValue() as string | number;
     const style =
-      isStrikethrough && cell.row.original.shipmentState === "Completed"
+      row.original.isLost && row.original.shipmentState === "Completed"
         ? { textDecoration: "line-through", textDecorationColor: "red", color: "red" }
         : {};
     return <div style={style}>{value}</div>;
   };
 
   // Define columns
-  const columns = useMemo(
+  const columns = useMemo<ColumnDef<IShipmentBoxRow>[]>(
     () => [
       {
         id: "labelIdentifier",
-        Header: "BOX #",
-        accessor: "labelIdentifier",
-        Cell: renderCell,
+        header: "BOX #",
+        accessorKey: "labelIdentifier",
+        cell: renderCell,
       },
       {
         id: "product",
-        Header: "PRODUCT",
-        accessor: "product",
-        style: { overflowWrap: "break-word" },
-        Cell: renderCell,
+        header: "PRODUCT",
+        accessorKey: "product",
+        cell: renderCell,
       },
       ...(showWeightAndValue
         ? [
             {
               id: "weight",
-              Header: "WEIGHT",
-              accessor: "weight",
-              Cell: ({ row }: CellProps<any>) => (
+              header: "WEIGHT",
+              accessorKey: "weight",
+              cell: ({ row }: CellContext<IShipmentBoxRow, unknown>) => (
                 <WeightCell
                   row={row}
                   canEdit={canUpdateShipment}
@@ -136,9 +139,9 @@ function ShipmentContent({
             },
             {
               id: "monetaryValue",
-              Header: "MONETARY VALUE",
-              accessor: "monetaryValue",
-              Cell: ({ row }: CellProps<any>) => (
+              header: "MONETARY VALUE",
+              accessorKey: "monetaryValue",
+              cell: ({ row }: CellContext<IShipmentBoxRow, unknown>) => (
                 <MonetaryValueCell
                   row={row}
                   canEdit={canUpdateShipment}
@@ -153,22 +156,25 @@ function ShipmentContent({
         : []),
       {
         id: "items",
-        Header: "ITEMS",
-        accessor: "items",
-        Cell: renderCell,
+        header: "ITEMS",
+        accessorKey: "items",
+        cell: renderCell,
       },
-      {
-        id: "id",
-        Header: "",
-        show: showRemoveIcon,
-        Cell: ({ row }: CellProps<any>) => (
-          <RemoveBoxCell
-            row={row}
-            onRemoveIconClick={onRemoveBox}
-            isLoadingMutation={isLoadingMutation}
-          />
-        ),
-      },
+      ...(showRemoveIcon
+        ? [
+            {
+              id: "id",
+              header: "",
+              cell: ({ row }: CellContext<IShipmentBoxRow, unknown>) => (
+                <RemoveBoxCell
+                  row={row}
+                  onRemoveIconClick={onRemoveBox}
+                  isLoadingMutation={isLoadingMutation}
+                />
+              ),
+            },
+          ]
+        : []),
     ],
     [
       showRemoveIcon,

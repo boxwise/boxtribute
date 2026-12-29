@@ -79,11 +79,10 @@ describe("GiveCreditView", () => {
     expect(
       await screen.findByRole("heading", { name: "Give Coins to all families" }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Families")).toHaveValue("All families");
-    expect(screen.getByLabelText("Families")).toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Give Coins per family")).toHaveValue("0");
-    expect(screen.getByLabelText("Give Coins per adult")).toHaveValue("10");
-    expect(screen.getByLabelText("Give Coins per child")).toHaveValue("4");
+    expect(screen.queryByLabelText("Families")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Coins per family")).toHaveValue("0");
+    expect(screen.getByLabelText("Coins per adult")).toHaveValue("10");
+    expect(screen.getByLabelText("Coins per child")).toHaveValue("4");
     expect((screen.getByLabelText("Description") as HTMLInputElement).value).toMatch(
       /^New cycle started \w+ \d{1,2} \w+ \d{4}$/,
     );
@@ -94,11 +93,11 @@ describe("GiveCreditView", () => {
     const user = userEvent.setup();
     renderView([baseMock()]);
 
-    await user.clear(await screen.findByLabelText("Give Coins per adult"));
+    await user.clear(await screen.findByLabelText("Coins per adult"));
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
-    await user.clear(screen.getByLabelText("Give Coins per child"));
+    await user.clear(screen.getByLabelText("Coins per child"));
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-    await user.type(screen.getByLabelText("Give Coins per family"), "1");
+    await user.type(screen.getByLabelText("Coins per family"), "1");
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
@@ -117,7 +116,7 @@ describe("GiveCreditView", () => {
       }),
     ]);
 
-    await user.clear(await screen.findByLabelText("Give Coins per child"));
+    await user.clear(await screen.findByLabelText("Coins per child"));
     await user.click(screen.getByLabelText(/without date of birth/));
     await user.clear(screen.getByLabelText("Description"));
     await user.type(screen.getByLabelText("Description"), "Cycle");

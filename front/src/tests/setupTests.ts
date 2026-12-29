@@ -7,7 +7,6 @@ import "@boxtribute/shared-components/utils/i18n";
 import { configure } from "@testing-library/react";
 import { cache } from "queries/cache";
 import { beforeEach, vi } from "vitest";
-import "regenerator-runtime/runtime";
 import { useErrorHandling } from "hooks/useErrorHandling";
 import { useNotification } from "hooks/useNotification";
 

@@ -11,7 +11,7 @@ import {
 } from "@chakra-ui/react";
 import { AddIcon } from "@chakra-ui/icons";
 import { useNavigate } from "react-router-dom";
-import { Column, Row } from "react-table";
+import { ColumnDef, Row } from "@tanstack/react-table";
 import { BiSolidTagX, BiTag, BiUndo } from "react-icons/bi";
 import {
   RiCoinsLine,
@@ -46,7 +46,7 @@ interface IBeneficiariesActionsProps {
   selectedCount: number;
   isSelectAll: boolean;
   filters: FilterBeneficiaryInput;
-  columns: Column<BeneficiaryRow>[];
+  columns: ColumnDef<BeneficiaryRow, any>[];
   tagOptions: IDropdownOption[];
   serviceOptions: IDropdownOption[];
   actions: IActions;
@@ -123,7 +123,7 @@ function ExportButton({
     () => [
       {
         label: String(
-          columns.find((column) => column.id === "groupIdentifier")?.Header ?? "Group identifier",
+          columns.find((column) => column.id === "groupIdentifier")?.header ?? "Group identifier",
         ),
         key: "groupIdentifier",
       },
@@ -138,7 +138,7 @@ function ExportButton({
       // Optional fields are only exported if they are enabled for the base, i.e. if their column exists
       ...OPTIONAL_EXPORT_COLUMN_IDS.flatMap((id) => {
         const column = columns.find((c) => c.id === id);
-        return column ? [{ label: String(column.Header), key: id }] : [];
+        return column ? [{ label: String(column.header), key: id }] : [];
       }),
     ],
     [columns, t],

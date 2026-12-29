@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { Flex, Tag, TagLabel, TagCloseButton, Button } from "@chakra-ui/react";
-import { Filters } from "react-table";
+import { ColumnFiltersState } from "@tanstack/react-table";
 import { boxStateIds } from "utils/constants";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import { useTranslation } from "react-i18next";
 
 interface BoxFilterChipsProps {
-  filters: Filters<any>;
+  filters: ColumnFiltersState;
   productOptions: IFilterValue[];
   categoryOptions: IFilterValue[];
   genderOptions: IFilterValue[];

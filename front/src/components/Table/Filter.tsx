@@ -8,9 +8,9 @@ import {
   Portal,
 } from "@chakra-ui/react";
 import { Select } from "chakra-react-select";
+import { Column, FilterFn, RowData, Table } from "@tanstack/react-table";
 import { FC, ReactNode, useMemo } from "react";
 import { MdFilterList, MdFilterListAlt } from "react-icons/md";
-import { FilterValue } from "react-table";
 import { useTranslation } from "react-i18next";
 
 // Fix for https://github.com/chakra-ui/chakra-ui/issues/5896
@@ -81,7 +81,7 @@ export function SelectColumnFilterUI({
 }: {
   options: ISelectOption[];
   render: (type: "Header" | "Footer" | string, props?: object) => React.ReactNode;
-  filterValue: FilterValue;
+  filterValue: any;
   setFilter: any;
   id: string;
 }) {
@@ -122,59 +122,55 @@ export function SelectColumnFilterUI({
   );
 }
 
-// This is a custom filter UI for selecting
-// a unique option from a list
-// https://react-table-v7.tanstack.com/docs/examples/filtering
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** Filter UI rendered in the column header (see FilteringSortingTableHeader). */
+    Filter?: (props: { column: Column<TData, TValue>; table: Table<TData> }) => React.ReactNode;
+    /** Right-aligns the header and cells of the column. */
+    isNumeric?: boolean;
+  }
+}
+
 export function SelectColumnFilter({
-  column: { render, filterValue, setFilter, preFilteredRows, id },
+  column,
+  table,
 }: {
-  column: {
-    render: (type: "Header" | "Footer" | string, props?: object) => React.ReactNode;
-    filterValue: any;
-    setFilter: any;
-    preFilteredRows: any;
-    id: string;
-  };
+  column: Column<any, any>;
+  table: Table<any>;
 }) {
-  // Calculate the options for filtering
-  // using the preFilteredRows
+  const { id } = column;
+  const preFilteredRows = table.getPreFilteredRowModel().flatRows;
   const options = useMemo(
-    () => computeSelectOptions(preFilteredRows, id, (row, columnId) => row.values[columnId]),
+    () => computeSelectOptions(preFilteredRows, id, (row, columnId) => row.getValue(columnId)),
     [id, preFilteredRows],
   );
+  const header = column.columnDef.header;
 
   return (
     <SelectColumnFilterUI
       options={options}
-      render={render}
-      filterValue={filterValue}
-      setFilter={setFilter}
+      render={() => (typeof header === "string" ? header : id)}
+      filterValue={column.getFilterValue()}
+      setFilter={column.setFilterValue}
       id={id}
     />
   );
 }
 
-// This is a custom filter function for columns that consist of objects
-// https://react-table-v7.tanstack.com/docs/examples/filtering
-export const includesSomeObjectFilterFn = (rows, ids, filterValue) =>
-  rows.filter((row) =>
-    ids.some((id) => {
-      const rowValue = row.values[id];
-      return rowValue && filterValue.some((filterId) => rowValue.id === filterId);
-    }),
-  );
+export const includesSomeObjectFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
+  const rowValue = row.getValue<any>(columnId);
+  return Boolean(rowValue && filterValue.some((filterId) => rowValue.id === filterId));
+};
 includesSomeObjectFilterFn.autoRemove = (val) => !val || !val.length;
 
-export const includesOneOfMultipleStringsFilterFn = (rows, ids, filterValue) =>
-  rows.filter((row) =>
-    ids.some((id) => {
-      const rowValue = row.values[id];
-      return (
-        typeof rowValue === "string" &&
-        rowValue.length &&
-        Array.isArray(filterValue) &&
-        filterValue.some((val) => val === rowValue)
-      );
-    }),
+export const includesOneOfMultipleStringsFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
+  const rowValue = row.getValue<any>(columnId);
+  return Boolean(
+    typeof rowValue === "string" &&
+    rowValue.length &&
+    Array.isArray(filterValue) &&
+    filterValue.some((val) => val === rowValue),
   );
+};
 includesOneOfMultipleStringsFilterFn.autoRemove = (val) => !val || !val.length;
