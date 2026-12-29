@@ -20,10 +20,6 @@ function HighlightedText({ value }: { value: string }) {
   );
 }
 
-function pluralize(count: number, singular: string, plural: string | undefined = undefined) {
-  return count === 1 ? singular : (plural ?? singular + "s");
-}
-
 export default function InfoText() {
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(DASHBOARD_INFO_QUERY);
@@ -53,9 +49,18 @@ export default function InfoText() {
       <Text color="gray.500" fontSize="lg" fontWeight="bold" marginBottom="15px">
         {t("yourCurrentStockIn", "Your current stock in")} <HighlightedText value={base.name} />{" "}
         {t("baseIsPlacedIn", "base is placed in")} <HighlightedNumber value={totalLocations} />{" "}
-        {pluralize(totalLocations, "location")} {t("andIncludes", "and includes")}{" "}
-        <HighlightedNumber value={totalItems} /> {pluralize(totalItems, "item")} {t("in", "in")}{" "}
-        <HighlightedNumber value={totalBoxes} />{" "}
+        {t("locationCount", {
+          defaultValue_one: "location",
+          defaultValue_other: "locations",
+          count: totalLocations,
+        })}{" "}
+        {t("andIncludes", "and includes")} <HighlightedNumber value={totalItems} />{" "}
+        {t("itemCount", {
+          defaultValue_one: "item",
+          defaultValue_other: "items",
+          count: totalItems,
+        })}{" "}
+        {t("in", "in")} <HighlightedNumber value={totalBoxes} />{" "}
         {t("boxes2", { defaultValue_one: "box.", defaultValue_other: "boxes.", count: totalBoxes })}
       </Text>
     );
@@ -67,9 +72,19 @@ export default function InfoText() {
       <Text color="gray.500" fontSize="lg" fontWeight="bold" marginBottom="10px">
         {t("yourCurrentStockIsSplitBetween", "Your current stock is split between")}{" "}
         <HighlightedNumber value={bases.length} /> {t("basesPlacedIn", "bases, placed in")}{" "}
-        <HighlightedNumber value={totalLocations} /> {pluralize(totalLocations, "location")}
+        <HighlightedNumber value={totalLocations} />{" "}
+        {t("locationCount", {
+          defaultValue_one: "location",
+          defaultValue_other: "locations",
+          count: totalLocations,
+        })}
         {t("andIncludes2", ", and includes")} <HighlightedNumber value={totalItems} /> in-stock{" "}
-        {pluralize(totalItems, "item")} {t("in", "in")} <HighlightedNumber value={totalBoxes} />{" "}
+        {t("itemCount", {
+          defaultValue_one: "item",
+          defaultValue_other: "items",
+          count: totalItems,
+        })}{" "}
+        {t("in", "in")} <HighlightedNumber value={totalBoxes} />{" "}
         {t("boxes2", { defaultValue_one: "box.", defaultValue_other: "boxes.", count: totalBoxes })}
       </Text>
       <Flex gap={3} flexWrap="wrap">
@@ -82,11 +97,20 @@ export default function InfoText() {
               <Text as="span" fontSize="3xl">
                 {base.instockBoxesCount.toLocaleString()}
               </Text>{" "}
-              {pluralize(base.instockBoxesCount, "box", "boxes")} {">"}{" "}
+              {t("boxCount", {
+                defaultValue_one: "box",
+                defaultValue_other: "boxes",
+                count: base.instockBoxesCount,
+              })}{" "}
+              {">"}{" "}
               <Text as="span" fontSize="3xl">
                 {base.instockItemsCount.toLocaleString()}
               </Text>{" "}
-              {pluralize(base.instockItemsCount, "item")}
+              {t("itemCount", {
+                defaultValue_one: "item",
+                defaultValue_other: "items",
+                count: base.instockItemsCount,
+              })}
             </Text>
           </Box>
         ))}
