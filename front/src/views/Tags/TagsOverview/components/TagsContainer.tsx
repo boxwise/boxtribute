@@ -109,7 +109,7 @@ export function TagsContainer() {
         },
       },
       {
-        header: t("applyTo2", "Apply to"),
+        header: t("applyTo"),
         accessorKey: "application",
         id: "application",
         meta: { Filter: SelectColumnFilter },

@@ -54,7 +54,7 @@ export default function InfoText() {
           defaultValue_other: "locations",
           count: totalLocations,
         })}{" "}
-        {t("andIncludes", "and includes")} <HighlightedNumber value={totalItems} />{" "}
+        {t("andIncludes", ", and includes")} <HighlightedNumber value={totalItems} />{" "}
         {t("itemCount", {
           defaultValue_one: "item",
           defaultValue_other: "items",
@@ -78,7 +78,7 @@ export default function InfoText() {
           defaultValue_other: "locations",
           count: totalLocations,
         })}
-        {t("andIncludes2", ", and includes")} <HighlightedNumber value={totalItems} /> in-stock{" "}
+        {t("andIncludes", ", and includes")} <HighlightedNumber value={totalItems} /> in-stock{" "}
         {t("itemCount", {
           defaultValue_one: "item",
           defaultValue_other: "items",
