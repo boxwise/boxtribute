@@ -284,6 +284,16 @@ describe("BeneficiaryOverview", () => {
       expect(screen.getByText(`${sevenMonthsAgo.slice(0, 7)} Unknown: 1`)).toBeInTheDocument();
     });
 
+    it("reach chart keeps its date inputs when nobody was reached in the selected period", async () => {
+      renderBeneficiaryOverview("?br1=2020-01-01&br2=2020-01-31");
+
+      expect(await screen.findByText("Beneficiaries Reached over Time")).toBeInTheDocument();
+      expect(screen.queryByTestId("reach-bar-chart")).not.toBeInTheDocument();
+      expect(screen.getByText(/no data available/i)).toBeInTheDocument();
+      expect(screen.getByDisplayValue("2020-01-01")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("2020-01-31")).toBeInTheDocument();
+    });
+
     it("shows no filter chips when no filters are applied", async () => {
       renderBeneficiaryOverview();
 

@@ -356,6 +356,16 @@ describe("StockOverview", () => {
       expect(screen.getAllByTestId("calendar-day")).toHaveLength(3);
     });
 
+    it("calendar keeps its date inputs when no box was created in the selected period", async () => {
+      renderStockOverview("?cd1=2020-01-01&cd2=2020-01-31");
+
+      expect(await screen.findByText("Box Creation over Time")).toBeInTheDocument();
+      expect(screen.queryByTestId("calendar-chart")).not.toBeInTheDocument();
+      expect(screen.getByText(/no data available/i)).toBeInTheDocument();
+      expect(screen.getByDisplayValue("2020-01-01")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("2020-01-31")).toBeInTheDocument();
+    });
+
     it("shows no filter chips when no filters are applied", async () => {
       renderStockOverview();
 
