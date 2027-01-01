@@ -22,6 +22,7 @@ import AssignBoxToShipment from "./AssignBoxToShipment";
 
 import BoxMoveLocation from "./BoxMoveLocation";
 import { BoxByLabelIdentifier } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IBoxTabsProps {
   boxData: BoxByLabelIdentifier;
@@ -42,6 +43,7 @@ function BoxTabs({
   shipmentOptions,
   isLoading,
 }: IBoxTabsProps) {
+  const { t } = useTranslation();
   const location =
     boxData?.state === "Receiving" ? boxData?.shipmentDetail?.sourceLocation : boxData?.location;
   return (
@@ -91,14 +93,14 @@ function BoxTabs({
             <Tab>
               <Stack direction="row" alignContent="center" alignItems="center">
                 <FaDollyFlatbed />
-                <Text>Move</Text>
+                <Text>{t("move", "Move")}</Text>
               </Stack>
             </Tab>
             {shipmentOptions.length !== 0 && (
               <Tab>
                 <Stack direction="row" alignContent="center" alignItems="center">
                   <BiNetworkChart />
-                  <Text>Transfer</Text>
+                  <Text>{t("transfer", "Transfer")}</Text>
                 </Stack>
               </Tab>
             )}
@@ -110,7 +112,10 @@ function BoxTabs({
                   {boxData?.state === "MarkedForShipment" && (
                     <Alert status="warning" my={4}>
                       <AlertIcon />
-                      MarkedForShipment Boxes are not movable.
+                      {t(
+                        "markedforshipmentBoxesAreNotMovable",
+                        "MarkedForShipment Boxes are not movable.",
+                      )}
                     </Alert>
                   )}
                   <BoxMoveLocation
@@ -126,7 +131,10 @@ function BoxTabs({
             <TabPanel>
               {shipmentOptions.length === 0 && (
                 <Text px={4} py={8} alignContent="center">
-                  No shipments are being prepared from your base!
+                  {t(
+                    "noShipmentsAreBeingPreparedFromYourBase",
+                    "No shipments are being prepared from your base!",
+                  )}
                 </Text>
               )}
               {shipmentOptions.length > 0 && (

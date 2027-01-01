@@ -3,6 +3,7 @@ import { Tag, TagLabel, Wrap, WrapItem, chakra } from "@chakra-ui/react";
 import { RiQrCodeLine } from "react-icons/ri";
 
 import { colorIsBright } from "utils/helpers";
+import { useTranslation } from "react-i18next";
 
 export function StateCell({ getValue }: CellContext<any, any>) {
   let color = "inherit";
@@ -47,11 +48,12 @@ export function TagsCell({ getValue }: CellContext<any, any>) {
 }
 
 export function DaysCell({ getValue }: CellContext<any, any>) {
+  const { t } = useTranslation();
   const value = getValue();
   if (value === 1) {
-    return <chakra.span>1 day</chakra.span>;
+    return <chakra.span>{t("day", "1 day")}</chakra.span>;
   }
-  return <chakra.span>{value} days</chakra.span>;
+  return <chakra.span>{t("valueDays", "{{value}} days", { value })}</chakra.span>;
 }
 
 export function QrCodeCell({ getValue }: CellContext<any, any>) {

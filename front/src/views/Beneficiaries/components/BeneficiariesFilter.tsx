@@ -25,6 +25,7 @@ import {
   QUICK_FILTER_LABELS,
   QuickFilter,
 } from "../beneficiariesViewUrlState";
+import { useTranslation } from "react-i18next";
 
 interface IBeneficiariesFilterProps {
   isOpen: boolean;
@@ -71,6 +72,7 @@ export function BeneficiariesFilter({
   onApplyFilters,
   tagOptions,
 }: IBeneficiariesFilterProps) {
+  const { t } = useTranslation();
   const [staged, setStaged] = useState<IBeneficiaryFilters>(filters);
 
   // The staged filters start from the applied ones whenever the panel is opened
@@ -106,7 +108,7 @@ export function BeneficiariesFilter({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={1} spacing={4}>
         <MultiSelectFilter
-          fieldLabel="Gender"
+          fieldLabel={t("gender", "Gender")}
           values={genderOptions}
           filterId="gender"
           filterValue={genderOptions.filter((o) =>
@@ -118,11 +120,11 @@ export function BeneficiariesFilter({
               genders: selected.map((s) => s.value as BeneficiaryGender),
             }))
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <FormControl>
-          <FormLabel>Age</FormLabel>
+          <FormLabel>{t("age", "Age")}</FormLabel>
           <CheckboxGroup
             value={staged.ageRanges}
             onChange={(values) => setStaged((prev) => ({ ...prev, ageRanges: values as string[] }))}
@@ -138,7 +140,7 @@ export function BeneficiariesFilter({
         </FormControl>
 
         <FormControl>
-          <FormLabel>Tags</FormLabel>
+          <FormLabel>{t("tags", "Tags")}</FormLabel>
           <TabbedTagDropdown
             availableTags={tagFilterValues}
             includedTags={includedTags}
@@ -150,20 +152,20 @@ export function BeneficiariesFilter({
               setStaged((prev) => ({ ...prev, excludedTagIds: tags.map((t) => t.value) }))
             }
             onClearAll={() => setStaged((prev) => ({ ...prev, tagIds: [], excludedTagIds: [] }))}
-            placeholder="All"
+            placeholder={t("all", "All")}
           />
         </FormControl>
 
         <FormControl>
-          <FormLabel>Created</FormLabel>
+          <FormLabel>{t("created", "Created")}</FormLabel>
           <SimpleGrid columns={2} spacing={2}>
             <Box>
               <Text fontSize="sm" fontWeight="bold" mb={1}>
-                From
+                {t("from", "From")}
               </Text>
               <Input
                 type="date"
-                aria-label="Created from"
+                aria-label={t("createdFrom", "Created from")}
                 value={staged.createdFrom}
                 onChange={(e) => setStaged((prev) => ({ ...prev, createdFrom: e.target.value }))}
                 data-testid="created-from-input"
@@ -172,11 +174,11 @@ export function BeneficiariesFilter({
             </Box>
             <Box>
               <Text fontSize="sm" fontWeight="bold" mb={1}>
-                To
+                {t("to", "To")}
               </Text>
               <Input
                 type="date"
-                aria-label="Created to"
+                aria-label={t("createdTo", "Created to")}
                 value={staged.createdTo}
                 onChange={(e) => setStaged((prev) => ({ ...prev, createdTo: e.target.value }))}
                 data-testid="created-to-input"
@@ -187,7 +189,7 @@ export function BeneficiariesFilter({
         </FormControl>
 
         <MultiSelectFilter
-          fieldLabel="Quick filters"
+          fieldLabel={t("quickFilters", "Quick filters")}
           values={quickFilterOptions}
           filterId="quickFilters"
           filterValue={quickFilterOptions.filter((o) =>
@@ -199,7 +201,7 @@ export function BeneficiariesFilter({
               quickFilters: selected.map((s) => s.value as QuickFilter),
             }))
           }
-          placeholder="None"
+          placeholder={t("none2", "None")}
         />
       </SimpleGrid>
 
@@ -211,7 +213,7 @@ export function BeneficiariesFilter({
             width="100%"
             data-testid="beneficiaries-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -219,7 +221,7 @@ export function BeneficiariesFilter({
             width="100%"
             data-testid="beneficiaries-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

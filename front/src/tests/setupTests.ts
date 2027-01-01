@@ -3,6 +3,7 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import "@testing-library/jest-dom";
+import "@boxtribute/shared-components/utils/i18n";
 import { configure } from "@testing-library/react";
 import { cache } from "queries/cache";
 import { beforeEach, vi } from "vitest";

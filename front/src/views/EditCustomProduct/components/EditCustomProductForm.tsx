@@ -17,6 +17,7 @@ import SwitchField from "components/Form/SwitchField";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
+import { useTranslation, Trans } from "react-i18next";
 
 const SingleSelectOptionSchema = z.object({
   label: z.string(),
@@ -58,6 +59,7 @@ function EditCustomProductForm({
   defaultValues,
   onSubmit,
 }: IEditCustomProductFormProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     handleSubmit,
@@ -74,16 +76,18 @@ function EditCustomProductForm({
       <Box border="2px" mb={4} p={2}>
         <HStack borderBottom="2px" pb={2} px={2}>
           <Text fontWeight="bold" fontSize="md">
-            PRODUCT DETAILS
+            {t("productDetails", "PRODUCT DETAILS")}
           </Text>
         </HStack>
         <VStack spacing={4} p={2} mt={2}>
           <FormControl isInvalid={!!errors.name}>
             <FormLabel htmlFor="name">
-              Name{" "}
-              <Text as="span" color="red.500">
-                *
-              </Text>
+              <Trans i18nKey="name">
+                Name{" "}
+                <Text as="span" color="red.500">
+                  *
+                </Text>
+              </Trans>
             </FormLabel>
             <Input
               borderColor="black"
@@ -91,7 +95,7 @@ function EditCustomProductForm({
               borderRadius={0}
               _focus={{ borderColor: "blue.500" }}
               _hover={{ borderColor: "gray.300" }}
-              placeholder="Please enter a product name."
+              placeholder={t("pleaseEnterAProductName", "Please enter a product name.")}
               type="string"
               {...register("name")}
             />
@@ -99,30 +103,30 @@ function EditCustomProductForm({
           </FormControl>
           <SelectField
             fieldId="category"
-            fieldLabel="Category"
-            placeholder="Please select a category."
+            fieldLabel={t("category", "Category")}
+            placeholder={t("pleaseSelectACategory", "Please select a category.")}
             options={categoryOptions}
             errors={errors}
             control={control}
           />
           <SelectField
             fieldId="gender"
-            fieldLabel="Gender"
-            placeholder="Please select a gender."
+            fieldLabel={t("gender", "Gender")}
+            placeholder={t("pleaseSelectAGender", "Please select a gender.")}
             options={genderOptions}
             errors={errors}
             control={control}
           />
           <SelectField
             fieldId="sizeRange"
-            fieldLabel="Size Range"
-            placeholder="Please select a size range."
+            fieldLabel={t("sizeRange", "Size Range")}
+            placeholder={t("pleaseSelectASizeRange", "Please select a size range.")}
             options={sizeRangeOptions}
             errors={errors}
             control={control}
           />
           <FormControl>
-            <FormLabel htmlFor="comment">Description</FormLabel>
+            <FormLabel htmlFor="comment">{t("description", "Description")}</FormLabel>
             <Input
               borderColor="black"
               border="2px"
@@ -139,13 +143,17 @@ function EditCustomProductForm({
       <Box border="2px" mb={4} p={2}>
         <Box borderBottom="2px" pb={2} px={2} mb={2}>
           <Text fontWeight="bold" fontSize="md">
-            FREE SHOP SETTINGS
+            {t("freeShopSettings", "FREE SHOP SETTINGS")}
           </Text>
         </Box>
-        <SwitchField fieldId="inShop" fieldLabel="Always Show in Stockroom?" control={control} />
+        <SwitchField
+          fieldId="inShop"
+          fieldLabel={t("alwaysShowInStockroom", "Always Show in Stockroom?")}
+          control={control}
+        />
         <NumberField
           fieldId="price"
-          fieldLabel="Token Price"
+          fieldLabel={t("tokenPrice", "Token Price")}
           errors={errors}
           control={control}
           p={2}
@@ -153,7 +161,7 @@ function EditCustomProductForm({
       </Box>
       <Stack spacing={2} my={4}>
         <Button isLoading={isLoading} disabled={isLoading} type="submit" w="full" variant="submit">
-          Edit Product
+          {t("editProduct", "Edit Product")}
         </Button>
         <Button
           size="md"
@@ -162,7 +170,7 @@ function EditCustomProductForm({
           variant="outline"
           onClick={() => navigate("../..")}
         >
-          Nevermind
+          {t("nevermind", "Nevermind")}
         </Button>
       </Stack>
     </form>

@@ -1,3 +1,4 @@
+import "@boxtribute/shared-components/utils/i18n";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,

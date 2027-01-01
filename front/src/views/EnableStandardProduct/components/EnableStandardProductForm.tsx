@@ -25,6 +25,7 @@ import SwitchField from "components/Form/SwitchField";
 import { selectedBaseAtom } from "stores/globalPreferenceStore";
 import { StandardProductFormSchema } from "./transformer";
 import { NumberField } from "@boxtribute/shared-components";
+import { useTranslation } from "react-i18next";
 
 export type EnableStandardProductFormInput = z.input<typeof StandardProductFormSchema>;
 export type EnableStandardProductFormOutput = z.output<typeof StandardProductFormSchema>;
@@ -44,6 +45,7 @@ function EnableStandardProductForm({
   defaultValues,
   onSubmit,
 }: IEnableStandardProductFormProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const selectedBase = useAtomValue(selectedBaseAtom);
   const baseName = selectedBase?.name;
@@ -86,7 +88,10 @@ function EnableStandardProductForm({
         <AlertWithoutAction
           type="info"
           closeable={true}
-          alertText=" For ASSORT standard products, only the product description, and free shop settings can be edited."
+          alertText={t(
+            "forAssortStandardProductsOnlyTheProduct",
+            " For ASSORT standard products, only the product description, and free shop settings can be edited.",
+          )}
           mb={2}
         />
       )}
@@ -97,7 +102,7 @@ function EnableStandardProductForm({
               {baseName ? baseName?.toUpperCase() : <Skeleton height={6} width={20} />}
             </Text>
             <Text fontWeight="bold" fontSize="md">
-              PRODUCT DETAILS
+              {t("productDetails", "PRODUCT DETAILS")}
             </Text>
           </HStack>
           <VStack>
@@ -112,15 +117,15 @@ function EnableStandardProductForm({
                   }
                 />
                 <Text fontWeight="medium" fontSize="md">
-                  Custom Product (Base Specific)
+                  {t("customProductBaseSpecific", "Custom Product (Base Specific)")}
                 </Text>
               </HStack>
             </FormControl>
             <VStack p={2} w="full" bg="gray.100" borderRadius={10} mt={2}>
               <SelectField
                 fieldId="standardProduct"
-                fieldLabel="Name"
-                placeholder="Please select a standard product."
+                fieldLabel={t("name2", "Name")}
+                placeholder={t("pleaseSelectAStandardProduct", "Please select a standard product.")}
                 options={sortedProductOptions}
                 formatOptionLabel={(option, { context }) => {
                   if (context === "menu") {
@@ -143,13 +148,16 @@ function EnableStandardProductForm({
                 control={control}
               />
               <FormControl>
-                <FormLabel>Category</FormLabel>
+                <FormLabel>{t("category", "Category")}</FormLabel>
                 <Select
                   value={defaultValues?.category?.value}
                   isReadOnly
                   isDisabled
                   _disabled={{ color: "black" }}
-                  placeholder="Please select a standard product."
+                  placeholder={t(
+                    "pleaseSelectAStandardProduct",
+                    "Please select a standard product.",
+                  )}
                 >
                   <option value={defaultValues?.category?.value}>
                     {defaultValues?.category?.label}
@@ -157,13 +165,16 @@ function EnableStandardProductForm({
                 </Select>
               </FormControl>
               <FormControl>
-                <FormLabel>Gender</FormLabel>
+                <FormLabel>{t("gender", "Gender")}</FormLabel>
                 <Select
                   value={defaultValues?.gender}
                   isReadOnly
                   isDisabled
                   _disabled={{ color: "black" }}
-                  placeholder="Please select a standard product."
+                  placeholder={t(
+                    "pleaseSelectAStandardProduct",
+                    "Please select a standard product.",
+                  )}
                 >
                   <option value={defaultValues?.gender}>
                     {defaultValues?.gender === "none" ? "-" : defaultValues?.gender}
@@ -171,13 +182,16 @@ function EnableStandardProductForm({
                 </Select>
               </FormControl>
               <FormControl>
-                <FormLabel>Size Range</FormLabel>
+                <FormLabel>{t("sizeRange", "Size Range")}</FormLabel>
                 <Select
                   value={defaultValues?.sizeRange?.value}
                   isReadOnly
                   isDisabled
                   _disabled={{ color: "black" }}
-                  placeholder="Please select a standard product."
+                  placeholder={t(
+                    "pleaseSelectAStandardProduct",
+                    "Please select a standard product.",
+                  )}
                 >
                   <option value={defaultValues?.sizeRange?.value}>
                     {defaultValues?.sizeRange?.label}
@@ -186,7 +200,7 @@ function EnableStandardProductForm({
               </FormControl>
             </VStack>
             <FormControl p={2}>
-              <FormLabel htmlFor="comment">Description</FormLabel>
+              <FormLabel htmlFor="comment">{t("description", "Description")}</FormLabel>
               <Input
                 borderColor="black"
                 border="2px"
@@ -203,13 +217,17 @@ function EnableStandardProductForm({
         <Box border="2px" mb={4} p={2}>
           <Box borderBottom="2px" pb={2} px={2} mb={2}>
             <Text fontWeight="bold" fontSize="md">
-              FREE SHOP SETTINGS
+              {t("freeShopSettings", "FREE SHOP SETTINGS")}
             </Text>
           </Box>
-          <SwitchField fieldId="inShop" fieldLabel="Always Show in Stockroom?" control={control} />
+          <SwitchField
+            fieldId="inShop"
+            fieldLabel={t("alwaysShowInStockroom", "Always Show in Stockroom?")}
+            control={control}
+          />
           <NumberField
             fieldId="price"
-            fieldLabel="Token Price"
+            fieldLabel={t("tokenPrice", "Token Price")}
             errors={errors}
             control={control}
             p={2}
@@ -223,7 +241,7 @@ function EnableStandardProductForm({
             w="full"
             variant="submit"
           >
-            Enable Product
+            {t("enableProduct", "Enable Product")}
           </Button>
           <Button
             size="md"
@@ -232,7 +250,7 @@ function EnableStandardProductForm({
             variant="outline"
             onClick={() => navigate(`${selectedStandardProduct ? "../.." : ".."}`)}
           >
-            Nevermind
+            {t("nevermind", "Nevermind")}
           </Button>
         </Stack>
       </form>

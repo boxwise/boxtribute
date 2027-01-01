@@ -19,6 +19,7 @@ import {
   organisationAtom,
   selectedBaseIdAtom,
 } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 export const ALL_ORGS_AND_BASES_QUERY = graphql(`
   query AllOrganisationsAndBases {
@@ -65,6 +66,7 @@ export const CREATE_AGREEMENT_MUTATION = graphql(
 );
 
 function CreateTransferAgreementView() {
+  const { t } = useTranslation();
   // Basics
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
@@ -179,13 +181,21 @@ function CreateTransferAgreementView() {
       .then((mutationResult) => {
         if (mutationResult.errors) {
           triggerError({
-            message: "Error while trying to create transfer agreement",
+            message: t(
+              "errorWhileTryingToCreateTransfer",
+              "Error while trying to create transfer agreement",
+            ),
           });
         } else {
           createToast({
-            title: `Transfer Agreement ${mutationResult.data?.createTransferAgreement?.id}`,
+            title: t("transferAgreementVal", "Transfer Agreement {{val}}", {
+              val: mutationResult.data?.createTransferAgreement?.id,
+            }),
             type: "success",
-            message: "Successfully created a transfer agreement",
+            message: t(
+              "successfullyCreatedATransferAgreement",
+              "Successfully created a transfer agreement",
+            ),
           });
 
           navigate(`/bases/${baseId}/transfers/agreements`);
@@ -193,7 +203,7 @@ function CreateTransferAgreementView() {
       })
       .catch((err) => {
         triggerError({
-          message: "Your changes could not be saved!",
+          message: t("yourChangesCouldNotBeSaved", "Your changes could not be saved!"),
           statusCode: err.code,
         });
       });
@@ -212,14 +222,20 @@ function CreateTransferAgreementView() {
     return (
       <Alert status="error">
         <AlertIcon />
-        Could not fetch Organisation and Base data! Please try reloading the page.
+        {t(
+          "couldNotFetchOrganisationAndBaseData",
+          "Could not fetch Organisation and Base data! Please try reloading the page.",
+        )}
       </Alert>
     );
   }
 
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Network" linkPath=".." />
+      <MobileBreadcrumbButton
+        label={t("backToManageNetwork", "Back to Manage Network")}
+        linkPath=".."
+      />
       {createTransferAgreementMutationState.error &&
         createTransferAgreementMutationState.error.graphQLErrors.some(
           (error: any) =>
@@ -230,7 +246,10 @@ function CreateTransferAgreementView() {
             {" "}
             <Alert status="error">
               <AlertIcon />
-              Can&rsquo;t link new partner, an active identical agreement exists.
+              {t(
+                "cantLinkNewPartnerAnActiveIdentical",
+                "Can’t link new partner, an active identical agreement exists.",
+              )}
             </Alert>
           </Box>
         )}

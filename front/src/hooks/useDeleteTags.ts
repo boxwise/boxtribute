@@ -3,6 +3,7 @@ import { graphql } from "../../../graphql/graphql";
 import { useCallback, useState } from "react";
 import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export enum IDeleteTagResultKind {
   SUCCESS = "success",
@@ -66,7 +67,10 @@ export const useDeleteTags = () => {
           if (errors?.length) {
             if (showErrors) {
               triggerError({
-                message: "Could not delete tags. Try again?",
+                message: i18next.t(
+                  "couldNotDeleteTagsTryAgain",
+                  "Could not delete tags. Try again?",
+                ),
               });
             }
             return {
@@ -80,7 +84,10 @@ export const useDeleteTags = () => {
           if (resultType === "InsufficientPermissionError") {
             if (showErrors) {
               triggerError({
-                message: "You don't have the permissions to delete these tags.",
+                message: i18next.t(
+                  "youDontHaveThePermissionsToDeleteThese2",
+                  "You don't have the permissions to delete these tags.",
+                ),
               });
             }
             return {
@@ -95,14 +102,22 @@ export const useDeleteTags = () => {
 
             if (deletedTags.length && showToasts) {
               createToast({
-                message: `${deletedTags.length === 1 ? "A tag was" : `${deletedTags.length} tags were`} successfully deleted.`,
+                message: i18next.t("countTagsWereSuccessfullyDeleted", {
+                  defaultValue_one: "A tag was successfully deleted.",
+                  defaultValue_other: "{{count}} tags were successfully deleted.",
+                  count: deletedTags.length,
+                }),
               });
             }
 
             if (invalidTagIds.length) {
               if (showErrors) {
                 triggerError({
-                  message: `The deletion failed for tag IDs: ${invalidTagIds.join(", ")}`,
+                  message: i18next.t(
+                    "theDeletionFailedForTagIdsInvalidTagIds",
+                    "The deletion failed for tag IDs: {{invalidTagIds}}",
+                    { invalidTagIds: invalidTagIds.join(", ") },
+                  ),
                 });
               }
               if (invalidTagIds.length === tagIds.length) {
@@ -131,7 +146,7 @@ export const useDeleteTags = () => {
           setIsLoading(false);
           if (showErrors) {
             triggerError({
-              message: "Could not delete tags. Try again?",
+              message: i18next.t("couldNotDeleteTagsTryAgain", "Could not delete tags. Try again?"),
             });
           }
           return {

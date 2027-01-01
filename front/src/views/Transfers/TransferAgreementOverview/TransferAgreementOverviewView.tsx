@@ -29,6 +29,7 @@ import {
 } from "stores/globalPreferenceStore";
 import { TransferAgreements } from "queries/types";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";
+import { useTranslation } from "react-i18next";
 
 export interface IAcceptedTransferAgreement {
   transferAgreements: TransferAgreements;
@@ -86,6 +87,7 @@ interface IShipmentBase {
 }
 
 function TransferAgreementOverviewView() {
+  const { t } = useTranslation();
   const { triggerError } = useErrorHandling();
   const { createToast } = useNotification();
   const { isLoading: isGlobalStateLoading } = useLoadAndSetGlobalPreferences();
@@ -207,17 +209,33 @@ function TransferAgreementOverviewView() {
             onClose();
             createToast({
               type: "success",
-              message: `Successfully ${kind}ed the transfer agreement.`,
+              message: t(
+                "successfullyKindEdTheTransferAgreement",
+                "Successfully {{kind}}ed the transfer agreement.",
+                { kind },
+              ),
             });
           } else {
-            triggerError({ message: `Could not ${kind} the transfer agreement.` });
+            triggerError({
+              message: t(
+                "couldNotKindTheTransferAgreement",
+                "Could not {{kind}} the transfer agreement.",
+                { kind },
+              ),
+            });
           }
         })
         .catch(() => {
-          triggerError({ message: `Could not ${kind} the transfer agreement.` });
+          triggerError({
+            message: t(
+              "couldNotKindTheTransferAgreement",
+              "Could not {{kind}} the transfer agreement.",
+              { kind },
+            ),
+          });
         });
     },
-    [onClose, createToast, triggerError],
+    [onClose, createToast, triggerError, t],
   );
 
   const onAccept = handleTransferAgreement(acceptTransferAgreementMutation, "accept");
@@ -368,7 +386,10 @@ function TransferAgreementOverviewView() {
     transferAgreementTable = (
       <Alert status="error" data-testid="ErrorAlert">
         <AlertIcon />
-        Could not fetch transfer agreement data! Please try reloading the page.
+        {t(
+          "couldNotFetchTransferAgreementDataPlease",
+          "Could not fetch transfer agreement data! Please try reloading the page.",
+        )}
       </Alert>
     );
   } else if (loading || isGlobalStateLoading) {
@@ -387,14 +408,19 @@ function TransferAgreementOverviewView() {
 
   return (
     <>
-      <BreadcrumbNavigation items={[{ label: "Aid Transfers" }, { label: "My Network" }]} />
+      <BreadcrumbNavigation
+        items={[
+          { label: t("aidTransfers", "Aid Transfers") },
+          { label: t("myNetwork", "My Network") },
+        ]}
+      />
       <Heading fontWeight="bold" mb={4} as="h2">
-        My Transfer Network
+        {t("myTransferNetwork", "My Transfer Network")}
       </Heading>
       <Stack direction="row" my={4} spacing={4}>
         <Link to="create">
           <Button leftIcon={<AddIcon />} borderRadius="0">
-            Link New Partner
+            {t("linkNewPartner", "Link New Partner")}
           </Button>
         </Link>
       </Stack>

@@ -8,6 +8,7 @@ import VisHeader from "../../VisHeader";
 import NoDataCard from "../../NoDataCard";
 import getOnExport from "../../../utils/chartExport";
 import { PRODUCT_GENDER_COLORS } from "../../../data/colors";
+import { useTranslation } from "react-i18next";
 
 const FALLBACK_COLOR = "#aaaaaa";
 
@@ -27,6 +28,7 @@ export default function StockOverviewBars({
   width,
   height,
 }: StockOverviewBarsProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(BarChart);
 
   const { chartData, genderKeys } = useMemo(() => {
@@ -64,7 +66,7 @@ export default function StockOverviewBars({
     };
   }, [data, boxesOrItems]);
 
-  const heading = "Product Categories by Gender";
+  const heading = t("productCategoriesByGender", "Product Categories by Gender");
 
   if (chartData.length === 0) {
     return <NoDataCard header={heading} />;

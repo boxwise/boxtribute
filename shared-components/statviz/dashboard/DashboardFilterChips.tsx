@@ -1,4 +1,5 @@
 import { Button, Flex, Tag, TagCloseButton, TagLabel } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 
 interface DashboardFilterChip {
   key: string;
@@ -18,6 +19,7 @@ export default function DashboardFilterChips({
   onClearAllFilters,
   testIdPrefix,
 }: DashboardFilterChipsProps) {
+  const { t } = useTranslation();
   if (chips.length === 0) {
     return null;
   }
@@ -42,7 +44,7 @@ export default function DashboardFilterChips({
         colorScheme="gray"
         data-testid={`${testIdPrefix}-clear-all-filters-button`}
       >
-        Clear filters ({chips.length})
+        {t("clearFiltersLength", "Clear filters ({{length}})", { length: chips.length })}
       </Button>
     </Flex>
   );

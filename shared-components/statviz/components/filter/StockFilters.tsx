@@ -11,6 +11,7 @@ import type {
 } from "../../utils/dashboardFilters";
 import { genders } from "./constants";
 import { toFilterValues, toProductFilterValues } from "../../utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
 
 interface StockFiltersProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export function StockFilters({
   tags,
   onApply,
 }: StockFiltersProps) {
+  const { t } = useTranslation();
   const [staged, setStaged] = useState<StockAppliedFilters>(appliedFilters);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function StockFilters({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={1} spacing={4}>
         <MultiSelectFilter
-          fieldLabel="Product gender"
+          fieldLabel={t("productGender", "Product gender")}
           values={genders}
           filterId="sg-staged"
           filterValue={selectedGenderValues}
@@ -86,10 +88,10 @@ export function StockFilters({
               genders: selected.map((s) => s.value),
             }))
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel="Product"
+          fieldLabel={t("product", "Product")}
           values={productOptions}
           filterId="sp-staged"
           filterValue={selectedProductValues}
@@ -100,10 +102,10 @@ export function StockFilters({
               products: products.filter((p) => selectedIds.includes(p.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel="Product category"
+          fieldLabel={t("productCategory", "Product category")}
           values={categoryOptions}
           filterId="sc-staged"
           filterValue={selectedCategoryValues}
@@ -114,10 +116,10 @@ export function StockFilters({
               categories: categories.filter((c) => selectedIds.includes(c.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel="Location"
+          fieldLabel={t("location", "Location")}
           values={locationOptions}
           filterId="sl-staged"
           filterValue={selectedLocationValues}
@@ -128,10 +130,10 @@ export function StockFilters({
               locations: locations.filter((l) => selectedIds.includes(l.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <Box>
-          <FormLabel mb={2}>Tags</FormLabel>
+          <FormLabel mb={2}>{t("tags", "Tags")}</FormLabel>
           <TabbedTagDropdown
             availableTags={tags}
             includedTags={staged.includedTags}
@@ -145,7 +147,7 @@ export function StockFilters({
             onClearAll={() =>
               setStaged((prev) => ({ ...prev, includedTags: [], excludedTags: [] }))
             }
-            placeholder="Select tags"
+            placeholder={t("selectTags", "Select tags")}
           />
         </Box>
       </SimpleGrid>
@@ -157,7 +159,7 @@ export function StockFilters({
             width="100%"
             data-testid="stock-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -165,7 +167,7 @@ export function StockFilters({
             width="100%"
             data-testid="stock-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

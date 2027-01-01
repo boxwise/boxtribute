@@ -10,8 +10,10 @@ import { onError } from "@apollo/client/link/error";
 import { useErrorHandling } from "hooks/useErrorHandling";
 import { cache } from "queries/cache";
 import { getActiveSpan, startSpanManual } from "@sentry/react";
+import { useTranslation } from "react-i18next";
 
 function ApolloAuth0Provider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const { triggerError } = useErrorHandling();
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [auth0Token, setAuth0Token] = useState<string>("");
@@ -32,7 +34,7 @@ function ApolloAuth0Provider({ children }: { children: ReactNode }) {
     headers: {
       ...headers,
       Authorization: `Bearer ${auth0Token || ""}`,
-      "X-Clacks-Overhead": "GNU Terry Pratchett",
+      "X-Clacks-Overhead": t("gnuTerryPratchett", "GNU Terry Pratchett"),
     },
   }));
 
@@ -64,15 +66,29 @@ function ApolloAuth0Provider({ children }: { children: ReactNode }) {
     if (graphQLErrors) {
       graphQLErrors.forEach(({ message, locations, path, extensions }) => {
         triggerError({
-          message: `[GraphQL error]: Message: ${message}, Location: ${JSON.stringify(locations)}, Path: ${path}, Extensions: ${JSON.stringify(extensions?.description)}`,
-          userMessage: "Something went wrong!",
+          message: t(
+            "graphqlErrorMessageLocationLocationsPath",
+            "[GraphQL error]: Message: {{message}}, Location: {{locations}}, Path: {{path}}, Extensions: {{val}}",
+            {
+              message,
+              locations: JSON.stringify(locations),
+              path,
+              val: JSON.stringify(extensions?.description),
+            },
+          ),
+          userMessage: t("somethingWentWrong", "Something went wrong!"),
         });
       });
     }
     if (networkError) {
       triggerError({
-        message: `[Network error]: ${networkError}`,
-        userMessage: "Network Error! Please check your Internet connection!",
+        message: t("networkErrorNetworkError", "[Network error]: {{networkError}}", {
+          networkError,
+        }),
+        userMessage: t(
+          "networkErrorPleaseCheckYourInternet",
+          "Network Error! Please check your Internet connection!",
+        ),
       });
     }
   });

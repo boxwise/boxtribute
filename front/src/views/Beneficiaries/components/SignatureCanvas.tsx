@@ -8,6 +8,7 @@ import {
   parseSignature,
   serializeSignature,
 } from "./signature";
+import { useTranslation } from "react-i18next";
 
 interface ISignatureCanvasProps {
   /** Signature in the format of jquery.signature.js */
@@ -25,6 +26,7 @@ const GUIDE_COLOR = "#a0a0a0";
  * jquery.signature.js so that existing signatures can be displayed.
  */
 function SignatureCanvas({ value, onChange, readOnly = false }: ISignatureCanvasProps) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lines = useRef<SignatureLine[]>([]);
   const currentLine = useRef<SignatureLine | null>(null);
@@ -97,7 +99,7 @@ function SignatureCanvas({ value, onChange, readOnly = false }: ISignatureCanvas
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label={readOnly ? "Signature" : "Signature pad"}
+        aria-label={readOnly ? t("signature", "Signature") : t("signaturePad", "Signature pad")}
         data-testid="signature-canvas"
         width={SIGNATURE_WIDTH}
         height={SIGNATURE_HEIGHT}

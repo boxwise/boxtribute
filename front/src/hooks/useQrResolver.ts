@@ -4,6 +4,7 @@ import { GET_BOX_LABEL_IDENTIFIER_BY_QR_CODE } from "queries/queries";
 import { BOX_SCANNED_ON_FRAGMENT } from "queries/local-only";
 import { useErrorHandling } from "./useErrorHandling";
 import { Box } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export enum IQrResolverResultKind {
   SUCCESS = "success",
@@ -60,7 +61,10 @@ export const useQrResolver = () => {
           if (errors?.length) {
             // Likely an unexpected graphQL error.
             triggerError({
-              message: "QR code lookup failed. Please wait a bit and try again.",
+              message: i18next.t(
+                "qrCodeLookupFailedPleaseWaitABitAndTry",
+                "QR code lookup failed. Please wait a bit and try again.",
+              ),
             });
 
             return {
@@ -72,7 +76,7 @@ export const useQrResolver = () => {
           if (data.qrCode.__typename === "ResourceDoesNotExistError") {
             // Qr code does not exit in the DB
             triggerError({
-              message: "This is not a Boxtribute QR code!",
+              message: i18next.t("thisIsNotABoxtributeQrCode", "This is not a Boxtribute QR code!"),
             });
             return {
               kind: IQrResolverResultKind.NO_BOXTRIBUTE_QR,
@@ -81,7 +85,10 @@ export const useQrResolver = () => {
           } else if (data.qrCode.__typename === "InsufficientPermissionError") {
             // missing qr:read RBP
             triggerError({
-              message: `You don't have permission to access this QR-code!`,
+              message: i18next.t(
+                "youDontHavePermissionToAccessThisQrcode",
+                "You don't have permission to access this QR-code!",
+              ),
             });
             return {
               kind: IQrResolverResultKind.NOT_AUTHORIZED_FOR_QR,
@@ -98,7 +105,10 @@ export const useQrResolver = () => {
             } else if (data.qrCode.box?.__typename === "InsufficientPermissionError") {
               // missing stock:read RBP
               triggerError({
-                message: `You don't have permission to access this box!`,
+                message: i18next.t(
+                  "youDontHavePermissionToAccessThisBox",
+                  "You don't have permission to access this box!",
+                ),
               });
               return {
                 kind: IQrResolverResultKind.NOT_AUTHORIZED_FOR_BOX,
@@ -126,7 +136,10 @@ export const useQrResolver = () => {
         .catch((err) => {
           // Likely an unexpected network error.
           triggerError({
-            message: "QR code lookup failed. Please wait a bit and try again.",
+            message: i18next.t(
+              "qrCodeLookupFailedPleaseWaitABitAndTry",
+              "QR code lookup failed. Please wait a bit and try again.",
+            ),
           });
 
           return {
@@ -160,7 +173,7 @@ export const useQrResolver = () => {
 
       if (!extractedQrHashFromUrl) {
         triggerError({
-          message: "This is not a Boxtribute QR code!",
+          message: i18next.t("thisIsNotABoxtributeQrCode", "This is not a Boxtribute QR code!"),
         });
 
         setLoading(false);

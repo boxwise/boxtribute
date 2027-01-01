@@ -3,6 +3,7 @@ import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { FilteringSortingTable } from "components/Table/Table";
 import { ITransaction } from "./BalanceTab";
 import { formatDisplayDate } from "./transformers";
+import { useTranslation } from "react-i18next";
 
 interface IPurchasesTabProps {
   beneficiaryId: string;
@@ -23,6 +24,7 @@ const productName = (transaction: ITransaction) =>
 const columnHelper = createColumnHelper<ITransaction>();
 
 function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabProps) {
+  const { t } = useTranslation();
   const columns: ColumnDef<ITransaction, any>[] = [
     columnHelper.accessor(productName, {
       id: "product",
@@ -37,7 +39,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
     }),
     columnHelper.accessor((transaction) => Math.abs(transaction.value ?? 0), {
       id: "tokens",
-      header: `${currencyName} Spent`,
+      header: t("currencyNameSpent", "{{currencyName}} Spent", { currencyName }),
       cell: ({ row }) => Math.abs(row.original.value ?? 0),
       meta: { isNumeric: true },
     }),
@@ -48,7 +50,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
     }),
     columnHelper.accessor((transaction) => transaction.createdBy?.name, {
       id: "createdBy",
-      header: "Checked out by",
+      header: t("checkedOutBy", "Checked out by"),
       cell: ({ row }) => row.original.createdBy?.name,
     }),
     columnHelper.accessor((transaction) => transaction.createdOn, {
@@ -67,7 +69,7 @@ function PurchasesTab({ beneficiaryId, currencyName, purchases }: IPurchasesTabP
         borderRadius={0}
         mb={4}
       >
-        New Purchase
+        {t("newPurchase", "New Purchase")}
       </Button>
       <FilteringSortingTable
         testId="purchases-table"

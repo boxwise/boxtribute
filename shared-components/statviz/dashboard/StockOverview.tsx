@@ -32,6 +32,7 @@ import {
 import { FilterPanel } from "../../filter/FilterPanel";
 import { StockFilters } from "./../components/filter/StockFilters";
 import DashboardFilterChips from "./DashboardFilterChips";
+import { useTranslation } from "react-i18next";
 
 interface StockOverviewProps {
   isActive: boolean;
@@ -48,6 +49,7 @@ export default function StockOverview({
   locations,
   tags,
 }: StockOverviewProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const appliedFilters = useMemo(
@@ -142,7 +144,7 @@ export default function StockOverview({
     <AccordionItem id="dashboard-section-stock" bg="#f4f4f5">
       <AccordionButton _hover={{ bg: "#f4f4f5" }} padding="15px 10px">
         <Box as="span" flex="1" textAlign="left">
-          <Heading size="md">Stock Overview</Heading>
+          <Heading size="md">{t("stockOverview", "Stock Overview")}</Heading>
         </Box>
         <AccordionIcon />
       </AccordionButton>
@@ -162,10 +164,15 @@ export default function StockOverview({
                 bg="white"
                 width="120px"
               >
-                <option value="boxesCount">Boxes</option>
-                <option value="itemsCount">Items</option>
+                <option value="boxesCount">{t("boxes", "Boxes")}</option>
+                <option value="itemsCount">{t("items", "Items")}</option>
               </Select>
-              <FilterPanel label="Stock Filters" isOpen={isOpen} onOpen={onOpen} onClose={onClose}>
+              <FilterPanel
+                label={t("stockFilters", "Stock Filters")}
+                isOpen={isOpen}
+                onOpen={onOpen}
+                onClose={onClose}
+              >
                 <StockFilters
                   isOpen={isOpen}
                   onClose={onClose}

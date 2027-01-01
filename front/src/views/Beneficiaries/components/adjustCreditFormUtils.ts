@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { format } from "date-fns";
 import { optionalNonNegativeInteger } from "./beneficiaryFormUtils";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 /** A family that is given credit, represented by its family head */
 export interface IGiveCreditRecipient {
@@ -52,4 +53,6 @@ export const givesCredit = (values: Partial<IAdjustCreditFormInput>) =>
 
 /** E.g. "New cycle started Tuesday 15 December 2026" */
 export const newCycleDescription = (date: Date = new Date()) =>
-  `New cycle started ${format(date, "EEEE d MMMM yyyy")}`;
+  i18next.t("newCycleStartedDate", "New cycle started {{date}}", {
+    date: format(date, "EEEE d MMMM yyyy"),
+  });

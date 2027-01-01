@@ -13,6 +13,7 @@ import { Tag, TagLabel } from "@chakra-ui/react";
 import { colorIsBright } from "utils/helpers";
 import { TagsTable } from "./TagsTable";
 import { DateCell } from "components/Table/Cells";
+import { useTranslation } from "react-i18next";
 
 export const TAGS_QUERY = graphql(
   `
@@ -62,6 +63,7 @@ function nullableDateSortingFn(rowA: Row<TagRow>, rowB: Row<TagRow>, columnId: s
 }
 
 export function TagsContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -107,7 +109,7 @@ export function TagsContainer() {
         },
       },
       {
-        header: "Apply to",
+        header: t("applyTo"),
         accessorKey: "application",
         id: "application",
         meta: { Filter: SelectColumnFilter },
@@ -132,21 +134,21 @@ export function TagsContainer() {
         sortingFn: nullableDateSortingFn,
       },
       {
-        header: "Last Modified On",
+        header: t("lastModifiedOn", "Last Modified On"),
         accessorKey: "lastModifiedOn",
         id: "lastModifiedOn",
         cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
       {
-        header: "Last Used On",
+        header: t("lastUsedOn", "Last Used On"),
         accessorKey: "lastUsedOn",
         id: "lastUsedOn",
         cell: DateCell,
         sortingFn: nullableDateSortingFn,
       },
     ],
-    [],
+    [t],
   );
 
   if (error) throw error;

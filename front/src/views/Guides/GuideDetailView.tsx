@@ -30,6 +30,7 @@ import { Link as RouterLink, Navigate, useParams } from "react-router-dom";
 import { GUIDES } from "./guidesData";
 import type { GuideReference } from "./guidesData";
 import { DESKTOP_OR_TABLET_SCREEN_MEDIA_QUERY } from "components/HeaderMenu/consts";
+import { useTranslation } from "react-i18next";
 
 // Type cast needed due to peer @types/react version mismatch with react-markdown
 const ReactMarkdown = ReactMarkdownBase as unknown as React.FC<{
@@ -48,6 +49,7 @@ function StepContent({
   markdown?: string;
   note?: string;
 }) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
@@ -63,9 +65,9 @@ function StepContent({
             cursor="zoom-in"
             role="button"
             tabIndex={0}
-            aria-label="Enlarge image"
+            aria-label={t("enlargeImage", "Enlarge image")}
             onClick={onOpen}
-            title="Click to enlarge"
+            title={t("clickToEnlarge", "Click to enlarge")}
           />
         )}
 
@@ -158,6 +160,7 @@ function ReferenceSection({
   isDesktop: boolean;
   reference: GuideReference;
 }) {
+  const { t } = useTranslation();
   const content = isDesktop
     ? reference.markdown
     : reference.mobileContent !== undefined
@@ -181,7 +184,7 @@ function ReferenceSection({
         color="gray.500"
         mb={2}
       >
-        Reference
+        {t("reference", "Reference")}
       </Text>
       <Text fontWeight="bold" fontSize="md" mb={4}>
         {reference.title}
@@ -290,6 +293,7 @@ function ReferenceSection({
 }
 
 export default function GuideDetailView() {
+  const { t } = useTranslation();
   const { baseId, guideSlug } = useParams<{ baseId: string; guideSlug: string }>();
   const [isDesktop] = useMediaQuery(DESKTOP_OR_TABLET_SCREEN_MEDIA_QUERY);
 
@@ -355,7 +359,7 @@ export default function GuideDetailView() {
                 to={guidesPath}
                 color="gray.500"
               >
-                Guide
+                {t("guide", "Guide")}
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbItem isCurrentPage>
@@ -373,7 +377,7 @@ export default function GuideDetailView() {
             onClick={handleDownloadPDF}
             className="no-print"
           >
-            Export PDF
+            {t("exportPdf", "Export PDF")}
           </Button>
         </Flex>
 
@@ -393,7 +397,9 @@ export default function GuideDetailView() {
           <Tag variant="subtle" colorScheme={"brandBlue"} fontSize="xs">
             <TagLeftIcon boxSize={3} as={TimeIcon} />
             <TagLabel fontWeight="bold" textTransform="uppercase" letterSpacing="wide">
-              {guide.estimatedMinutes} min to set up
+              {t("estimatedMinutesMinToSetUp", "{{estimatedMinutes}} min to set up", {
+                estimatedMinutes: guide.estimatedMinutes,
+              })}
             </TagLabel>
           </Tag>
         </HStack>
@@ -417,7 +423,7 @@ export default function GuideDetailView() {
             color="brandRed.300"
             mb={1}
           >
-            The requirement — in your words
+            {t("theRequirementInYourWords", "The requirement — in your words")}
           </Text>
           <Text fontSize="sm" color="gray.700" mr={2} fontStyle="italic">
             {guide.requirement}
@@ -456,10 +462,10 @@ export default function GuideDetailView() {
           <Box bg="white" boxShadow="md" border="1px solid" borderColor="gray.200" p={6} mb={6}>
             <Flex justify="space-between" align="center" mb={4}>
               <Text fontWeight="bold" fontSize="md">
-                How you do it in Boxtribute
+                {t("howYouDoItInBoxtribute", "How you do it in Boxtribute")}
               </Text>
               <Text fontSize="xs" color="gray.400">
-                Tap a step to see the screen
+                {t("tapAStepToSeeTheScreen", "Tap a step to see the screen")}
               </Text>
             </Flex>
 
@@ -499,7 +505,7 @@ export default function GuideDetailView() {
                           </Text>
                           {s.optional && (
                             <Badge fontSize="xs" colorScheme="gray" variant="subtle">
-                              Optional
+                              {t("optional", "Optional")}
                             </Badge>
                           )}
                         </HStack>
@@ -530,7 +536,7 @@ export default function GuideDetailView() {
         ) : (
           <Box bg="white" border="1px solid" borderColor="gray.200" p={4} mb={6}>
             <Text fontWeight="bold" fontSize="md" mb={3}>
-              How you do it in Boxtribute
+              {t("howYouDoItInBoxtribute", "How you do it in Boxtribute")}
             </Text>
 
             <HStack spacing={2} mb={step.description ? 1 : 4}>
@@ -549,7 +555,7 @@ export default function GuideDetailView() {
               </Text>
               {step.optional && (
                 <Badge fontSize="xs" colorScheme="gray" variant="subtle">
-                  Optional
+                  {t("optional", "Optional")}
                 </Badge>
               )}
             </HStack>
@@ -577,7 +583,7 @@ export default function GuideDetailView() {
             onClick={handleDownloadPDF}
             w="full"
           >
-            Export PDF
+            {t("exportPdf", "Export PDF")}
           </Button>
         </Box>
 
@@ -589,7 +595,7 @@ export default function GuideDetailView() {
             variant="outline"
             size="sm"
           >
-            ← Prev
+            {t("prev", "← Prev")}
           </Button>
 
           <Button
@@ -602,7 +608,7 @@ export default function GuideDetailView() {
             _hover={{ bg: "brandBlue.200" }}
             _disabled={{ opacity: 0.5, cursor: "not-allowed" }}
           >
-            Next →
+            {t("next", "Next →")}
           </Button>
         </Flex>
 
@@ -618,7 +624,7 @@ export default function GuideDetailView() {
           >
             <Divider flex={1} borderColor="green.300" />
             <Text fontSize="sm" color="green.700" fontWeight="semibold">
-              You have reached the end of this Guide
+              {t("youHaveReachedTheEndOfThisGuide", "You have reached the end of this Guide")}
             </Text>
             <Circle size={6} bg="brandGreen" color="white">
               <CheckIcon boxSize={3} />
@@ -638,7 +644,7 @@ export default function GuideDetailView() {
               color="gray.500"
               mb={3}
             >
-              The Feature Underneath
+              {t("theFeatureUnderneath", "The Feature Underneath")}
             </Text>
             <HStack flexWrap="wrap" spacing={2} mb={3}>
               {guide.features.map((feature) => (
@@ -668,7 +674,7 @@ export default function GuideDetailView() {
               color="gray.500"
               mb={3}
             >
-              More Guides
+              {t("moreGuides", "More Guides")}
             </Text>
             <VStack align="stretch" spacing={3} divider={<Divider />}>
               {otherGuides.map((og) => (
@@ -705,7 +711,8 @@ export default function GuideDetailView() {
           mt={8}
           mb={4}
         >
-          Boxtribute · Guide · Step {currentStep + 1} of {guide.steps.length}
+          {t("boxtributeGuideStep", "Boxtribute · Guide · Step")} {currentStep + 1}{" "}
+          {t("ofLength", "of {{length}}", { length: guide.steps.length })}
         </Text>
       </Box>
     </>

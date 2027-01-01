@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { Flex, Tag, TagLabel, TagCloseButton, Button } from "@chakra-ui/react";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import type { ShipmentColumnFilter, ShipmentFilterId } from "./types";
+import { useTranslation } from "react-i18next";
 
 interface ShipmentFilterChipsProps {
   filters: ShipmentColumnFilter[];
@@ -24,6 +25,7 @@ export function ShipmentFilterChips({
   onRemoveFilter,
   onClearAllFilters,
 }: ShipmentFilterChipsProps) {
+  const { t } = useTranslation();
   const getValueLabel = useCallback(
     (filterId: ShipmentFilterId, value: string): string => {
       if (filterId === "state") {
@@ -90,7 +92,9 @@ export function ShipmentFilterChips({
         colorScheme="gray"
         data-testid="clear-all-filters-button"
       >
-        Clear filters ({totalFilterCount})
+        {t("clearFiltersTotalFilterCount", "Clear filters ({{totalFilterCount}})", {
+          totalFilterCount,
+        })}
       </Button>
     </Flex>
   );

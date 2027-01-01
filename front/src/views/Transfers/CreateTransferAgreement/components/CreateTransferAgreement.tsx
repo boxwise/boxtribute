@@ -9,6 +9,8 @@ import SelectField, { IDropdownOption } from "components/Form/SelectField";
 import DateField from "components/Form/DateField";
 import { addDays } from "date-fns";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export interface IBaseData {
   id: string;
@@ -34,20 +36,26 @@ export const TransferAgreementFormDataSchema = z
     ),
     partnerOrganisation: z.object(singleSelectOptionShape, {
       error: (iss) =>
-        iss.input === undefined ? "Please select a partner organisation" : "Invalid input.",
+        iss.input === undefined
+          ? i18next.t("pleaseSelectAPartnerOrganisation", "Please select a partner organisation")
+          : i18next.t("invalidInput", "Invalid input."),
     }),
     partnerOrganisationSelectedBases: z.object(singleSelectOptionShape).array().optional(),
     validFrom: z
       .date({
         error: (issue) =>
-          issue.input === undefined ? "Please enter a valid date" : "Please enter a valid date",
+          issue.input === undefined
+            ? i18next.t("pleaseEnterAValidDate", "Please enter a valid date")
+            : i18next.t("pleaseEnterAValidDate", "Please enter a valid date"),
       })
       .optional()
       .transform((value) => value?.toISOString().substring(0, 10)),
     validUntil: z
       .date({
         error: (issue) =>
-          issue.input === undefined ? "Please enter a valid date" : "Please enter a valid date",
+          issue.input === undefined
+            ? i18next.t("pleaseEnterAValidDate", "Please enter a valid date")
+            : i18next.t("pleaseEnterAValidDate", "Please enter a valid date"),
       })
       .optional()
       .transform((value) => value?.toISOString().substring(0, 10)),
@@ -82,6 +90,7 @@ function CreateTransferAgreement({
   partnerOrganisationsWithTheirBasesData,
   onSubmitCreateTransferAgreementForm,
 }: ICreateTranferAgreementProps) {
+  const { t } = useTranslation();
   const sourceBasesForDropdownGroups: Array<IDropdownOption> | undefined =
     currentOrganisation?.bases.map((base) => ({
       label: base.name,
@@ -173,7 +182,7 @@ function CreateTransferAgreement({
   return (
     <Box w={["100%", "100%", "60%", "40%"]}>
       <Heading fontWeight="bold" mb={2} as="h2">
-        New Transfer Agreement
+        {t("newTransferAgreement", "New Transfer Agreement")}
       </Heading>
       <form onSubmit={handleSubmit(onSubmit)}>
         <List spacing={2}>
@@ -181,8 +190,8 @@ function CreateTransferAgreement({
             <SelectField
               fieldId="currentOrganisationSelectedBases"
               isMulti
-              fieldLabel={`${currentOrganisation?.name} Bases`}
-              placeholder="Please select base(s)"
+              fieldLabel={t("valBases", "{{val}} Bases", { val: currentOrganisation?.name })}
+              placeholder={t("pleaseSelectBases", "Please select base(s)")}
               options={sourceBasesForDropdownGroups}
               errors={errors}
               control={control}
@@ -191,8 +200,8 @@ function CreateTransferAgreement({
           <ListItem>
             <SelectField
               fieldId="partnerOrganisation"
-              fieldLabel="Partner organisation"
-              placeholder="Please select an organisation"
+              fieldLabel={t("partnerOrganisation", "Partner organisation")}
+              placeholder={t("pleaseSelectAnOrganisation", "Please select an organisation")}
               options={partnerOrganisationsForDropdownGroups}
               errors={errors}
               control={control}
@@ -201,8 +210,8 @@ function CreateTransferAgreement({
           <ListItem>
             <SelectField
               fieldId="partnerOrganisationSelectedBases"
-              fieldLabel="Partner bases"
-              placeholder="All bases (default)"
+              fieldLabel={t("partnerBases", "Partner bases")}
+              placeholder={t("allBasesDefault", "All bases (default)")}
               errors={errors}
               isMulti
               isRequired={false}
@@ -213,7 +222,7 @@ function CreateTransferAgreement({
           <ListItem>
             <DateField
               fieldId="validFrom"
-              fieldLabel="Valid from"
+              fieldLabel={t("validFrom", "Valid from")}
               errors={errors}
               control={control}
               register={register}
@@ -225,7 +234,7 @@ function CreateTransferAgreement({
           <ListItem>
             <DateField
               fieldId="validUntil"
-              fieldLabel="Valid until"
+              fieldLabel={t("validUntil", "Valid until")}
               errors={errors}
               control={control}
               register={register}
@@ -235,7 +244,7 @@ function CreateTransferAgreement({
             />
           </ListItem>
           <ListItem>
-            <FormLabel htmlFor="comment">Comment</FormLabel>
+            <FormLabel htmlFor="comment">{t("comment", "Comment")}</FormLabel>
             <Box border="2px" borderRadius={0}>
               <Input border="0" borderRadius={0} type="string" {...register("comment")} />
             </Box>
@@ -252,7 +261,7 @@ function CreateTransferAgreement({
             backgroundColor="blue.500"
             color="white"
           >
-            Link New Partner
+            {t("linkNewPartner", "Link New Partner")}
           </Button>
           <Button
             size="md"
@@ -262,7 +271,7 @@ function CreateTransferAgreement({
             variant="outline"
             onClick={() => navigate(`/bases/${baseId}/transfers/agreements`)}
           >
-            Nevermind
+            {t("nevermind", "Nevermind")}
           </Button>
         </Stack>
       </form>

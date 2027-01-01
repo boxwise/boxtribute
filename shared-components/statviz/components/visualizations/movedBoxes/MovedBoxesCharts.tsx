@@ -6,6 +6,7 @@ import ShipmentsPieChart from "./ShipmentsPieChart";
 import ShipmentsOverTimeChart from "./ShipmentsOverTimeChart";
 import { MovedBoxes, MovedBoxesResult } from "../../../../../graphql/types";
 import type { BoxesOrItemsCount, MovementDirection } from "../../../utils/dashboardFilters";
+import { useTranslation, Trans } from "react-i18next";
 
 interface IMovedBoxesChartsProps {
   movedBoxes: Partial<MovedBoxes>;
@@ -20,6 +21,7 @@ export default function MovedBoxesCharts({
   boxesOrItems,
   direction,
 }: IMovedBoxesChartsProps) {
+  const { t } = useTranslation();
   const { outgoingCount, incomingCount } = useMemo(() => {
     const cutoff = subMonths(new Date(), 6);
     const targetTypeMap = new Map(
@@ -65,19 +67,29 @@ export default function MovedBoxesCharts({
   return (
     <VStack align="stretch" spacing={6}>
       <Text fontWeight="bold" color="gray.500">
-        In the last{" "}
-        <Text fontWeight="bold" as="span" color="black">
-          6 months
-        </Text>
-        , you had{" "}
+        <Trans i18nKey="inTheLast6MonthsYouHad">
+          In the last{" "}
+          <Text fontWeight="bold" as="span" color="black">
+            6 months
+          </Text>
+          , you had
+        </Trans>{" "}
         <Text fontWeight="bold" as="span" color="black">
           {outgoingCount}
         </Text>{" "}
-        outgoing {outgoingCount === 1 ? "shipment" : "shipments"}, and{" "}
+        {t("outgoingShipmentsAnd", {
+          defaultValue_one: "outgoing shipment, and",
+          defaultValue_other: "outgoing shipments, and",
+          count: outgoingCount,
+        })}{" "}
         <Text fontWeight="bold" as="span" color="black">
           {incomingCount}
         </Text>{" "}
-        incoming {incomingCount === 1 ? "shipment" : "shipments"}.
+        {t("incomingShipments", {
+          defaultValue_one: "incoming shipment.",
+          defaultValue_other: "incoming shipments.",
+          count: incomingCount,
+        })}
       </Text>
       <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
         <BoxFlowSankey

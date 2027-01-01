@@ -1,14 +1,35 @@
 import { Box, Grid, HStack, Icon, Text, VStack } from "@chakra-ui/react";
 import { ArrowForwardIcon } from "@chakra-ui/icons";
 import { Link as RouterLink, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import i18next from "../../utils/i18n";
 
 const FEATURED_GUIDES = [
-  { slug: "roles-and-permissions", title: "Set up roles & team permissions" },
-  { slug: "identify-most-vulnerable", title: "Identify & prioritise the most vulnerable" },
-  { slug: "organise-warehouse-space", title: "Organise your warehouse space" },
+  {
+    slug: "roles-and-permissions",
+    get title() {
+      return i18next.t("setUpRolesTeamPermissions", "Set up roles & team permissions");
+    },
+  },
+  {
+    slug: "identify-most-vulnerable",
+    get title() {
+      return i18next.t(
+        "identifyPrioritiseTheMostVulnerable",
+        "Identify & prioritise the most vulnerable",
+      );
+    },
+  },
+  {
+    slug: "organise-warehouse-space",
+    get title() {
+      return i18next.t("organiseYourWarehouseSpace", "Organise your warehouse space");
+    },
+  },
 ];
 
 export default function GuideBanner() {
+  const { t } = useTranslation();
   const { baseId } = useParams();
   const guidesPath = `/bases/${baseId}/guides`;
 
@@ -25,17 +46,19 @@ export default function GuideBanner() {
               textTransform="uppercase"
               color="brandYellow.200"
             >
-              Guide
+              {t("guide", "Guide")}
             </Text>
           </HStack>
 
           <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="bold" lineHeight="short">
-            New here? Start with what most teams ask.
+            {t("newHereStartWithWhatMostTeamsAsk", "New here? Start with what most teams ask.")}
           </Text>
 
           <Text fontSize="sm" color="whiteAlpha.800">
-            The Guide maps your own requirements to how Boxtribute already does them. Browse the
-            most-asked capabilities.
+            {t(
+              "theGuideMapsYourOwnRequirementsToHow",
+              "The Guide maps your own requirements to how Boxtribute already does them. Browse the most-asked capabilities.",
+            )}
           </Text>
         </VStack>
 
@@ -74,7 +97,7 @@ export default function GuideBanner() {
               _hover={{ textDecoration: "underline" }}
               pt={2}
             >
-              Browse the full guide →
+              {t("browseTheFullGuide", "Browse the full guide →")}
             </Text>
           </VStack>
         </Box>

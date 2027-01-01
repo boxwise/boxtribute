@@ -6,6 +6,7 @@ import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
 import { SHIPMENT_FIELDS_FRAGMENT } from "queries/fragments";
 import { FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export enum IAssignBoxToShipmentResultKind {
   BAD_USER_INPUT = "badUserInput", // no Boxes InStock were passed to the function
@@ -110,7 +111,10 @@ export const useAssignBoxesToShipment = () => {
             if (errorCode === "FORBIDDEN") {
               if (showErrors)
                 triggerError({
-                  message: "You don't have the permissions to assign boxes to this shipment.",
+                  message: i18next.t(
+                    "youDontHaveThePermissionsToAssignBoxesTo",
+                    "You don't have the permissions to assign boxes to this shipment.",
+                  ),
                 });
               return {
                 kind: IAssignBoxToShipmentResultKind.NOT_AUTHORIZED,
@@ -124,7 +128,10 @@ export const useAssignBoxesToShipment = () => {
             if (errorCode === "BAD_USER_INPUT") {
               if (showErrors)
                 triggerError({
-                  message: "The shipment is not in the Preparing state.",
+                  message: i18next.t(
+                    "theShipmentIsNotInThePreparingState",
+                    "The shipment is not in the Preparing state.",
+                  ),
                 });
               return {
                 kind: IAssignBoxToShipmentResultKind.WRONG_SHIPMENT_STATE,
@@ -136,7 +143,10 @@ export const useAssignBoxesToShipment = () => {
             }
             if (showErrors)
               triggerError({
-                message: "Could not assign boxes to shipment. Try again?",
+                message: i18next.t(
+                  "couldNotAssignBoxesToShipmentTryAgain",
+                  "Could not assign boxes to shipment. Try again?",
+                ),
               });
             // General error
             return {
@@ -149,7 +159,12 @@ export const useAssignBoxesToShipment = () => {
           }
           if (filters) {
             if (showToasts)
-              createToast({ message: "The boxes were successfully assigned to the shipment." });
+              createToast({
+                message: i18next.t(
+                  "theBoxesWereSuccessfullyAssignedToThe",
+                  "The boxes were successfully assigned to the shipment.",
+                ),
+              });
             return {
               kind: IAssignBoxToShipmentResultKind.SUCCESS,
               requestedBoxes: boxes,
@@ -176,9 +191,11 @@ export const useAssignBoxesToShipment = () => {
           if (assignedBoxes.length) {
             if (showToasts)
               createToast({
-                message: `${
-                  assignedBoxes.length === 1 ? "A Box was" : `${assignedBoxes.length} Boxes were`
-                } successfully assigned to the shipment.`,
+                message: i18next.t("countBoxesWereSuccessfullyAssignedToThe", {
+                  defaultValue_one: "A Box was successfully assigned to the shipment.",
+                  defaultValue_other: "{{count}} Boxes were successfully assigned to the shipment.",
+                  count: assignedBoxes.length,
+                }),
               });
           }
           // Not all Boxes were assigned
@@ -206,7 +223,10 @@ export const useAssignBoxesToShipment = () => {
             setIsLoading(false);
             if (showErrors)
               triggerError({
-                message: "Could not assign boxes to shipment. Try again?",
+                message: i18next.t(
+                  "couldNotAssignBoxesToShipmentTryAgain",
+                  "Could not assign boxes to shipment. Try again?",
+                ),
               });
             return {
               kind: IAssignBoxToShipmentResultKind.NETWORK_FAIL,
@@ -256,7 +276,10 @@ export const useAssignBoxesToShipment = () => {
             if (errorCode === "FORBIDDEN") {
               if (showToastMessage)
                 triggerError({
-                  message: "You don't have the permissions to remove boxes from this shipment.",
+                  message: i18next.t(
+                    "youDontHaveThePermissionsToRemoveBoxes",
+                    "You don't have the permissions to remove boxes from this shipment.",
+                  ),
                 });
               return {
                 kind: IAssignBoxToShipmentResultKind.NOT_AUTHORIZED,
@@ -270,7 +293,10 @@ export const useAssignBoxesToShipment = () => {
             if (errorCode === "BAD_USER_INPUT") {
               if (showToastMessage)
                 triggerError({
-                  message: "The shipment is not in the Preparing state.",
+                  message: i18next.t(
+                    "theShipmentIsNotInThePreparingState",
+                    "The shipment is not in the Preparing state.",
+                  ),
                 });
               return {
                 kind: IAssignBoxToShipmentResultKind.WRONG_SHIPMENT_STATE,
@@ -282,7 +308,10 @@ export const useAssignBoxesToShipment = () => {
             }
             if (showToastMessage)
               triggerError({
-                message: "Could not remove boxes from shipment. Try again?",
+                message: i18next.t(
+                  "couldNotRemoveBoxesFromShipmentTryAgain",
+                  "Could not remove boxes from shipment. Try again?",
+                ),
               });
             // General error
             return {
@@ -313,11 +342,13 @@ export const useAssignBoxesToShipment = () => {
           if (unassignedBoxes.length) {
             if (showToastMessage)
               createToast({
-                message: `${
-                  unassignedBoxes.length === 1
-                    ? "A Box was"
-                    : `${unassignedBoxes.length} Boxes were`
-                } successfully unassigned from the corresponding shipment.`,
+                message: i18next.t("countBoxesWereSuccessfullyUnassignedFrom", {
+                  defaultValue_one:
+                    "A Box was successfully unassigned from the corresponding shipment.",
+                  defaultValue_other:
+                    "{{count}} Boxes were successfully unassigned from the corresponding shipment.",
+                  count: unassignedBoxes.length,
+                }),
               });
           }
           // Not all Boxes were unassigned
@@ -345,7 +376,10 @@ export const useAssignBoxesToShipment = () => {
             setIsLoading(false);
             if (showToastMessage)
               triggerError({
-                message: "Could not remove boxes from shipment. Try again?",
+                message: i18next.t(
+                  "couldNotRemoveBoxesFromShipmentTryAgain",
+                  "Could not remove boxes from shipment. Try again?",
+                ),
               });
             return {
               kind: IAssignBoxToShipmentResultKind.NETWORK_FAIL,

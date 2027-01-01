@@ -14,6 +14,7 @@ import { ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY } from "views/BoxCreate/BoxCr
 import { graphql } from "../../../../../graphql/graphql";
 import { z } from "zod";
 import { TagForm, TagSchema } from "../components/TagForm";
+import { useTranslation } from "react-i18next";
 
 export type ICreateTagFormOutput = z.output<typeof TagSchema>;
 
@@ -70,6 +71,7 @@ export const CREATE_TAG_MUTATION = graphql(
 const createTagErrorToastText = "Could not create this tag! Try again?";
 
 function CreateTagFormContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { createToast } = useNotification();
@@ -108,7 +110,7 @@ function CreateTagFormContainer() {
           switch (result.__typename) {
             case "Tag":
               createToast({
-                message: `The tag was successfully created.`,
+                message: t("theTagWasSuccessfullyCreated", "The tag was successfully created."),
               });
               navigate(`..`);
 
@@ -116,12 +118,15 @@ function CreateTagFormContainer() {
             case "InsufficientPermissionError":
             case "UnauthorizedForBaseError":
               triggerError({
-                message: "You don't have permission to create a tag!",
+                message: t(
+                  "youDontHavePermissionToCreateATag",
+                  "You don't have permission to create a tag!",
+                ),
               });
               break;
             case "InvalidColorError":
               triggerError({
-                message: "Color must be a valid color string.",
+                message: t("colorMustBeAValidColorString", "Color must be a valid color string."),
               });
               break;
             default:
@@ -138,20 +143,21 @@ function CreateTagFormContainer() {
           });
         });
     },
-    [createTag, baseId, triggerError, createToast, navigate],
+    [createTag, baseId, triggerError, createToast, navigate, t],
   );
 
   return <TagForm onSubmit={onSubmit} isLoading={isCreateTagLoading} />;
 }
 
 export function CreateTagView() {
+  const { t } = useTranslation();
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Tags" linkPath=".." />
+      <MobileBreadcrumbButton label={t("backToManageTags", "Back to Manage Tags")} linkPath=".." />
       <Center>
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Add New Tag
+            {t("addNewTag", "Add New Tag")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

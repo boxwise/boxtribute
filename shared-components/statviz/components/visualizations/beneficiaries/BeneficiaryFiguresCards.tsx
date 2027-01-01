@@ -1,5 +1,6 @@
 import { Box, SimpleGrid, Text, Card, CardBody } from "@chakra-ui/react";
 import { BeneficiaryFigures } from "../../../../../graphql/types";
+import { useTranslation } from "react-i18next";
 
 interface StatCardProps {
   label: string;
@@ -32,29 +33,36 @@ interface BeneficiaryFiguresCardsProps {
 }
 
 export default function BeneficiaryFiguresCards({ figures }: BeneficiaryFiguresCardsProps) {
+  const { t } = useTranslation();
   const cards: StatCardProps[] = [
     {
-      label: "Avg. major head of household",
+      label: t("avgMajorHeadOfHousehold", "Avg. major head of household"),
       value: `${(figures.majorFamilyHeadGenderPercentage * 100).toFixed(1)}% ${figures.majorFamilyHeadGender}`,
     },
     {
-      label: "Average household size",
+      label: t("averageHouseholdSize", "Average household size"),
       value: figures.averageFamilySize.toFixed(1),
     },
     {
-      label: "Avg. items per Free Shop visit per beneficiary",
+      label: t(
+        "avgItemsPerFreeShopVisitPerBeneficiary",
+        "Avg. items per Free Shop visit per beneficiary",
+      ),
       value: figures.averageItemsPerVisitPerBeneficiary.toFixed(1),
     },
     {
-      label: "Avg. total Free Shop items checked out per beneficiary",
+      label: t(
+        "avgTotalFreeShopItemsCheckedOutPer",
+        "Avg. total Free Shop items checked out per beneficiary",
+      ),
       value: figures.averageTotalItemsPerBeneficiary.toFixed(1),
     },
     {
-      label: "New registrations (last 30 days)",
+      label: t("newRegistrationsLast30Days", "New registrations (last 30 days)"),
       value: String(figures.newRegistrationsLast30Days),
     },
     {
-      label: "Without Free Shop visit (last 90 days)",
+      label: t("withoutFreeShopVisitLast90Days", "Without Free Shop visit (last 90 days)"),
       value: `${(figures.percentageWithoutFreeshopVisitLast90Days * 100).toFixed(1)}%`,
     },
   ];
@@ -63,7 +71,7 @@ export default function BeneficiaryFiguresCards({ figures }: BeneficiaryFiguresC
     <Card>
       <CardBody>
         <Text mb={5} fontWeight="bold" fontSize="xl">
-          Beneficiary Insights
+          {t("beneficiaryInsights", "Beneficiary Insights")}
         </Text>
         <SimpleGrid columns={2} spacing={3} minChildWidth="160px">
           {cards.map((card) => (

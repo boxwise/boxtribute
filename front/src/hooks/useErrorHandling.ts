@@ -1,5 +1,6 @@
 import { useToast, UseToastOptions } from "@chakra-ui/react";
 import { useCallback } from "react";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export interface ITriggerErrorProps extends UseToastOptions {
   message: string;
@@ -21,7 +22,7 @@ export const useErrorHandling = () => {
         position: "top-right",
         variant: "subtle",
         status: "error",
-        title: "Error",
+        title: i18next.t("error", "Error"),
         description: userMessage || message,
       });
     },

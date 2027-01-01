@@ -4,6 +4,7 @@ import { graphql } from "../../../../../graphql/graphql";
 import { useNotification } from "hooks/useNotification";
 import { NO_PERMISSION_MESSAGE } from "../beneficiaryMutations";
 import { IAdjustCreditFormData, toAdjustCreditInput } from "../components/adjustCreditFormUtils";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const ADJUST_CREDIT_FOR_BENEFICIARIES = graphql(`
   mutation AdjustCreditForBeneficiaries($updateInput: BeneficiariesAdjustCreditInput!) {
@@ -21,7 +22,12 @@ export const ADJUST_CREDIT_FOR_BENEFICIARIES = graphql(`
 const GENERIC_ERROR_MESSAGE = "The action failed. Please try again.";
 
 const successMessage = (currencyName: string, count: number) =>
-  `Successfully gave ${currencyName} to ${count === 1 ? "one family" : `${count} families`}`;
+  i18next.t("successfullyGaveCurrencyNameToCount", {
+    defaultValue_one: "Successfully gave {{currencyName}} to one family",
+    defaultValue_other: "Successfully gave {{currencyName}} to {{count}} families",
+    count: count,
+    currencyName,
+  });
 
 /**
  * Gives credit to families. `invalidBeneficiaryIds` of the result are ignored.

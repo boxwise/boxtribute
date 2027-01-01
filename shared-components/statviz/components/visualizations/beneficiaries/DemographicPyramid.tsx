@@ -11,6 +11,7 @@ import {
   BeneficiaryDemographicsResult,
 } from "../../../../../graphql/types";
 import { HUMAN_GENDER_COLORS } from "../../../data/colors";
+import { useTranslation } from "react-i18next";
 
 export interface IDemographicFact {
   createdOn: Date;
@@ -44,6 +45,7 @@ export default function DemographicPyramid({
   width,
   height,
 }: IDemographicChartProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(BarChartCenterAxis);
 
   const prepareFactsForGraph = () => {
@@ -110,29 +112,41 @@ export default function DemographicPyramid({
 
   const beneficiariesRegistrationsText = (
     <Text as="div">
-      There were <chakra.span as="b">{totalCount}</chakra.span> beneficiaries registered in total,{" "}
-      <chakra.span as="b">{maleCount}</chakra.span> were male and{" "}
-      <chakra.span as="b">{femaleCount}</chakra.span> were female.
+      {t("thereWere", "There were")} <chakra.span as="b">{totalCount}</chakra.span>{" "}
+      {t("beneficiariesRegisteredInTotal", "beneficiaries registered in total,")}{" "}
+      <chakra.span as="b">{maleCount}</chakra.span> {t("wereMaleAnd", "were male and")}{" "}
+      <chakra.span as="b">{femaleCount}</chakra.span> {t("wereFemale", "were female.")}
       {ageNullOrDiverseCount ? (
         <chakra.span>
           <br />
           <br />
-          <chakra.span as="b">{ageNullOrDiverseCount}</chakra.span> of these beneficiaries are not
-          shown in the graph:
+          <chakra.span as="b">{ageNullOrDiverseCount}</chakra.span>{" "}
+          {t(
+            "ofTheseBeneficiariesAreNotShownInThe",
+            "of these beneficiaries are not shown in the graph:",
+          )}
           <br />
           <Box as="ul" listStylePosition="inside">
             {ageNullCount ? (
               <chakra.span ml="4" as="li">
-                <chakra.span as="b">{ageNullCount}</chakra.span>
-                {ageNullCount === 1 ? " person is" : " people are"} missing a date of birth.
+                <chakra.span as="b">{ageNullCount}</chakra.span>{" "}
+                {t("peopleAreMissingADateOfBirth", {
+                  defaultValue_one: "person is missing a date of birth.",
+                  defaultValue_other: "people are missing a date of birth.",
+                  count: ageNullCount,
+                })}
               </chakra.span>
             ) : (
               ""
             )}
             {diverseCount ? (
               <chakra.span ml="4" as="li">
-                <chakra.span as="b">{diverseCount}</chakra.span>
-                {diverseCount === 1 ? " person has" : " people have"} an unknown gender.
+                <chakra.span as="b">{diverseCount}</chakra.span>{" "}
+                {t("peopleHaveAnUnknownGender", {
+                  defaultValue_one: "person has an unknown gender.",
+                  defaultValue_other: "people have an unknown gender.",
+                  count: diverseCount,
+                })}
               </chakra.span>
             ) : (
               ""

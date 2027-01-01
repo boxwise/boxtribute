@@ -4,6 +4,7 @@ import { GET_SCANNED_BOXES } from "queries/local-only";
 import { IScannedBoxesData } from "types/graphql-local-only";
 import { useNotification } from "./useNotification";
 import { Box } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const useScannedBoxesActions = () => {
   const apolloClient = useApolloClient();
@@ -25,7 +26,11 @@ export const useScannedBoxesActions = () => {
 
           if (alreadyExists) {
             createToast({
-              message: `Box ${box?.labelIdentifier} is already on the list.`,
+              message: i18next.t(
+                "boxValIsAlreadyOnTheList",
+                "Box {{val}} is already on the list.",
+                { val: box?.labelIdentifier },
+              ),
               type: "info",
             });
 
@@ -33,7 +38,9 @@ export const useScannedBoxesActions = () => {
           }
           // execute rest only if Box is not in the scannedBoxes already
           createToast({
-            message: `Box ${box?.labelIdentifier} was added to the list.`,
+            message: i18next.t("boxValWasAddedToTheList", "Box {{val}} was added to the list.", {
+              val: box?.labelIdentifier,
+            }),
             type: "success",
           });
 

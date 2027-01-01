@@ -1,5 +1,6 @@
 import { List, Text, Flex, WrapItem, Button, SkeletonText } from "@chakra-ui/react";
 import { BoxByLabelIdentifier } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IBoxMoveLocationProps {
   boxData: BoxByLabelIdentifier;
@@ -14,6 +15,7 @@ function BoxMoveLocation({
   onMoveToLocationClick,
   isLoading,
 }: IBoxMoveLocationProps) {
+  const { t } = useTranslation();
   return (
     <>
       {isLoading && (
@@ -28,7 +30,8 @@ function BoxMoveLocation({
       )}
       {!isLoading && boxData?.state !== "MarkedForShipment" && (
         <Text data-testid="box-location-label" textAlign="center" fontSize="xl" mb={4}>
-          Move this box from <strong>{boxData?.location?.name}</strong> to:
+          {t("moveThisBoxFrom", "Move this box from")} <strong>{boxData?.location?.name}</strong>{" "}
+          {t("to4", "to:")}
         </Text>
       )}
       <List>
@@ -64,7 +67,8 @@ function BoxMoveLocation({
                   {location.defaultBoxState !== "InStock" && (
                     <>
                       {" "}
-                      - Boxes are&nbsp;<i> {location.defaultBoxState}</i>
+                      {t("boxesAre", "- Boxes are ")}
+                      <i> {location.defaultBoxState}</i>
                     </>
                   )}
                 </Button>

@@ -23,6 +23,7 @@ import { useReactiveVar } from "@apollo/client";
 import { qrReaderOverlayVar } from "queries/cache";
 import { colorIsBright } from "utils/helpers";
 import { ShipmentOption } from "components/Form/ShipmentOption";
+import { useTranslation, Trans } from "react-i18next";
 
 export enum IMultiBoxAction {
   moveBox = "moveBox",
@@ -61,6 +62,7 @@ function QrReaderMultiBox({
   onAssignTags,
   onAssignBoxesToShipment,
 }: IQrReaderMultiBoxProps) {
+  const { t } = useTranslation();
   const qrReaderOverlayState = useReactiveVar(qrReaderOverlayVar);
   const [selectedLocationOption, setSelectedLocationOption] = useState<IDropdownOption | undefined>(
     undefined,
@@ -110,17 +112,21 @@ function QrReaderMultiBox({
         <Stack direction="row" alignItems="center">
           {scannedBoxesCount && (
             <IconButton
-              aria-label="Delete list of scanned boxes"
+              aria-label={t("deleteListOfScannedBoxes", "Delete list of scanned boxes")}
               icon={<DeleteIcon />}
               size="sm"
               background="inherit"
               onClick={onDeleteScannedBoxes}
             />
           )}
-          <Text as="b">Boxes Selected: {scannedBoxesCount}</Text>
+          <Text as="b">
+            {t("boxesSelectedScannedBoxesCount", "Boxes Selected: {{scannedBoxesCount}}", {
+              scannedBoxesCount,
+            })}
+          </Text>
           {scannedBoxesCount && (
             <IconButton
-              aria-label="Undo last scan"
+              aria-label={t("undoLastScan", "Undo last scan")}
               icon={<BiUndo size={20} />}
               size="sm"
               background="inherit"
@@ -136,14 +142,16 @@ function QrReaderMultiBox({
             <Radio value="moveBox" data-testid="MoveBox">
               <Stack direction="row" alignItems="center" spacing={2}>
                 <Icon as={FaCartFlatbed} boxSize={6} />
-                <Text>Move to Location</Text>
+                <Text>{t("moveToLocation", "Move to Location")}</Text>
               </Stack>
             </Radio>
             <Radio value="assignTags" data-testid="AssignTags">
               <Stack direction="row" alignItems="center" spacing={2}>
                 <Icon as={BiTag} boxSize={6} />
-                Tag Boxes
-                <Text>Tag Boxes</Text>
+                <Trans i18nKey="tagBoxestagBoxes">
+                  Tag Boxes
+                  <Text>Tag Boxes</Text>
+                </Trans>
               </Stack>
             </Radio>
             {/* show Radio Button only if there are shipments */}
@@ -152,14 +160,14 @@ function QrReaderMultiBox({
                 <Radio value="assignShipment" data-testid="AssignShipment">
                   <Stack direction="row" alignItems="center" spacing={2}>
                     <ShipmentIcon boxSize={6} />
-                    <Text>Assign to Shipment</Text>
+                    <Text>{t("assignToShipment", "Assign to Shipment")}</Text>
                   </Stack>
                 </Radio>
                 {/* show select field only if the radio button is selected */}
                 {multiBoxAction === IMultiBoxAction.assignShipment && (
                   <FormControl isRequired mt={2}>
                     <Select
-                      placeholder="Please select a shipment ..."
+                      placeholder={t("pleaseSelectAShipment", "Please select a shipment ...")}
                       isSearchable
                       tagVariant="outline"
                       tagColorScheme="black"
@@ -184,7 +192,7 @@ function QrReaderMultiBox({
             {multiBoxAction === IMultiBoxAction.moveBox && (
               <FormControl isRequired>
                 <Select
-                  placeholder="Please select a location ..."
+                  placeholder={t("pleaseSelectALocation2", "Please select a location ...")}
                   isSearchable
                   tagVariant="outline"
                   tagColorScheme="black"
@@ -206,7 +214,7 @@ function QrReaderMultiBox({
             {multiBoxAction === IMultiBoxAction.assignTags && (
               <FormControl isRequired>
                 <Select
-                  placeholder="Please select tags ..."
+                  placeholder={t("pleaseSelectTags", "Please select tags ...")}
                   isSearchable
                   tagVariant="outline"
                   tagColorScheme="black"
@@ -249,7 +257,9 @@ function QrReaderMultiBox({
           colorScheme="blue"
           onClick={() => handleSubmit()}
         >
-          {multiBoxAction === IMultiBoxAction.moveBox ? "Move All" : "Assign All"}
+          {multiBoxAction === IMultiBoxAction.moveBox
+            ? t("moveAll", "Move All")
+            : t("assignAll", "Assign All")}
         </Button>
       )}
     </Stack>

@@ -3,6 +3,7 @@ import { IDropdownOption } from "components/Form/SelectField";
 import BoxCard from "./BoxCard";
 import BoxTabs from "./BoxTabs";
 import { BoxByLabelIdentifier, BoxState } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 interface IBoxDetailsProps {
   /** @todo Should this be optional peer the test spec? */
@@ -32,8 +33,9 @@ function BoxDetails({
   shipmentOptions,
   isLoading,
 }: IBoxDetailsProps) {
+  const { t } = useTranslation();
   if (boxData == null) {
-    return <Box>No data found for a box with this id</Box>;
+    return <Box>{t("noDataFoundForABoxWithThisId", "No data found for a box with this id")}</Box>;
   }
 
   return (

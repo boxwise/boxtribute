@@ -22,6 +22,7 @@ import EditCustomProductForm, {
   EditCustomProductFormOutput,
 } from "./components/EditCustomProductForm";
 import { CUSTOM_PRODUCT_FORM_OPTIONS_QUERY } from "queries/queries";
+import { useTranslation } from "react-i18next";
 
 const editCustomProductQueryErrorText = "Something went wrong! Please try reloading the page.";
 
@@ -80,6 +81,7 @@ const EDIT_CUSTOM_PRODUCT_MUTATION = graphql(
 const editCustomProductErrorToastText = "Could not edit this custom product! Try again?";
 
 function EditCustomProductFormContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const customProductId = useParams<{ customProductId: string }>().customProductId;
@@ -125,7 +127,10 @@ function EditCustomProductFormContainer() {
           switch (result.__typename) {
             case "Product":
               createToast({
-                message: `The custom product was successfully edited.`,
+                message: t(
+                  "theCustomProductWasSuccessfullyEdited",
+                  "The custom product was successfully edited.",
+                ),
               });
               navigate(`../..`);
 
@@ -133,22 +138,31 @@ function EditCustomProductFormContainer() {
             case "InsufficientPermissionError":
             case "UnauthorizedForBaseError":
               triggerError({
-                message: "You don't have permission to edit a custom product!",
+                message: t(
+                  "youDontHavePermissionToEditACustom",
+                  "You don't have permission to edit a custom product!",
+                ),
               });
               break;
             case "InvalidPriceError":
               triggerError({
-                message: "Price must be a positive integer number.",
+                message: t(
+                  "priceMustBeAPositiveIntegerNumber",
+                  "Price must be a positive integer number.",
+                ),
               });
               break;
             case "EmptyNameError":
               triggerError({
-                message: "The name of the product cannot be empty.",
+                message: t(
+                  "theNameOfTheProductCannotBeEmpty",
+                  "The name of the product cannot be empty.",
+                ),
               });
               break;
             case "ResourceDoesNotExistError":
               triggerError({
-                message: "The selected options do not exist.",
+                message: t("theSelectedOptionsDoNotExist", "The selected options do not exist."),
               });
               break;
 
@@ -166,7 +180,7 @@ function EditCustomProductFormContainer() {
           });
         });
     },
-    [editCustomProduct, customProductId, triggerError, createToast, navigate],
+    [editCustomProduct, customProductId, triggerError, createToast, navigate, t],
   );
 
   // If Apollo encountered an error (like network error), throw it
@@ -191,13 +205,17 @@ function EditCustomProductFormContainer() {
 }
 
 function EditCustomProductView() {
+  const { t } = useTranslation();
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Products" linkPath="../.." />
+      <MobileBreadcrumbButton
+        label={t("backToManageProducts", "Back to Manage Products")}
+        linkPath="../.."
+      />
       <Center>
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Edit Custom Product
+            {t("editCustomProduct", "Edit Custom Product")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

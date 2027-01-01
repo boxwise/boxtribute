@@ -1,6 +1,7 @@
 import { chakra } from "@chakra-ui/react";
 import { IDropdownOption } from "./SelectField";
 import { GroupBase, OptionProps } from "chakra-react-select";
+import { useTranslation } from "react-i18next";
 
 export function ShipmentOption({
   isDisabled,
@@ -11,6 +12,7 @@ export function ShipmentOption({
   false,
   GroupBase<IDropdownOption | ((prevState: IDropdownOption) => IDropdownOption)>
 >) {
+  const { t } = useTranslation();
   if (isDisabled) {
     return null;
   }
@@ -35,7 +37,9 @@ export function ShipmentOption({
         <chakra.span fontWeight="semibold">{base}</chakra.span>{" "}
         <chakra.span fontWeight="normal">{organisation}</chakra.span>
       </chakra.div>
-      <chakra.div style={{ fontSize: "0.8em", color: "gray" }}>ID: {data.subTitle}</chakra.div>
+      <chakra.div style={{ fontSize: "0.8em", color: "gray" }}>
+        {t("idSubTitle", "ID: {{subTitle}}", { subTitle: data.subTitle })}
+      </chakra.div>
     </chakra.div>
   );
 }

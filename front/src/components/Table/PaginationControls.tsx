@@ -1,5 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@chakra-ui/icons";
 import { Flex, IconButton, Skeleton, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 
 interface IPaginationControlsProps {
   currentPage: number;
@@ -17,11 +18,12 @@ export function PaginationControls({
   onPageChange,
   isNextDisabled = false,
 }: IPaginationControlsProps) {
+  const { t } = useTranslation();
   return (
     <Flex justifyContent="center" alignItems="center" key="pagination" flex="none">
       <Flex>
         <IconButton
-          aria-label="Previous Page"
+          aria-label={t("previousPage", "Previous Page")}
           onClick={() => onPageChange(currentPage - 1)}
           isDisabled={currentPage <= 1}
           icon={<ChevronLeftIcon h={6} w={6} />}
@@ -30,11 +32,11 @@ export function PaginationControls({
 
       <Flex justifyContent="center" m={4}>
         <Text as="span" data-testid="page-indicator">
-          Page{" "}
+          {t("page", "Page")}{" "}
           <Text fontWeight="bold" as="span">
             {currentPage}
           </Text>{" "}
-          of{" "}
+          {t("of", "of")}{" "}
           {isMaxPageLoading ? (
             <Skeleton height={5} width={10} mr={2} />
           ) : (
@@ -47,7 +49,7 @@ export function PaginationControls({
 
       <Flex>
         <IconButton
-          aria-label="Next Page"
+          aria-label={t("nextPage", "Next Page")}
           onClick={() => onPageChange(currentPage + 1)}
           isDisabled={isNextDisabled || currentPage >= maxPage}
           icon={<ChevronRightIcon h={6} w={6} />}

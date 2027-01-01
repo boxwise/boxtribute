@@ -40,6 +40,7 @@ import {
   LANGUAGE_OPTIONS,
   todayAsDateString,
 } from "./beneficiaryFormUtils";
+import { useTranslation } from "react-i18next";
 
 interface ITextFieldProps {
   label: string;
@@ -105,6 +106,7 @@ function BeneficiaryForm({
   onSubmit,
   onSubmitAndAddAnother,
 }: IBeneficiaryFormProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const {
@@ -149,21 +151,34 @@ function BeneficiaryForm({
     <form onSubmit={submit(onSubmit)} noValidate>
       <Tabs index={tabIndex} onChange={setTabIndex} isLazy lazyBehavior="keepMounted">
         <TabList overflowX="auto" overflowY="hidden">
-          <Tab fontWeight="bold">PROFILE</Tab>
+          <Tab fontWeight="bold">{t("profile", "PROFILE")}</Tab>
           {!!details?.familyMembers.length && (
-            <Tab fontWeight="bold">FAMILY MEMBERS ({details.familyMembers.length})</Tab>
+            <Tab fontWeight="bold">
+              {t("familyMembersLength", "FAMILY MEMBERS ({{length}})", {
+                length: details.familyMembers.length,
+              })}
+            </Tab>
           )}
           {credits.length > 0 && (
             <Tab fontWeight="bold">
               {currencyName.toUpperCase()} ({details?.balance ?? 0})
             </Tab>
           )}
-          {purchases.length > 0 && <Tab fontWeight="bold">PURCHASES ({purchases.length})</Tab>}
+          {purchases.length > 0 && (
+            <Tab fontWeight="bold">
+              {t("purchasesLength", "PURCHASES ({{length}})", { length: purchases.length })}
+            </Tab>
+          )}
           {!!details?.serviceUsages.length && (
-            <Tab fontWeight="bold">SERVICES ({details.serviceUsages.length})</Tab>
+            <Tab fontWeight="bold">
+              {t("servicesLength", "SERVICES ({{length}})", {
+                length: details.serviceUsages.length,
+              })}
+            </Tab>
           )}
           <Tab fontWeight="bold">
-            {!(details?.isSigned ?? false) && <MdWarning />}PRIVACY DECLARATION
+            {!(details?.isSigned ?? false) && <MdWarning />}
+            {t("privacyDeclaration", "PRIVACY DECLARATION")}
           </Tab>
         </TabList>
         <TabPanels>
@@ -172,7 +187,10 @@ function BeneficiaryForm({
               <SimpleGrid columns={{ base: 1, md: 2 }} columnGap={6} rowGap={4}>
                 <Box alignSelf="end" pb={2}>
                   <Tooltip
-                    label="You must detach family members first."
+                    label={t(
+                      "youMustDetachFamilyMembersFirst",
+                      "You must detach family members first.",
+                    )}
                     isDisabled={!hasFamilyMembers}
                   >
                     <Box as="span" display="inline-block">
@@ -184,18 +202,18 @@ function BeneficiaryForm({
                           },
                         })}
                       >
-                        Head of household
+                        {t("headOfHousehold2", "Head of household")}
                       </Checkbox>
                     </Box>
                   </Tooltip>
                 </Box>
                 <SelectField
                   fieldId="familyHead"
-                  fieldLabel="Family Group"
+                  fieldLabel={t("familyGroup", "Family Group")}
                   placeholder={
                     showsFamilyHead
                       ? `${groupIdentifier} ${firstName} ${lastName}`.trim()
-                      : "Select..."
+                      : t("select", "Select...")
                   }
                   options={familyHeadOptions}
                   errors={errors}
@@ -203,19 +221,35 @@ function BeneficiaryForm({
                   isDisabled={isHead}
                   isRequired={!isHead}
                 />
-                <FormField label="First name" error={error("firstName")} isRequired>
-                  <Input {...inputStyle} placeholder="Type..." {...register("firstName")} />
+                <FormField
+                  label={t("firstName", "First name")}
+                  error={error("firstName")}
+                  isRequired
+                >
+                  <Input
+                    {...inputStyle}
+                    placeholder={t("type", "Type...")}
+                    {...register("firstName")}
+                  />
                 </FormField>
-                <FormField label="Surname" error={error("lastName")} isRequired>
-                  <Input {...inputStyle} placeholder="Type..." {...register("lastName")} />
+                <FormField label={t("surname", "Surname")} error={error("lastName")} isRequired>
+                  <Input
+                    {...inputStyle}
+                    placeholder={t("type", "Type...")}
+                    {...register("lastName")}
+                  />
                 </FormField>
                 <FormField label={base.groupIdentifier} error={error("groupIdentifier")} isRequired>
-                  <Input {...inputStyle} placeholder="Type..." {...register("groupIdentifier")} />
+                  <Input
+                    {...inputStyle}
+                    placeholder={t("type", "Type...")}
+                    {...register("groupIdentifier")}
+                  />
                 </FormField>
                 <SelectField
                   fieldId="tags"
-                  fieldLabel="Tags"
-                  placeholder="Select..."
+                  fieldLabel={t("tags", "Tags")}
+                  placeholder={t("select", "Select...")}
                   options={tagOptions}
                   errors={errors}
                   control={control}
@@ -224,15 +258,15 @@ function BeneficiaryForm({
                 />
                 <SelectField
                   fieldId="gender"
-                  fieldLabel="Gender"
-                  placeholder="Select..."
+                  fieldLabel={t("gender", "Gender")}
+                  placeholder={t("select", "Select...")}
                   options={GENDER_OPTIONS}
                   errors={errors}
                   control={control}
                   isRequired={false}
                   isClearable
                 />
-                <FormField label="Date of Birth" error={error("dateOfBirth")}>
+                <FormField label={t("dateOfBirth", "Date of Birth")} error={error("dateOfBirth")}>
                   <Input
                     {...inputStyle}
                     type="date"
@@ -242,8 +276,8 @@ function BeneficiaryForm({
                 </FormField>
                 <SelectField
                   fieldId="languages"
-                  fieldLabel="Languages"
-                  placeholder="Select..."
+                  fieldLabel={t("languages", "Languages")}
+                  placeholder={t("select", "Select...")}
                   options={LANGUAGE_OPTIONS}
                   errors={errors}
                   control={control}
@@ -255,45 +289,60 @@ function BeneficiaryForm({
                     <NumberField
                       id="initialCredit"
                       fieldId="initialCredit"
-                      fieldLabel="Initial tokens"
+                      fieldLabel={t("initialTokens", "Initial tokens")}
                       errors={errors}
                       control={control}
                     />
                     <Text fontSize="sm" color="gray.600" mt={1}>
-                      For family members, the tokens are given to the family head.
+                      {t(
+                        "forFamilyMembersTheTokensAreGivenToThe",
+                        "For family members, the tokens are given to the family head.",
+                      )}
                     </Text>
                   </Box>
                 )}
                 {base.beneficiaryEmailEnabled && (
-                  <FormField label="Email" error={error("email")}>
-                    <Input {...inputStyle} placeholder="Type..." {...register("email")} />
+                  <FormField label={t("email", "Email")} error={error("email")}>
+                    <Input
+                      {...inputStyle}
+                      placeholder={t("type", "Type...")}
+                      {...register("email")}
+                    />
                   </FormField>
                 )}
                 {base.beneficiaryPhoneEnabled && (
-                  <FormField label="Phone number" error={error("phoneNumber")}>
-                    <Input {...inputStyle} placeholder="Type..." {...register("phoneNumber")} />
+                  <FormField label={t("phoneNumber", "Phone number")} error={error("phoneNumber")}>
+                    <Input
+                      {...inputStyle}
+                      placeholder={t("type", "Type...")}
+                      {...register("phoneNumber")}
+                    />
                   </FormField>
                 )}
                 {base.beneficiaryCustomTextField1Enabled && (
                   <FormField
-                    label={base.beneficiaryCustomTextField1Name ?? "Custom text 1"}
+                    label={
+                      base.beneficiaryCustomTextField1Name ?? t("customText1", "Custom text 1")
+                    }
                     error={error("customTextField1")}
                   >
                     <Input
                       {...inputStyle}
-                      placeholder="Type..."
+                      placeholder={t("type", "Type...")}
                       {...register("customTextField1")}
                     />
                   </FormField>
                 )}
                 {base.beneficiaryCustomTextField2Enabled && (
                   <FormField
-                    label={base.beneficiaryCustomTextField2Name ?? "Custom text 2"}
+                    label={
+                      base.beneficiaryCustomTextField2Name ?? t("customText2", "Custom text 2")
+                    }
                     error={error("customTextField2")}
                   >
                     <Input
                       {...inputStyle}
-                      placeholder="Type..."
+                      placeholder={t("type", "Type...")}
                       {...register("customTextField2")}
                     />
                   </FormField>
@@ -303,7 +352,9 @@ function BeneficiaryForm({
                     <NumberField
                       id="customNumberField"
                       fieldId="customNumberField"
-                      fieldLabel={base.beneficiaryCustomNumberFieldName ?? "Custom number"}
+                      fieldLabel={
+                        base.beneficiaryCustomNumberFieldName ?? t("customNumber", "Custom number")
+                      }
                       errors={errors}
                       control={control}
                     />
@@ -311,23 +362,34 @@ function BeneficiaryForm({
                 )}
                 {base.beneficiaryCustomDateFieldEnabled && (
                   <FormField
-                    label={base.beneficiaryCustomDateFieldName ?? "Custom date"}
+                    label={base.beneficiaryCustomDateFieldName ?? t("customDate", "Custom date")}
                     error={error("customDateField")}
                   >
                     <Input {...inputStyle} type="date" {...register("customDateField")} />
                   </FormField>
                 )}
-                <FormField label="Comments" error={error("comment")}>
-                  <Textarea {...inputStyle} placeholder="Type..." {...register("comment")} />
+                <FormField label={t("comments", "Comments")} error={error("comment")}>
+                  <Textarea
+                    {...inputStyle}
+                    placeholder={t("type", "Type...")}
+                    {...register("comment")}
+                  />
                 </FormField>
                 {base.trackingRegisteredBeneficiariesEnabled && (
                   <Checkbox {...register("notRegistered")}>
-                    This person is not officially registered.
+                    {t(
+                      "thisPersonIsNotOfficiallyRegistered",
+                      "This person is not officially registered.",
+                    )}
                   </Checkbox>
                 )}
                 {base.beneficiariesAsVolunteersEnabled && (
                   <Checkbox {...register("isVolunteer")}>
-                    This person is a volunteer with {base.organisationName}
+                    {t(
+                      "thisPersonIsAVolunteerWithOrganisation",
+                      "This person is a volunteer with {{organisationName}}",
+                      { organisationName: base.organisationName },
+                    )}
                   </Checkbox>
                 )}
               </SimpleGrid>
@@ -408,7 +470,7 @@ function BeneficiaryForm({
             bg="blue.500"
             flex={{ md: 1 }}
           >
-            Save
+            {t("save", "Save")}
           </Button>
           {onSubmitAndAddAnother && (
             <Button
@@ -421,7 +483,7 @@ function BeneficiaryForm({
               flex={{ md: 1 }}
               onClick={submit(onSubmitAndAddAnother)}
             >
-              Save &amp; Add Another Beneficiary
+              {t("saveAddAnotherBeneficiary", "Save & Add Another Beneficiary")}
             </Button>
           )}
           <Button
@@ -431,7 +493,7 @@ function BeneficiaryForm({
             flex={{ md: 1 }}
             onClick={() => navigate(`/bases/${baseId}/beneficiaries`)}
           >
-            Cancel
+            {t("cancel", "Cancel")}
           </Button>
         </Stack>
       )}

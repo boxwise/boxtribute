@@ -24,6 +24,7 @@ import NoDataCard from "../../NoDataCard";
 import getOnExport from "../../../utils/chartExport";
 import ValueFilter, { IFilterValue } from "../../filter/ValueFilter";
 import useValueFilter from "../../../hooks/useValueFilter";
+import { useTranslation } from "react-i18next";
 
 interface ISizeDim {
   sizeId: number;
@@ -81,6 +82,7 @@ export default function StockOverviewRing({
   width,
   height,
 }: StockOverviewRingProps) {
+  const { t } = useTranslation();
   const [drilldownPath, setDrilldownPath] = useState<PreparedStockAttributes[]>([
     defaultRingGrouping.value as PreparedStockAttributes,
   ]);
@@ -179,20 +181,33 @@ export default function StockOverviewRing({
       drilldownValues.length > 0 ? `${drilldownValues[drilldownValues.length - 1]}` : "";
 
     if (level === 1) {
-      return `by ${getGroupOption()?.label}`;
+      return t("byVal", "by {{val}}", { val: getGroupOption()?.label });
     }
 
     const previousGroupOption = getGroupOption(1);
     if (level === 2 && previousGroupOption?.value === "gender") {
-      return `${getGroupOption()?.label} for ${currentValueText}`;
+      return t("valForCurrentValueText", "{{val}} for {{currentValueText}}", {
+        val: getGroupOption()?.label,
+        currentValueText,
+      });
     }
     if (previousGroupOption?.value === "gender") {
-      return `${drilldownValues[drilldownValues.length - 2] ?? ""} ${currentValueText} by ${getGroupOption()?.label}`;
+      return t("valCurrentValueTextByVal2", "{{val}} {{currentValueText}} by {{val2}}", {
+        val: drilldownValues[drilldownValues.length - 2] ?? "",
+        currentValueText,
+        val2: getGroupOption()?.label,
+      });
     }
     if (previousGroupOption?.value === "sizeName") {
-      return `Size ${currentValueText} by ${getGroupOption()?.label}`;
+      return t("sizeCurrentValueTextByVal", "Size {{currentValueText}} by {{val}}", {
+        currentValueText,
+        val: getGroupOption()?.label,
+      });
     }
-    return `${currentValueText} by ${getGroupOption()?.label}`;
+    return t("currentValueTextByVal", "{{currentValueText}} by {{val}}", {
+      currentValueText,
+      val: getGroupOption()?.label,
+    });
   };
 
   if (chartData.length === 0) {
@@ -217,7 +232,7 @@ export default function StockOverviewRing({
         <ModalOverlay />
         <ModalContent>
           <ModalCloseButton />
-          <ModalHeader>Select the next grouping</ModalHeader>
+          <ModalHeader>{t("selectTheNextGrouping", "Select the next grouping")}</ModalHeader>
           <ModalBody>
             {availableGroupOptions.map((groupOption) => (
               <Button
@@ -251,7 +266,7 @@ export default function StockOverviewRing({
               defaultFilterValue={defaultRingGrouping}
               onFilterChange={onFilterChange}
               filterId={ringGroupingUrlId}
-              fieldLabel="Display by"
+              fieldLabel={t("displayBy", "Display by")}
               inlineLabel={true}
             />
           </WrapItem>
@@ -262,14 +277,14 @@ export default function StockOverviewRing({
                 border="2px"
                 onClick={() => setNewDrilldownPath(drilldownPath[0], [])}
               >
-                Reset
+                {t("reset", "Reset")}
               </Button>
             </Box>
           </WrapItem>
           <WrapItem>
             <Box>
               <Button
-                aria-label="Move up one drilldown level"
+                aria-label={t("moveUpOneDrilldownLevel", "Move up one drilldown level")}
                 isDisabled={drilldownPath.length < 2}
                 borderRadius="0px"
                 border="2px"

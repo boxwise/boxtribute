@@ -19,6 +19,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { IChangeNumberOfItemsBoxData } from "../BoxView";
 import { useAuthorization } from "hooks/useAuthorization";
 import { NumberField } from "@boxtribute/shared-components";
+import { useTranslation } from "react-i18next";
 
 export interface ITakeItemsFromBoxData extends IChangeNumberOfItemsBoxData {
   locationId?: IDropdownOption | null;
@@ -41,6 +42,7 @@ function TakeItemsFromBoxOverlay({
   onSubmitCreateBoxFromBox,
   locationOptions = [],
 }: ITakeItemsFromBoxOverlayProps) {
+  const { t } = useTranslation();
   const {
     handleSubmit,
     control,
@@ -67,20 +69,22 @@ function TakeItemsFromBoxOverlay({
     }
   };
 
-  const submitButtonText = selectedLocationId?.value ? "Remove items and create new box" : "Submit";
+  const submitButtonText = selectedLocationId?.value
+    ? t("removeItemsAndCreateNewBox", "Remove items and create new box")
+    : t("submit", "Submit");
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalOverlay />
       <ModalContent borderRadius="0">
-        <ModalHeader>Remove items</ModalHeader>
+        <ModalHeader>{t("removeItems2", "Remove items")}</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <form onSubmit={handleSubmit(onSubmit)}>
             <VStack spacing={4} py={1} px={1} alignItems="flex-start">
               <NumberField
                 fieldId="numberOfItems"
-                fieldLabel="Number Of Items"
+                fieldLabel={t("numberOfItems2", "Number Of Items")}
                 errors={errors}
                 control={control}
                 showLabel={false}
@@ -104,7 +108,9 @@ function TakeItemsFromBoxOverlay({
                     gap={[2, 0]}
                   >
                     <Box>
-                      <AlertDescription>This adjusts item count only.</AlertDescription>
+                      <AlertDescription>
+                        {t("thisAdjustsItemCountOnly", "This adjusts item count only.")}
+                      </AlertDescription>
                     </Box>
                   </Flex>
                 </Alert>
@@ -112,8 +118,8 @@ function TakeItemsFromBoxOverlay({
               {authorize({ requiredAbps: ["manage_inventory"], minBeta: 5 }) && (
                 <SelectField
                   fieldId="locationId"
-                  fieldLabel="...and move them into a new box in:"
-                  placeholder="Select location for new box"
+                  fieldLabel={t("andMoveThemIntoANewBoxIn", "...and move them into a new box in:")}
+                  placeholder={t("selectLocationForNewBox", "Select location for new box")}
                   options={locationOptions}
                   errors={errors}
                   control={control}
@@ -140,7 +146,9 @@ function TakeItemsFromBoxOverlay({
                     gap={[2, 0]}
                   >
                     <Box>
-                      <AlertDescription>This move is TRACKED in statistics.</AlertDescription>
+                      <AlertDescription>
+                        {t("thisMoveIsTrackedInStatistics", "This move is TRACKED in statistics.")}
+                      </AlertDescription>
                     </Box>
                   </Flex>
                 </Alert>

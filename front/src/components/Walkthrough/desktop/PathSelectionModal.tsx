@@ -18,6 +18,7 @@ import { useWalkthrough } from "./WalkthroughContext";
 import { PathId, WalkthroughPath } from "./paths/types";
 import { useVisiblePaths } from "./useVisiblePaths";
 import MenuIcon from "components/HeaderMenu/MenuIcons";
+import { useTranslation } from "react-i18next";
 
 interface PathCardProps {
   path: WalkthroughPath;
@@ -27,6 +28,7 @@ interface PathCardProps {
 }
 
 function PathCard({ path, isCompleted, onExplore, onReplay }: PathCardProps) {
+  const { t } = useTranslation();
   return (
     <Box
       borderWidth={1}
@@ -66,7 +68,7 @@ function PathCard({ path, isCompleted, onExplore, onReplay }: PathCardProps) {
       {isCompleted ? (
         <Flex gap={2}>
           <Button size="sm" variant="ghost" isDisabled cursor="default">
-            Completed!
+            {t("completed", "Completed!")}
           </Button>
           <Button
             id={`desktop-walkthrough-${path.id}-replay`}
@@ -75,7 +77,7 @@ function PathCard({ path, isCompleted, onExplore, onReplay }: PathCardProps) {
             colorScheme="gray"
             onClick={() => onReplay(path.id)}
           >
-            Replay
+            {t("replay", "Replay")}
           </Button>
         </Flex>
       ) : (
@@ -85,7 +87,7 @@ function PathCard({ path, isCompleted, onExplore, onReplay }: PathCardProps) {
           size="sm"
           onClick={() => onExplore(path.id)}
         >
-          Explore
+          {t("explore", "Explore")}
         </Button>
       )}
     </Box>
@@ -93,6 +95,7 @@ function PathCard({ path, isCompleted, onExplore, onReplay }: PathCardProps) {
 }
 
 function AllDoneMessage() {
+  const { t } = useTranslation();
   const { closeWalkthrough } = useWalkthrough();
   const baseId = useAtomValue(selectedBaseIdAtom);
 
@@ -107,15 +110,17 @@ function AllDoneMessage() {
       mb={4}
     >
       <Text fontWeight="bold" fontSize="lg" mb={1}>
-        You are all set!
+        {t("youAreAllSet", "You are all set!")}
       </Text>
       <Text fontSize="sm" color="gray.600" mb={3}>
-        You&apos;ve seen the key parts of Boxtribute. You can always access this tutorial from the
-        Settings in the bottom left, or replay below!
+        {t(
+          "youveSeenTheKeyPartsOfBoxtributeYouCan",
+          "You've seen the key parts of Boxtribute. You can always access this tutorial from the Settings in the bottom left, or replay below!",
+        )}
       </Text>
       <Flex gap={3} justifyContent="center">
         <Button bg="black" color="white" _hover={{ bg: "gray.800" }} onClick={closeWalkthrough}>
-          Close walkthrough
+          {t("closeWalkthrough", "Close walkthrough")}
         </Button>
         <Button
           as={RouterLink}
@@ -123,7 +128,7 @@ function AllDoneMessage() {
           variant="outline"
           onClick={closeWalkthrough}
         >
-          Access the Guide
+          {t("accessTheGuide", "Access the Guide")}
         </Button>
       </Flex>
     </Box>
@@ -132,6 +137,7 @@ function AllDoneMessage() {
 
 // Role-aware path selection UI + completion/replay states.
 function PathSelectionModal() {
+  const { t } = useTranslation();
   const {
     isWalkthroughActive,
     currentStep,
@@ -152,7 +158,7 @@ function PathSelectionModal() {
       <ModalContent>
         <ModalCloseButton />
         <ModalHeader textAlign="center" pt={8}>
-          {visiblePaths.length > 1 && "Choose Your Path"}
+          {visiblePaths.length > 1 && t("chooseYourPath", "Choose Your Path")}
         </ModalHeader>
         <ModalBody pb={8} px={6}>
           {allCompleted && <AllDoneMessage />}

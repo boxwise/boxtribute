@@ -53,6 +53,7 @@ import {
   TABS,
   getNextSort,
 } from "../beneficiariesViewUrlState";
+import { useTranslation } from "react-i18next";
 
 interface IBeneficiariesTableProps {
   baseId: string;
@@ -81,6 +82,7 @@ function BeneficiariesTable({
   tagOptions,
   serviceOptions,
 }: IBeneficiariesTableProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     tab,
@@ -180,7 +182,7 @@ function BeneficiariesTable({
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={table.getIsSomePageRowsSelected()}
             onChange={table.getToggleAllPageRowsSelectedHandler()}
-            title="Toggle All Current Page Rows Selected"
+            title={t("toggleAllCurrentPageRowsSelected", "Toggle All Current Page Rows Selected")}
             disabled={isSelectAllRef.current}
           />
         ),
@@ -188,14 +190,14 @@ function BeneficiariesTable({
           <IndeterminateCheckbox
             checked={row.getIsSelected()}
             onChange={row.getToggleSelectedHandler()}
-            title="Toggle Row Selected"
+            title={t("toggleRowSelected", "Toggle Row Selected")}
             disabled={isSelectAllRef.current}
           />
         ),
       },
       ...columns,
     ],
-    [columns],
+    [columns, t],
   );
 
   const table = useReactTable<BeneficiaryRow>({
@@ -340,8 +342,16 @@ function BeneficiariesTable({
           isSelectAll={isSelectAll}
           isLoading={isLoading || totalNumberOfBeneficiaries === null}
           totalCount={totalCount}
-          selectedText={`${selectedCount} ${selectedCount === 1 ? "beneficiary" : "beneficiaries"} selected`}
-          selectAllText={`Select all ${totalCount} ${totalCount === 1 ? "beneficiary" : "beneficiaries"}`}
+          selectedText={t("countBeneficiariesSelected", {
+            defaultValue_one: "{{count}} beneficiary selected",
+            defaultValue_other: "{{count}} beneficiaries selected",
+            count: selectedCount,
+          })}
+          selectAllText={t("selectAllCountBeneficiaries", {
+            defaultValue_one: "Select all {{count}} beneficiary",
+            defaultValue_other: "Select all {{count}} beneficiaries",
+            count: totalCount,
+          })}
           clearText="clear all"
           onSelectAll={() => setSelectAllTabs((previous) => ({ ...previous, [tab]: true }))}
           onClear={resetSelection}
@@ -369,7 +379,7 @@ function BeneficiariesTable({
             {!isLoading && table.getRowModel().rows.length === 0 && (
               <Tr>
                 <Td colSpan={columnCount} textAlign="center">
-                  No beneficiaries registered.
+                  {t("noBeneficiariesRegistered", "No beneficiaries registered.")}
                 </Td>
               </Tr>
             )}
@@ -455,7 +465,7 @@ function BeneficiariesTable({
           <GlobalFilter
             globalFilter={search}
             setGlobalFilter={(value) => setSearch(value ?? "")}
-            placeholder="Search"
+            placeholder={t("search", "Search")}
             syncWithGlobalFilter
           />
           <FilterPanel

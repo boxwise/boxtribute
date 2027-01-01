@@ -5,6 +5,7 @@ import { Row } from "@tanstack/react-table";
 import { formatWeight, formatMonetaryValue } from "utils/helpers";
 import { currencySymbol } from "utils/currencySymbol";
 import { ShipmentState } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export interface IShipmentBoxRow {
   id: string | undefined;
@@ -52,6 +53,7 @@ interface IWeightCellProps {
 }
 
 export function WeightCell({ row, onSave, canEdit }: IWeightCellProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -107,7 +109,7 @@ export function WeightCell({ row, onSave, canEdit }: IWeightCellProps) {
             }
           }}
         >
-          Save
+          {t("save", "Save")}
         </Button>
       </HStack>
     );
@@ -154,6 +156,7 @@ interface IMonetaryValueCellProps {
 }
 
 export function MonetaryValueCell({ row, onSave, canEdit, currency }: IMonetaryValueCellProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -208,7 +211,7 @@ export function MonetaryValueCell({ row, onSave, canEdit, currency }: IMonetaryV
             }
           }}
         >
-          Save
+          {t("save", "Save")}
         </Button>
       </HStack>
     );

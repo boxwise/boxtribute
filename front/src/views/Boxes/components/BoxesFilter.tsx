@@ -15,6 +15,7 @@ import MultiSelectFilter from "@boxtribute/shared-components/statviz/components/
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
 import TabbedTagDropdown from "@boxtribute/shared-components/statviz/components/filter/TabbedTagDropdown";
 import type { ITagFilterValue } from "@boxtribute/shared-components/statviz/state/filter";
+import { useTranslation } from "react-i18next";
 
 interface BoxesFilterProps {
   isOpen: boolean;
@@ -41,6 +42,7 @@ export function BoxesFilter({
   locationOptions,
   tagOptions,
 }: BoxesFilterProps) {
+  const { t } = useTranslation();
   const [stagedFilters, setStagedFilters] = useState<Record<string, string[]>>({});
   const [createdFrom, setCreatedFrom] = useState("");
   const [createdTo, setCreatedTo] = useState("");
@@ -161,7 +163,7 @@ export function BoxesFilter({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={{ base: 1, md: 1 }} spacing={4}>
         <MultiSelectFilter
-          fieldLabel="Product"
+          fieldLabel={t("product", "Product")}
           values={productOptions}
           filterId="product"
           filterValue={productOptions.filter((o) => stagedFilters.product?.includes(o.value))}
@@ -171,11 +173,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Category"
+          fieldLabel={t("category", "Category")}
           values={categoryOptions}
           filterId="productCategory"
           filterValue={categoryOptions.filter((o) =>
@@ -187,11 +189,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Gender"
+          fieldLabel={t("gender", "Gender")}
           values={genderOptions}
           filterId="gender"
           filterValue={genderOptions.filter((o) => stagedFilters.gender?.includes(o.value))}
@@ -201,11 +203,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Size"
+          fieldLabel={t("size", "Size")}
           values={sizeOptions}
           filterId="size"
           filterValue={sizeOptions.filter((o) => stagedFilters.size?.includes(o.value))}
@@ -215,11 +217,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Status"
+          fieldLabel={t("status2", "Status")}
           values={stateOptions}
           filterId="state"
           filterValue={stateOptions.filter((o) => stagedFilters.state?.includes(o.value))}
@@ -229,11 +231,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <MultiSelectFilter
-          fieldLabel="Location"
+          fieldLabel={t("location", "Location")}
           values={locationOptions}
           filterId="location"
           filterValue={locationOptions.filter((o) => stagedFilters.location?.includes(o.value))}
@@ -243,11 +245,11 @@ export function BoxesFilter({
               selected.map((s) => s.value),
             )
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
 
         <FormControl>
-          <FormLabel>Tags</FormLabel>
+          <FormLabel>{t("tags", "Tags")}</FormLabel>
           <TabbedTagDropdown
             availableTags={tagFilterValues}
             includedTags={includedTags}
@@ -255,20 +257,20 @@ export function BoxesFilter({
             onIncludedChange={handleIncludedTagsChange}
             onExcludedChange={handleExcludedTagsChange}
             onClearAll={handleClearAllTags}
-            placeholder="All"
+            placeholder={t("all", "All")}
           />
         </FormControl>
 
         <FormControl>
-          <FormLabel>Created</FormLabel>
+          <FormLabel>{t("created", "Created")}</FormLabel>
           <SimpleGrid columns={2} spacing={2}>
             <Box>
               <Text fontSize="sm" fontWeight="bold" mb={1}>
-                From
+                {t("from", "From")}
               </Text>
               <Input
                 type="date"
-                aria-label="Created from"
+                aria-label={t("createdFrom", "Created from")}
                 value={createdFrom}
                 onChange={(e) => setCreatedFrom(e.target.value)}
                 data-testid="created-from-input"
@@ -277,11 +279,11 @@ export function BoxesFilter({
             </Box>
             <Box>
               <Text fontSize="sm" fontWeight="bold" mb={1}>
-                To
+                {t("to", "To")}
               </Text>
               <Input
                 type="date"
-                aria-label="Created to"
+                aria-label={t("createdTo", "Created to")}
                 value={createdTo}
                 onChange={(e) => setCreatedTo(e.target.value)}
                 data-testid="created-to-input"
@@ -300,7 +302,7 @@ export function BoxesFilter({
             width="100%"
             data-testid="boxes-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -308,7 +310,7 @@ export function BoxesFilter({
             width="100%"
             data-testid="boxes-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

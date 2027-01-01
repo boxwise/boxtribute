@@ -17,6 +17,7 @@ import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { DateCell, ProductWithSPCheckmarkCell } from "components/Table/Cells";
 import ProductsTable from "./ProductsTable";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
+import { useTranslation } from "react-i18next";
 
 export const PRODUCTS_QUERY = graphql(
   `
@@ -57,6 +58,7 @@ export const PRODUCTS_QUERY = graphql(
 );
 
 function ProductsContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const { disableStandardProductMutationLoading, handleDisableOrDeleteProduct } =
@@ -130,7 +132,7 @@ function ProductsContainer() {
             }}
             color={row.original.isStandard ? "inherit" : "white"}
           >
-            {row.original.isStandard ? "Disable" : "Delete"}
+            {row.original.isStandard ? t("disable", "Disable") : t("delete", "Delete")}
           </Button>
         ),
       },
@@ -158,7 +160,7 @@ function ProductsContainer() {
         filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        header: "Items in Use",
+        header: t("itemsInUse", "Items in Use"),
         accessorKey: "inUseItemsCount",
         id: "inUseItemsCount",
         enableColumnFilter: false,
@@ -170,7 +172,7 @@ function ProductsContainer() {
         enableColumnFilter: false,
       },
       {
-        header: "In Shop?",
+        header: t("inShop", "In Shop?"),
         accessorKey: "inShop",
         id: "inShop",
         enableColumnFilter: false,
@@ -181,7 +183,7 @@ function ProductsContainer() {
           return a === b ? 0 : a ? -1 : 1;
         },
         cell: ({ getValue }: CellContext<ProductRow, boolean | null | undefined>) =>
-          getValue() && <Badge colorScheme="green">Yes</Badge>,
+          getValue() && <Badge colorScheme="green">{t("yes", "Yes")}</Badge>,
       },
       {
         header: "Description",
@@ -190,7 +192,7 @@ function ProductsContainer() {
         enableColumnFilter: false,
       },
       {
-        header: "Last Modified On",
+        header: t("lastModifiedOn", "Last Modified On"),
         accessorKey: "lastModified",
         id: "lastModified",
         cell: DateCell,
@@ -198,7 +200,7 @@ function ProductsContainer() {
         sortingFn: "datetime",
       },
       {
-        header: "Last Modified By",
+        header: t("lastModifiedBy", "Last Modified By"),
         accessorKey: "lastModifiedBy",
         id: "lastModifiedBy",
         meta: { Filter: SelectColumnFilter },
@@ -220,7 +222,7 @@ function ProductsContainer() {
         filterFn: includesOneOfMultipleStringsFilterFn,
       },
     ],
-    [disableStandardProductMutationLoading, handleDisableOrDeleteProduct],
+    [disableStandardProductMutationLoading, handleDisableOrDeleteProduct, t],
   );
 
   if (error) throw error;

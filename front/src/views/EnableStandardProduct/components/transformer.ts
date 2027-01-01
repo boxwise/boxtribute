@@ -3,6 +3,7 @@ import { z } from "zod";
 import { StandardProductQueryResultType } from "queries/types";
 import { enableStandardProductQueryErrorText } from "../EnableStandardProductView";
 import { EnableStandardProductFormInput } from "./EnableStandardProductForm";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 const SingleSelectOptionSchema = z.object({
   label: z.string(),
@@ -16,7 +17,9 @@ export const StandardProductFormSchema = z.object({
     { value: z.string(), label: z.string() },
     {
       error: (issue) =>
-        issue.input === undefined ? "Please select a standard product." : undefined,
+        issue.input === undefined
+          ? i18next.t("pleaseSelectAStandardProduct", "Please select a standard product.")
+          : undefined,
     },
   ),
   category: SingleSelectOptionSchema.optional(),

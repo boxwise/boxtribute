@@ -23,6 +23,7 @@ import { STANDARD_PRODUCTS_FOR_PRODUCTVIEW_QUERY } from "views/Products/componen
 import { PRODUCTS_QUERY } from "views/Products/components/ProductsContainer";
 import { STANDARD_PRODUCT_QUERY } from "queries/queries";
 import { ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY } from "views/BoxCreate/BoxCreateView";
+import { useTranslation } from "react-i18next";
 
 export const enableStandardProductQueryErrorText =
   "Could not fetch ASSORT standard data! Please try reloading the page.";
@@ -65,6 +66,7 @@ export const ENABLE_STANDARD_PRODUCT_MUTATION = graphql(`
 `);
 
 function EnableStandardProductFormContainer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const requestedStandardProductId = useParams<{ standardProductId: string }>().standardProductId;
@@ -101,35 +103,53 @@ function EnableStandardProductFormContainer() {
           switch (result.__typename) {
             case "Product":
               createToast({
-                message: `The ASSORT standard product was successfully enabled.`,
+                message: t(
+                  "theAssortStandardProductWasSuccessfully2",
+                  "The ASSORT standard product was successfully enabled.",
+                ),
               });
               navigate(`../../assort`);
 
               break;
             case "InsufficientPermissionError":
               triggerError({
-                message: "You don't have permission to enable this ASSORT standard product!",
+                message: t(
+                  "youDontHavePermissionToEnableThisAssort",
+                  "You don't have permission to enable this ASSORT standard product!",
+                ),
               });
               break;
             case "InvalidPriceError":
               triggerError({
-                message: "Price must be a positive integer number.",
+                message: t(
+                  "priceMustBeAPositiveIntegerNumber",
+                  "Price must be a positive integer number.",
+                ),
               });
               break;
             case "OutdatedStandardProductVersionError":
               triggerError({
-                message: "This standard product is outdated and cannot be enabled. ",
+                message: t(
+                  "thisStandardProductIsOutdatedAndCannotBe",
+                  "This standard product is outdated and cannot be enabled. ",
+                ),
               });
               break;
             case "StandardProductAlreadyEnabledForBaseError":
               triggerError({
-                message: "This standard product is already enabled for this base.",
+                message: t(
+                  "thisStandardProductIsAlreadyEnabledFor",
+                  "This standard product is already enabled for this base.",
+                ),
               });
               break;
 
             default:
               triggerError({
-                message: "Could not enable this ASSORT standard product! Try again?",
+                message: t(
+                  "couldNotEnableThisAssortStandardProduct",
+                  "Could not enable this ASSORT standard product! Try again?",
+                ),
               });
               break;
           }
@@ -137,11 +157,14 @@ function EnableStandardProductFormContainer() {
         .catch(() => {
           // Handle network or other errors
           triggerError({
-            message: "Could not enable this ASSORT standard product! Try again?",
+            message: t(
+              "couldNotEnableThisAssortStandardProduct",
+              "Could not enable this ASSORT standard product! Try again?",
+            ),
           });
         });
     },
-    [enableStandardProduct, baseId, createToast, navigate, triggerError],
+    [enableStandardProduct, baseId, createToast, navigate, triggerError, t],
   );
 
   // If Apollo encountered an error (like network error), throw it
@@ -173,20 +196,21 @@ function EnableStandardProductFormContainer() {
 }
 
 function EnableStandardProductView() {
+  const { t } = useTranslation();
   const baseId = useAtomValue(selectedBaseIdAtom);
   return (
     <>
       {/* If a standard product is selected, the view path becomes /products/enable/X, if none is
     selected yet, the view path is /products/enable. In both cases return to StandardProductsView */}
       <MobileBreadcrumbButton
-        label="Back to Explore ASSORT"
+        label={t("backToExploreAssort", "Back to Explore ASSORT")}
         linkPath={`/bases/${baseId}/products/assort`}
       />
       <Center>
         {/* <form action=""> */}
         <Box w={["100%", "100%", "60%", "40%"]}>
           <Heading fontWeight="bold" mb={8} as="h1">
-            Enable New Product
+            {t("enableNewProduct", "Enable New Product")}
           </Heading>
           <ErrorBoundary
             fallback={({ error }) => (

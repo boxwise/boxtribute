@@ -5,6 +5,7 @@ import { IBoxBasicFields } from "types/graphql-local-only";
 import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
 import { FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export enum IDeleteBoxResultKind {
   SUCCESS = "success",
@@ -76,7 +77,10 @@ export const useDeleteBoxes = () => {
           if (errors?.length) {
             if (showErrors) {
               triggerError({
-                message: "Could not delete boxes. Try again?",
+                message: i18next.t(
+                  "couldNotDeleteBoxesTryAgain",
+                  "Could not delete boxes. Try again?",
+                ),
               });
             }
             return {
@@ -90,7 +94,10 @@ export const useDeleteBoxes = () => {
           if (resultType === "InsufficientPermissionError") {
             if (showErrors) {
               triggerError({
-                message: "You don't have the permissions to delete these boxes.",
+                message: i18next.t(
+                  "youDontHaveThePermissionsToDeleteThese",
+                  "You don't have the permissions to delete these boxes.",
+                ),
               });
             }
             return {
@@ -105,14 +112,22 @@ export const useDeleteBoxes = () => {
 
             if (deletedBoxes.length && showToasts) {
               createToast({
-                message: `${deletedBoxes.length === 1 ? "A box was" : `${deletedBoxes.length} boxes were`} successfully deleted.`,
+                message: i18next.t("countBoxesWereSuccessfullyDeleted", {
+                  defaultValue_one: "A box was successfully deleted.",
+                  defaultValue_other: "{{count}} boxes were successfully deleted.",
+                  count: deletedBoxes.length,
+                }),
               });
             }
 
             if (invalidIdentifiers.length) {
               if (showErrors) {
                 triggerError({
-                  message: `The deletion failed for: ${invalidIdentifiers.join(", ")}`,
+                  message: i18next.t(
+                    "theDeletionFailedForInvalidIdentifiers",
+                    "The deletion failed for: {{invalidIdentifiers}}",
+                    { invalidIdentifiers: invalidIdentifiers.join(", ") },
+                  ),
                 });
               }
               if (invalidIdentifiers.length === labelIdentifiers.length) {
@@ -141,7 +156,10 @@ export const useDeleteBoxes = () => {
           setIsLoading(false);
           if (showErrors) {
             triggerError({
-              message: "Could not delete boxes. Try again?",
+              message: i18next.t(
+                "couldNotDeleteBoxesTryAgain",
+                "Could not delete boxes. Try again?",
+              ),
             });
           }
           return {

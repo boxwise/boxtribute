@@ -15,6 +15,7 @@ import { useAtom, useAtomValue } from "jotai";
 import { BOXES_QUERY_ELEMENT_FIELD_FRAGMENT } from "views/Boxes/BoxesView";
 import { boxCreateFormCacheAtom } from "stores/globalCacheStore";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useTranslation } from "react-i18next";
 
 // TODO: Create fragment or query for ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY
 export const ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY = graphql(
@@ -91,6 +92,7 @@ export const CREATE_BOX_MUTATION = graphql(
 );
 
 function BoxCreateView() {
+  const { t } = useTranslation();
   // Basics
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
@@ -126,13 +128,13 @@ function BoxCreateView() {
 
     if (qrCode && qrCodeExistsData?.qrExists === false) {
       createToast({
-        title: "Error",
+        title: t("error", "Error"),
         type: "error",
-        message: "The QR-Code is not from Boxtribute!",
+        message: t("theQrcodeIsNotFromBoxtribute", "The QR-Code is not from Boxtribute!"),
       });
     }
     // TODO: Add check if Qr-Code is associated to a Box
-  }, [qrCode, createToast, runCheckIfQRExistsInDB, qrCodeExistsData?.qrExists]);
+  }, [qrCode, createToast, runCheckIfQRExistsInDB, qrCodeExistsData?.qrExists, t]);
 
   // Query Data for the Form
   const allFormOptions = useQuery(ALL_PRODUCTS_AND_LOCATIONS_FOR_BASE_QUERY, {
@@ -196,16 +198,16 @@ function BoxCreateView() {
     if (!allFormOptions.loading) {
       if (allLocations === undefined) {
         triggerError({
-          message: "No locations are available!",
+          message: t("noLocationsAreAvailable", "No locations are available!"),
         });
       }
       if (allProducts === undefined) {
         triggerError({
-          message: "No products are available!",
+          message: t("noProductsAreAvailable", "No products are available!"),
         });
       }
     }
-  }, [triggerError, allFormOptions.loading, allLocations, allProducts]);
+  }, [triggerError, allFormOptions.loading, allLocations, allProducts, t]);
 
   // Handle Submission
   const onSubmitBoxCreateForm = (createBoxData: ICreateBoxFormData) => {
@@ -255,16 +257,22 @@ function BoxCreateView() {
           const errorCode = mutationResult.errors[0]?.extensions?.code;
           if (errorCode === "BAD_USER_INPUT") {
             triggerError({
-              message: "The QR code is already used for another box.",
+              message: t(
+                "theQrCodeIsAlreadyUsedForAnotherBox",
+                "The QR code is already used for another box.",
+              ),
             });
           } else if (errorCode === "INTERNAL_SERVER_ERROR") {
             // Box label-identifier generation failed
             triggerError({
-              message: "Could not create box. Please try again.",
+              message: t(
+                "couldNotCreateBoxPleaseTryAgain",
+                "Could not create box. Please try again.",
+              ),
             });
           } else {
             triggerError({
-              message: "Error while trying to create Box",
+              message: t("errorWhileTryingToCreateBox", "Error while trying to create Box"),
             });
           }
         } else {
@@ -280,17 +288,23 @@ function BoxCreateView() {
           });
 
           createToast({
-            title: `Box ${mutationResult.data?.createBox?.labelIdentifier}`,
+            title: t("boxVal", "Box {{val}}", {
+              val: mutationResult.data?.createBox?.labelIdentifier,
+            }),
             type: "success",
-            message: `Successfully created with ${
-              allFormOptions.data?.base?.products.find(
-                (p) => p.id === createBoxData.productId.value,
-              )?.name
-            } (${createBoxData?.numberOfItems}x) in ${
-              allFormOptions.data?.base?.locations.find(
-                (l) => l.id === createBoxData.locationId.value,
-              )?.name
-            }.`,
+            message: t(
+              "successfullyCreatedWithValVal2XInVal3",
+              "Successfully created with {{val}} ({{val2}}x) in {{val3}}.",
+              {
+                val: allFormOptions.data?.base?.products.find(
+                  (p) => p.id === createBoxData.productId.value,
+                )?.name,
+                val2: createBoxData?.numberOfItems,
+                val3: allFormOptions.data?.base?.locations.find(
+                  (l) => l.id === createBoxData.locationId.value,
+                )?.name,
+              },
+            ),
           });
 
           if (createAnother) {
@@ -302,7 +316,7 @@ function BoxCreateView() {
       })
       .catch((err) => {
         triggerError({
-          message: "Your changes could not be saved!",
+          message: t("yourChangesCouldNotBeSaved", "Your changes could not be saved!"),
           statusCode: err.code,
         });
       });
@@ -318,19 +332,32 @@ function BoxCreateView() {
     !allFormOptions.data?.base
   )
     return (
-      <AlertWithoutAction alertText="Could not fetch QR, Location and Product data! Please try reloading the page." />
+      <AlertWithoutAction
+        alertText={t(
+          "couldNotFetchQrLocationAndProductData",
+          "Could not fetch QR, Location and Product data! Please try reloading the page.",
+        )}
+      />
     );
 
   return (
     <Center flexDirection="column" gap={4}>
       {allLocations !== undefined && allLocations.length < 1 && (
         <AlertWithoutAction
-          alertText={`${baseName} needs a coordinator to create an <InStock> warehouse location before boxes can be created!`}
+          alertText={t(
+            "baseNameNeedsACoordinatorToCreateAn",
+            "{{baseName}} needs a coordinator to create an <InStock> warehouse location before boxes can be created!",
+            { baseName },
+          )}
         />
       )}
       {allProducts !== undefined && allProducts.length < 1 && (
         <AlertWithoutAction
-          alertText={`${baseName} needs a coordinator to activate products types before boxes can be created!`}
+          alertText={t(
+            "baseNameNeedsACoordinatorToActivate",
+            "{{baseName}} needs a coordinator to activate products types before boxes can be created!",
+            { baseName },
+          )}
         />
       )}
       <BoxCreate

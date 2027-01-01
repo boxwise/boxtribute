@@ -25,6 +25,7 @@ import {
 import { FilterPanel } from "../../filter/FilterPanel";
 import { BeneficiaryFilters } from "./../components/filter/BeneficiaryFilters";
 import DashboardFilterChips from "./DashboardFilterChips";
+import { useTranslation } from "react-i18next";
 
 interface BeneficiaryOverviewProps {
   isActive: boolean;
@@ -32,6 +33,7 @@ interface BeneficiaryOverviewProps {
 }
 
 export default function BeneficiaryOverview({ isActive, tags }: BeneficiaryOverviewProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const appliedFilters = useMemo(
@@ -97,7 +99,7 @@ export default function BeneficiaryOverview({ isActive, tags }: BeneficiaryOverv
     <AccordionItem id="dashboard-section-beneficiaries" bg="#f4f4f5">
       <AccordionButton _hover={{ bg: "#f4f4f5" }} padding="15px 10px">
         <Box as="span" flex="1" textAlign="left">
-          <Heading size="md">Beneficiary Overview</Heading>
+          <Heading size="md">{t("beneficiaryOverview", "Beneficiary Overview")}</Heading>
         </Box>
         <AccordionIcon />
       </AccordionButton>
@@ -111,7 +113,7 @@ export default function BeneficiaryOverview({ isActive, tags }: BeneficiaryOverv
             />
             <Box marginLeft="auto">
               <FilterPanel
-                label="Beneficiary Filters"
+                label={t("beneficiaryFilters", "Beneficiary Filters")}
                 isOpen={isOpen}
                 onOpen={onOpen}
                 onClose={onClose}

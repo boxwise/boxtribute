@@ -24,6 +24,7 @@ import StandardProductsTable from "./StandardProductsTable";
 import { DateCell } from "components/Table/Cells";
 import { useDisableOrDeleteProducts } from "../../../hooks/useDisableOrDeleteProducts";
 import DisableOrDeleteProductAlert from "./DisableOrDeleteProductAlert";
+import { useTranslation } from "react-i18next";
 
 export const STANDARD_PRODUCTS_FOR_PRODUCTVIEW_QUERY = graphql(
   `
@@ -61,6 +62,7 @@ export const STANDARD_PRODUCTS_FOR_PRODUCTVIEW_QUERY = graphql(
 );
 
 function StandardProductsContainer() {
+  const { t } = useTranslation();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const navigate = useNavigate();
   const { disableStandardProductMutationLoading, handleDisableOrDeleteProduct } =
@@ -147,7 +149,7 @@ function StandardProductsContainer() {
                 disabled={disableStandardProductMutationLoading}
                 isLoading={disableStandardProductMutationLoading}
               >
-                Disable
+                {t("disable", "Disable")}
               </Button>
             ) : (
               <Button
@@ -156,7 +158,7 @@ function StandardProductsContainer() {
                 onClick={() => handleEnableProduct(row.original.id)}
                 size="sm"
               >
-                Enable
+                {t("enable", "Enable")}
               </Button>
             )}
           </>
@@ -193,7 +195,7 @@ function StandardProductsContainer() {
         filterFn: includesOneOfMultipleStringsFilterFn,
       },
       {
-        header: "Items in Use",
+        header: t("itemsInUse", "Items in Use"),
         accessorKey: "inUseItemsCount",
         id: "inUseItemsCount",
         enableColumnFilter: false,
@@ -205,7 +207,7 @@ function StandardProductsContainer() {
         enableColumnFilter: false,
       },
       {
-        header: "In Shop?",
+        header: t("inShop", "In Shop?"),
         accessorKey: "inShop",
         id: "inShop",
         enableColumnFilter: false,
@@ -216,7 +218,7 @@ function StandardProductsContainer() {
           return a === b ? 0 : a ? -1 : 1;
         },
         cell: ({ getValue }: CellContext<StandardProductRow, boolean | null | undefined>) =>
-          getValue() && <Badge colorScheme="green">Yes</Badge>,
+          getValue() && <Badge colorScheme="green">{t("yes", "Yes")}</Badge>,
       },
       {
         header: "Description",
@@ -252,7 +254,7 @@ function StandardProductsContainer() {
         cell: DateCell,
       },
     ],
-    [disableStandardProductMutationLoading, handleDisableOrDeleteProduct, handleEnableProduct],
+    [disableStandardProductMutationLoading, handleDisableOrDeleteProduct, handleEnableProduct, t],
   );
 
   if (error) throw error;

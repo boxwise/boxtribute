@@ -5,6 +5,7 @@ import { BidirectionalIcon } from "components/Icon/Transfer/BidirectionalIcon";
 import { ReceivingIcon } from "components/Icon/Transfer/ReceivingIcon";
 import { SendingIcon } from "components/Icon/Transfer/SendingIcon";
 import { TransferAgreements } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 export enum CanAcceptTransferAgreementState {
   CanAccept = "CanAccept",
@@ -16,47 +17,63 @@ export type IExtendedTransferAgreementState =
 type StatusCellProps = CellContext<any, any> & { onClick: (row: Row<any>) => void };
 
 export function StatusCell({ onClick, getValue, row }: StatusCellProps) {
+  const { t } = useTranslation();
   const value = getValue();
   if (value === "UnderReview") {
     return (
-      <Tooltip label="Waiting for response from partner">
-        <chakra.span>Pending ...</chakra.span>
+      <Tooltip label={t("waitingForResponseFromPartner", "Waiting for response from partner")}>
+        <chakra.span>{t("pending", "Pending ...")}</chakra.span>
       </Tooltip>
     );
   }
   if (value === CanAcceptTransferAgreementState.CanAccept) {
     return (
-      <Tooltip label="Click here to accept or reject the request!">
+      <Tooltip
+        label={t(
+          "clickHereToAcceptOrRejectTheRequest",
+          "Click here to accept or reject the request!",
+        )}
+      >
         <Button colorScheme="blue" onClick={() => onClick(row)}>
-          Request Open
+          {t("requestOpen", "Request Open")}
         </Button>
       </Tooltip>
     );
   }
   if (value === "Accepted") {
     return (
-      <Tooltip label="Click here if you want to terminate the agreement!">
+      <Tooltip
+        label={t(
+          "clickHereIfYouWantToTerminateThe",
+          "Click here if you want to terminate the agreement!",
+        )}
+      >
         <Button colorScheme="green" onClick={() => onClick(row)}>
-          Accepted
+          {t("accepted", "Accepted")}
         </Button>
       </Tooltip>
     );
   }
   if (value === "Rejected") {
     return (
-      <Tooltip label="Click here if you want to retry!">
-        <Button onClick={() => onClick(row)}>Declined</Button>
+      <Tooltip label={t("clickHereIfYouWantToRetry", "Click here if you want to retry!")}>
+        <Button onClick={() => onClick(row)}>{t("declined", "Declined")}</Button>
       </Tooltip>
     );
   }
   if (value === "Canceled" || value === "Expired") {
     return (
-      <Tooltip label="Click here if you want to renew the agreement!">
-        <Button onClick={() => onClick(row)}>Ended</Button>
+      <Tooltip
+        label={t(
+          "clickHereIfYouWantToRenewTheAgreement",
+          "Click here if you want to renew the agreement!",
+        )}
+      >
+        <Button onClick={() => onClick(row)}>{t("ended", "Ended")}</Button>
       </Tooltip>
     );
   }
-  return <>value</>;
+  return <>{t("value", "value")}</>;
 }
 
 export function ShipmentCell({ getValue }: CellContext<any, any>) {
@@ -73,12 +90,13 @@ export function ShipmentCell({ getValue }: CellContext<any, any>) {
 }
 
 export function DirectionCell({ getValue }: CellContext<any, any>) {
+  const { t } = useTranslation();
   const value = getValue();
   if (value === "SendingTo") {
     return (
       <Stack isInline align="start">
         <SendingIcon />
-        <chakra.span ml={1}>To</chakra.span>
+        <chakra.span ml={1}>{t("to", "To")}</chakra.span>
       </Stack>
     );
   }
@@ -86,14 +104,14 @@ export function DirectionCell({ getValue }: CellContext<any, any>) {
     return (
       <Stack isInline align="start">
         <ReceivingIcon />
-        <chakra.span ml={1}>From</chakra.span>
+        <chakra.span ml={1}>{t("from", "From")}</chakra.span>
       </Stack>
     );
   }
   return (
     <Stack isInline align="start">
       <BidirectionalIcon />
-      <chakra.span ml={1}>To / From</chakra.span>
+      <chakra.span ml={1}>{t("toFrom", "To / From")}</chakra.span>
     </Stack>
   );
 }

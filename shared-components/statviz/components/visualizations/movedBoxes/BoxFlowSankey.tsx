@@ -11,6 +11,8 @@ import { TARGET_DIMENSION_INFO_FRAGMENT } from "../../../queries/fragments";
 import type { MovementDirection } from "../../../utils/dashboardFilters";
 import { BoxesOrItemsCount } from "../../../utils/dashboardFilters";
 import { SHIPMENT_NODE_COLORS } from "../../../data/colors";
+import { useTranslation } from "react-i18next";
+import i18next from "../../../../utils/i18n";
 
 // random ids, should not collide with the name of existing shipments and locations
 const shipmentNode = {
@@ -20,17 +22,23 @@ const shipmentNode = {
 };
 const selfReportedNode = {
   id: "selfreportedYp9WMJiNbEvi",
-  name: "self reported",
+  get name() {
+    return i18next.t("selfReported", "self reported");
+  },
   nodeColor: SHIPMENT_NODE_COLORS[1],
 };
 const outgoingNode = {
   id: "outgoingYp9WMJiNbEvi",
-  name: "outgoing boxes",
+  get name() {
+    return i18next.t("outgoingBoxes", "outgoing boxes");
+  },
   nodeColor: SHIPMENT_NODE_COLORS[2],
 };
 const incomingNode = {
   id: "incomingYp9WMJiNbEvi",
-  name: "incoming boxes",
+  get name() {
+    return i18next.t("incomingBoxes", "incoming boxes");
+  },
   nodeColor: SHIPMENT_NODE_COLORS[2],
 };
 
@@ -49,6 +57,7 @@ export default function BoxFlowSankey({
   boxesOrItems,
   direction,
 }: IBoxFlowSankeyProps) {
+  const { t } = useTranslation();
   const onExport = getOnExport(SankeyChart);
   const isOutgoing = direction === "out";
 
@@ -67,7 +76,9 @@ export default function BoxFlowSankey({
     ...shipmentNode,
     name: isOutgoing ? "shipments" : "received shipments",
   };
-  const heading = isOutgoing ? "Outgoing Shipments Overview" : "Incoming Shipments Overview";
+  const heading = isOutgoing
+    ? t("outgoingShipmentsOverview", "Outgoing Shipments Overview")
+    : t("incomingShipmentsOverview", "Incoming Shipments Overview");
   const movedBoxesFacts = (data?.facts ?? []) as MovedBoxesResult[];
 
   const movedBoxes = tidy(
@@ -234,7 +245,9 @@ export default function BoxFlowSankey({
 
         return {
           id: movedBox.targetId,
-          name: movedBox.isNegative ? `${getName()} removed` : getName(),
+          name: movedBox.isNegative
+            ? t("getNameRemoved", "{{getName}} removed", { getName: getName() })
+            : getName(),
           nodeColor: movedBox.isNegative ? "red" : sample(SHIPMENT_NODE_COLORS.slice(3)),
         };
       }),
@@ -281,8 +294,10 @@ export default function BoxFlowSankey({
           </WrapItem>
           <WrapItem color="red">
             <Text>
-              Red targets indicate an incoming/reverse flow, i.e. a removal of items/boxes from that
-              location to instock storage.
+              {t(
+                "redTargetsIndicateAnIncomingreverseFlow",
+                "Red targets indicate an incoming/reverse flow, i.e. a removal of items/boxes from that location to instock storage.",
+              )}
             </Text>
           </WrapItem>
         </Wrap>

@@ -25,6 +25,8 @@ import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { NumberField } from "@boxtribute/shared-components";
 import { useAuthorization } from "hooks/useAuthorization";
 import { currencySymbol } from "utils/currencySymbol";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export interface ICategoryData {
   name: string;
@@ -74,14 +76,23 @@ const optionalNonNegativeNumber = z.preprocess(
 
 export const CreateBoxFormDataSchema = z.object({
   productId: z.object(singleSelectOptionShape, {
-    error: (iss) => (iss.input === undefined ? "Please select a product" : "Invalid input."),
+    error: (iss) =>
+      iss.input === undefined
+        ? i18next.t("pleaseSelectAProduct", "Please select a product")
+        : i18next.t("invalidInput", "Invalid input."),
   }),
   sizeId: z.object(singleSelectOptionShape, {
-    error: (iss) => (iss.input === undefined ? "Please select a size" : "Invalid input."),
+    error: (iss) =>
+      iss.input === undefined
+        ? i18next.t("pleaseSelectASize", "Please select a size")
+        : i18next.t("invalidInput", "Invalid input."),
   }),
   numberOfItems: z.number({ error: "Please enter a number of items" }).int().nonnegative(),
   locationId: z.object(singleSelectOptionShape, {
-    error: (iss) => (iss.input === undefined ? "Please select a location" : "Invalid input."),
+    error: (iss) =>
+      iss.input === undefined
+        ? i18next.t("pleaseSelectALocation", "Please select a location")
+        : i18next.t("invalidInput", "Invalid input."),
   }),
   tags: z.object(singleSelectOptionShape).array().optional(),
   comment: z.string().optional(),
@@ -118,6 +129,7 @@ export function BoxCreate({
   onSubmitBoxCreateFormAndCreateAnother,
   disableSubmission,
 }: IBoxCreateProps) {
+  const { t } = useTranslation();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
   const productsGroupedByCategory: Record<string, IProductWithSizeRangeData[]> = groupBy(
@@ -233,15 +245,15 @@ export function BoxCreate({
   return (
     <Box w={["100%", "100%", "60%", "40%"]}>
       <Heading fontWeight="bold" mb={4} as="h2">
-        Create New Box
+        {t("createNewBox", "Create New Box")}
       </Heading>
       <form onSubmit={handleSubmit(onSubmit)}>
         <List spacing={2}>
           <ListItem>
             <SelectField
               fieldId="productId"
-              fieldLabel="Product"
-              placeholder="Please select a product"
+              fieldLabel={t("product", "Product")}
+              placeholder={t("pleaseSelectAProduct", "Please select a product")}
               options={productsForDropdownGroups}
               errors={errors}
               control={control}
@@ -250,8 +262,8 @@ export function BoxCreate({
           <ListItem>
             <SelectField
               fieldId="sizeId"
-              fieldLabel="Size"
-              placeholder="Please select a size"
+              fieldLabel={t("size", "Size")}
+              placeholder={t("pleaseSelectASize", "Please select a size")}
               options={sizesOptionsForCurrentProduct}
               errors={errors}
               control={control}
@@ -260,7 +272,7 @@ export function BoxCreate({
           <ListItem>
             <NumberField
               fieldId="numberOfItems"
-              fieldLabel="Number Of Items"
+              fieldLabel={t("numberOfItems2", "Number Of Items")}
               errors={errors}
               control={control}
             />
@@ -268,8 +280,8 @@ export function BoxCreate({
           <ListItem>
             <SelectField
               fieldId="locationId"
-              fieldLabel="Location"
-              placeholder="Please select a location"
+              fieldLabel={t("location", "Location")}
+              placeholder={t("pleaseSelectALocation", "Please select a location")}
               options={locationsForDropdownGroups}
               errors={errors}
               control={control}
@@ -282,14 +294,14 @@ export function BoxCreate({
                   <Box flex="1">
                     <NumberField
                       fieldId="weight"
-                      fieldLabel="Weight"
+                      fieldLabel={t("weight", "Weight")}
                       errors={errors}
                       control={control}
                       precision={2}
                       step={0.1}
                     />
                   </Box>
-                  <Text mb={2}>kg</Text>
+                  <Text mb={2}>{t("kg", "kg")}</Text>
                 </HStack>
               </ListItem>
               <ListItem>
@@ -297,7 +309,7 @@ export function BoxCreate({
                   <Box flex="1">
                     <NumberField
                       fieldId="monetaryValue"
-                      fieldLabel="Value"
+                      fieldLabel={t("value2", "Value")}
                       errors={errors}
                       control={control}
                     />
@@ -310,19 +322,22 @@ export function BoxCreate({
           <ListItem>
             <SelectField
               fieldId="tags"
-              fieldLabel="Tags"
-              placeholder="Tags"
+              fieldLabel={t("tags", "Tags")}
+              placeholder={t("tags", "Tags")}
               options={tagsForDropdownGroups}
               errors={errors}
               isMulti
               isRequired={false}
               control={control}
               creatable
-              helperText="New Tags can be created by typing the name and pressing Enter"
+              helperText={t(
+                "newTagsCanBeCreatedByTypingTheNameAnd",
+                "New Tags can be created by typing the name and pressing Enter",
+              )}
             />
           </ListItem>
           <ListItem>
-            <FormLabel htmlFor="comment">Comment</FormLabel>
+            <FormLabel htmlFor="comment">{t("comment", "Comment")}</FormLabel>
             <Box border="2px" borderRadius={0}>
               <Input border="0" borderRadius={0} type="string" {...register("comment")} />
             </Box>
@@ -339,7 +354,7 @@ export function BoxCreate({
             colorScheme="blue"
             bg="blue.500"
           >
-            Save
+            {t("save", "Save")}
           </Button>
           {onSubmitBoxCreateFormAndCreateAnother && !qrCode && (
             <Button
@@ -353,7 +368,7 @@ export function BoxCreate({
               color="black"
               onClick={handleSubmit(onSubmitAndCreateAnother)}
             >
-              Save &amp; Create Another Box
+              {t("saveCreateAnotherBox", "Save & Create Another Box")}
             </Button>
           )}
           <Button
@@ -364,7 +379,7 @@ export function BoxCreate({
             variant="outline"
             onClick={() => navigate(`/bases/${baseId}/${urlSuffix}`)}
           >
-            Nevermind
+            {t("nevermind", "Nevermind")}
           </Button>
         </Stack>
       </form>

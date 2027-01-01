@@ -1,4 +1,5 @@
 import { Box, Flex, HStack, Skeleton, Text } from "@chakra-ui/react";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 interface ISelectAllProps {
   /** Number of rows that are selected, or of all rows if select-all is active */
@@ -25,7 +26,7 @@ export function SelectAll({
   totalCount,
   selectedText,
   selectAllText,
-  clearText = "Clear all",
+  clearText = i18next.t("clearAll", "Clear all"),
   onSelectAll,
   onClear,
   testId,

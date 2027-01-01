@@ -54,6 +54,8 @@ import ShipmentExportButton from "./components/ShipmentExportButton";
 import { ShipmentFilter } from "./components/ShipmentFilter";
 import { ShipmentFilterChips } from "./components/ShipmentFilterChips";
 import type { ShipmentColumnFilter, ShipmentFilterId } from "./components/types";
+import { useTranslation } from "react-i18next";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 // TODO: Revisit this after gql.tada merge
 type ShipmentRow = {
@@ -95,9 +97,10 @@ const formatBaseOrgText = (value: { base: string; organisation: string }) =>
   `${value.base} ${value.organisation}`;
 
 const formatBoxesText = (value: number) =>
-  value === 1 ? "1 box" : value > 1 ? `${value} boxes` : "";
+  value === 1 ? "1 box" : value > 1 ? i18next.t("valueBoxes", "{{value}} boxes", { value }) : "";
 
 function ShipmentsOverviewView() {
+  const { t } = useTranslation();
   const { isLoading: isGlobalStateLoading } = useLoadAndSetGlobalPreferences();
   const authorize = useAuthorization();
   const showWeightAndValue = authorize({ minBeta: 7 });
@@ -406,7 +409,10 @@ function ShipmentsOverviewView() {
     shipmentsTable = (
       <Alert status="error" data-testid="ErrorAlert">
         <AlertIcon />
-        Could not fetch shipment data! Please try reloading the page.
+        {t(
+          "couldNotFetchShipmentDataPleaseTry",
+          "Could not fetch shipment data! Please try reloading the page.",
+        )}
       </Alert>
     );
   } else if (loading || isGlobalStateLoading) {
@@ -438,13 +444,13 @@ function ShipmentsOverviewView() {
   return (
     <>
       <Heading fontWeight="bold" mb={4} as="h2">
-        Manage Shipments
+        {t("manageShipments", "Manage Shipments")}
       </Heading>
       <HStack my={4} spacing={4} justifyContent="space-between" flexWrap="wrap">
         <Stack direction="row" spacing={4}>
           <Link to="create">
             <Button leftIcon={<AddIcon />} borderRadius="0">
-              Create Shipment
+              {t("createShipment", "Create Shipment")}
             </Button>
           </Link>
           <ShipmentExportButton filteredRowData={nonDirectionFilteredData} />
@@ -486,7 +492,8 @@ function ShipmentsOverviewView() {
             fontWeight={direction === "Receiving" ? "bold" : "inherit"}
             textTransform="uppercase"
           >
-            <ReceivingIcon mr={2} /> {`Receiving (${receivingCount})`}
+            <ReceivingIcon mr={2} />{" "}
+            {t("receivingCount", "Receiving ({{receivingCount}})", { receivingCount })}
           </Tab>
           <Tab
             flex={1}
@@ -494,7 +501,8 @@ function ShipmentsOverviewView() {
             fontWeight={direction === "Sending" ? "bold" : "inherit"}
             textTransform="uppercase"
           >
-            <SendingIcon mr={2} /> {`Sending (${sendingCount})`}
+            <SendingIcon mr={2} />{" "}
+            {t("sendingCount", "Sending ({{sendingCount}})", { sendingCount })}
           </Tab>
         </TabList>
       </Tabs>

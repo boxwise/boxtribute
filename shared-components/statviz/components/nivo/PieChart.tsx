@@ -10,6 +10,7 @@ import {
 } from "../../../utils/theme";
 import { percent } from "../../utils/chart";
 import { colorIsBright } from "../../../utils/helpers";
+import { useTranslation } from "react-i18next";
 
 export interface IPieChart {
   width: string;
@@ -28,6 +29,7 @@ export interface IPieChart {
 }
 
 function PieChartInner(chart: Omit<IPieChart, "width"> & { width: number }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (ref.current === null) return;
@@ -102,7 +104,7 @@ function PieChartInner(chart: Omit<IPieChart, "width"> & { width: number }) {
         data={chart.data}
         margin={margin}
         borderWidth={0}
-        arcLabel="value"
+        arcLabel={t("value", "value")}
         innerRadius={0.6}
         layers={layers}
         padAngle={0.7}

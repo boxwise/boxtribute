@@ -4,6 +4,7 @@ import { NonNullProductGender } from "../../../../../graphql/types";
 import { PRODUCTS_QUERY } from "views/Products/components/ProductsContainer";
 import { EditCustomProductFormInput } from "views/EditCustomProduct/components/EditCustomProductForm";
 import { CustomProductFormQueryResult } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 type IGendersOptions = {
   label: string;
@@ -16,47 +17,69 @@ const genders: IGendersOptions[] = [
     value: "none",
   },
   {
-    label: "Men",
+    get label() {
+      return i18next.t("men", "Men");
+    },
     value: "Men",
   },
   {
-    label: "Women",
+    get label() {
+      return i18next.t("women", "Women");
+    },
     value: "Women",
   },
   {
-    label: "Unisex Adult",
+    get label() {
+      return i18next.t("unisexAdult", "Unisex Adult");
+    },
     value: "UnisexAdult",
   },
   {
-    label: "Unisex Kid",
+    get label() {
+      return i18next.t("unisexKid", "Unisex Kid");
+    },
     value: "UnisexKid",
   },
   {
-    label: "Unisex Baby",
+    get label() {
+      return i18next.t("unisexBaby", "Unisex Baby");
+    },
     value: "UnisexBaby",
   },
   {
-    label: "Girl",
+    get label() {
+      return i18next.t("girl", "Girl");
+    },
     value: "Girl",
   },
   {
-    label: "Boy",
+    get label() {
+      return i18next.t("boy", "Boy");
+    },
     value: "Boy",
   },
   {
-    label: "Teen Girl",
+    get label() {
+      return i18next.t("teenGirl", "Teen Girl");
+    },
     value: "TeenGirl",
   },
   {
-    label: "Teen Boy",
+    get label() {
+      return i18next.t("teenBoy", "Teen Boy");
+    },
     value: "TeenBoy",
   },
   {
-    label: "Baby Girl",
+    get label() {
+      return i18next.t("babyGirl", "Baby Girl");
+    },
     value: "BabyGirl",
   },
   {
-    label: "Baby Boy",
+    get label() {
+      return i18next.t("babyBoy", "Baby Boy");
+    },
     value: "BabyBoy",
   },
 ];

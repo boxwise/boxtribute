@@ -23,6 +23,7 @@ import { AddIcon } from "@chakra-ui/icons";
 import { BiMinusCircle, BiNetworkChart } from "react-icons/bi";
 import { SlOptions } from "react-icons/sl";
 import { FilterBoxInput } from "queries/types";
+import { useTranslation } from "react-i18next";
 
 type BoxesActionsProps = {
   selectedBoxes: Row<BoxRow>[];
@@ -61,6 +62,7 @@ function BoxesActions({
   onUnassignBoxesToShipment,
   actionsAreLoading,
 }: BoxesActionsProps) {
+  const { t } = useTranslation();
   // Used for remove tags
   const getSelectedBoxTags = useMemo(() => {
     // With select-all, the tags of the boxes of the other pages are unknown
@@ -87,7 +89,7 @@ function BoxesActions({
       <Menu key="box-actions" closeOnSelect={false}>
         <MenuButton
           as={IconButton}
-          aria-label="Box actions"
+          aria-label={t("boxActions", "Box actions")}
           icon={<SlOptions />}
           data-testid="box-actions-menu-button"
         />
@@ -95,7 +97,7 @@ function BoxesActions({
           <MenuItem as="div">
             <Link to="create">
               <Button padding={1} variant="ghost" leftIcon={<AddIcon />} iconSpacing={2}>
-                Create Box
+                {t("createBox", "Create Box")}
               </Button>
             </Link>
           </MenuItem>
@@ -148,14 +150,14 @@ function BoxesActions({
                 width="100%"
                 key="unassign-from-shipment"
               >
-                Remove from Shipment
+                {t("removeFromShipment", "Remove from Shipment")}
               </Button>
             </MenuItem>
           )}
         </MenuList>
       </Menu>
       <SelectButton
-        label="Transfer"
+        label={t("transfer", "Transfer")}
         options={shipmentOptions}
         onSelect={onAssignBoxesToShipment}
         icon={<BiNetworkChart />}
@@ -163,7 +165,7 @@ function BoxesActions({
         key="assign-to-shipment"
       />
       <SelectButton
-        label="Move"
+        label={t("move", "Move")}
         options={locationOptions}
         onSelect={onMoveBoxes}
         icon={<FaDollyFlatbed />}

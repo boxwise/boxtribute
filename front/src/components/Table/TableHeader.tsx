@@ -1,6 +1,7 @@
 import { TriangleDownIcon, TriangleUpIcon } from "@chakra-ui/icons";
 import { Thead, Tr, Th, chakra, HStack } from "@chakra-ui/react";
 import { flexRender, Column, Table } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
 
 interface IFilteringSortingTableHeaderProps {
   table: Table<any>;
@@ -15,6 +16,7 @@ export function FilteringSortingTableHeader({
   hideColumnFilters = false,
   onSortColumn,
 }: IFilteringSortingTableHeaderProps) {
+  const { t } = useTranslation();
   return (
     <Thead position="sticky" top={0} background="gray.100" zIndex={2}>
       {table.getHeaderGroups().map((headerGroup) => (
@@ -39,8 +41,12 @@ export function FilteringSortingTableHeader({
               >
                 {!header.isPlaceholder && (
                   <HStack alignItems="center" spacing={1}>
-                    {sorted === "desc" && <TriangleDownIcon aria-label="sorted descending" />}
-                    {sorted === "asc" && <TriangleUpIcon aria-label="sorted ascending" />}
+                    {sorted === "desc" && (
+                      <TriangleDownIcon aria-label={t("sortedDescending", "sorted descending")} />
+                    )}
+                    {sorted === "asc" && (
+                      <TriangleUpIcon aria-label={t("sortedAscending", "sorted ascending")} />
+                    )}
                     <div
                       role={column.getCanSort() ? "button" : undefined}
                       tabIndex={column.getCanSort() ? 0 : undefined}
@@ -48,7 +54,7 @@ export function FilteringSortingTableHeader({
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") handleSort?.(e);
                       }}
-                      title={column.getCanSort() ? "Toggle SortBy" : undefined}
+                      title={column.getCanSort() ? t("toggleSortby", "Toggle SortBy") : undefined}
                       style={column.getCanSort() ? { cursor: "pointer" } : undefined}
                     >
                       {flexRender(column.columnDef.header, header.getContext())}

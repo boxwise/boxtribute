@@ -1,54 +1,75 @@
 import { IFilterValue } from "./ValueFilter";
+import i18next from "../../../utils/i18n";
 
 export const genders: IFilterValue[] = [
   {
     value: "Boy",
-    label: "Boy",
+    get label() {
+      return i18next.t("boy", "Boy");
+    },
     urlId: "boy",
   },
   {
     value: "Girl",
-    label: "Girl",
+    get label() {
+      return i18next.t("girl", "Girl");
+    },
     urlId: "girl",
   },
   {
     value: "Men",
-    label: "Men",
+    get label() {
+      return i18next.t("men", "Men");
+    },
     urlId: "men",
   },
   {
     value: "None",
-    label: "None",
+    get label() {
+      return i18next.t("none2", "None");
+    },
     urlId: "none",
   },
   {
     value: "Teen Boy",
-    label: "Teen Boy",
+    get label() {
+      return i18next.t("teenBoy", "Teen Boy");
+    },
     urlId: "tb",
   },
   {
     value: "Teen Girl",
-    label: "Teen Girl",
+    get label() {
+      return i18next.t("teenGirl", "Teen Girl");
+    },
     urlId: "tg",
   },
   {
     value: "UnisexAdult",
-    label: "UnisexAdult",
+    get label() {
+      return i18next.t("unisexadult", "UnisexAdult");
+    },
     urlId: "ua",
   },
   {
     value: "Unisex Baby",
-    label: "Unisex Baby",
+    get label() {
+      return i18next.t("unisexBaby", "Unisex Baby");
+    },
     urlId: "ub",
   },
   {
     value: "Unisex Kid",
-    label: "Unisex Kid",
+    get label() {
+      return i18next.t("unisexKid", "Unisex Kid");
+    },
     urlId: "uk",
   },
   {
     value: "Women",
-    label: "Women",
+    get label() {
+      return i18next.t("women", "Women");
+    },
     urlId: "women",
   },
 ];

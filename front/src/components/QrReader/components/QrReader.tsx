@@ -19,6 +19,7 @@ import { useHasPermission } from "hooks/hooks";
 import { QrReaderScanner } from "./QrReaderScanner";
 import QrReaderMultiBoxContainer from "./QrReaderMultiBoxContainer";
 import * as Sentry from "@sentry/react";
+import { useTranslation } from "react-i18next";
 
 export interface IQrReaderProps {
   isMultiBox: boolean;
@@ -35,6 +36,7 @@ export function QrReader({
   onScan,
   onFindBoxByLabel,
 }: IQrReaderProps) {
+  const { t } = useTranslation();
   const hasManageInventoryPermission = useHasPermission("manage_inventory");
 
   // Did the QrReaderScanner catch a QrCode? --> call onScan with text value
@@ -68,15 +70,15 @@ export function QrReader({
         // remove error for empty form field
         setBoxLabelInputError("");
       } else if (value.length < 6) {
-        setBoxLabelInputError("Please enter at least 6 digits.");
+        setBoxLabelInputError(t("pleaseEnterAtLeast6Digits", "Please enter at least 6 digits."));
       } else if (!/^\d+$/.test(value)) {
-        setBoxLabelInputError("Please only enter digits.");
+        setBoxLabelInputError(t("pleaseOnlyEnterDigits", "Please only enter digits."));
       } else {
         setBoxLabelInputError("");
       }
       setBoxLabelInputValue(value);
     },
-    [setBoxLabelInputValue, setBoxLabelInputError],
+    [setBoxLabelInputValue, setBoxLabelInputError, t],
   );
 
   const multiScan = useMemo(
@@ -95,13 +97,13 @@ export function QrReader({
       />
       <Tabs index={multiScan ? 1 : 0} onChange={onTabSwitch}>
         <TabList justifyContent="center">
-          <Tab>SOLO BOX</Tab>
-          <Tab isDisabled={!hasManageInventoryPermission}>MULTI BOX</Tab>
+          <Tab>{t("soloBox", "SOLO BOX")}</Tab>
+          <Tab isDisabled={!hasManageInventoryPermission}>{t("multiBox", "MULTI BOX")}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
             <FormControl isInvalid={!!boxLabelInputError}>
-              <FormLabel>Find Box</FormLabel>
+              <FormLabel>{t("findBox", "Find Box")}</FormLabel>
               <InputGroup borderRadius={0}>
                 <Input
                   type="string"
@@ -113,7 +115,7 @@ export function QrReader({
                 />
                 <InputRightElement>
                   <IconButton
-                    aria-label="Find box By label"
+                    aria-label={t("findBoxByLabel", "Find box By label")}
                     icon={<SearchIcon />}
                     isDisabled={!!boxLabelInputError || findBoxByLabelIsLoading}
                     isLoading={findBoxByLabelIsLoading}
@@ -122,7 +124,7 @@ export function QrReader({
                         await onFindBoxByLabel(boxLabelInputValue);
                         setBoxLabelInputValue("");
                       } else {
-                        setBoxLabelInputError("Please enter a label id.");
+                        setBoxLabelInputError(t("pleaseEnterALabelId", "Please enter a label id."));
                       }
                     }}
                   />

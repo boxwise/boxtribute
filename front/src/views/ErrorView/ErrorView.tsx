@@ -1,11 +1,13 @@
 import { Alert, AlertIcon, Button, Container } from "@chakra-ui/react";
 import { useHandleLogout } from "hooks/hooks";
+import { useTranslation } from "react-i18next";
 
 interface ErrorViewProps {
   error: string | undefined;
 }
 
 function ErrorView({ error }: ErrorViewProps) {
+  const { t } = useTranslation();
   const { handleLogout } = useHandleLogout();
   console.error(error);
   return (
@@ -15,7 +17,7 @@ function ErrorView({ error }: ErrorViewProps) {
         {error}
       </Alert>
       <Button mt={4} onClick={handleLogout}>
-        Logout
+        {t("logout", "Logout")}
       </Button>
     </Container>
   );

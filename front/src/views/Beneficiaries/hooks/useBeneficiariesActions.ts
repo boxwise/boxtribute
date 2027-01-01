@@ -7,6 +7,7 @@ import { PAGE_SIZE } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow } from "../components/types";
 import { FilterBeneficiaryInput } from "../components/transformers";
 import { IGiveCreditRecipient } from "../components/adjustCreditFormUtils";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const BENEFICIARY_IDS_QUERY = graphql(`
   query BeneficiaryIds($baseId: Int!, $filters: FilterBeneficiaryInput) {
@@ -147,8 +148,15 @@ const NO_PERMISSION_MESSAGE = "You don't have permission to execute this action.
 const ERROR_MESSAGES: Record<string, string> = {
   InsufficientPermissionError: NO_PERMISSION_MESSAGE,
   UnauthorizedForBaseError: NO_PERMISSION_MESSAGE,
-  BeneficiaryBaseMismatchError: "Invalid selection for beneficiaries.",
-  SingleBeneficiaryForMergeError: "Select at least one valid beneficiary for merge.",
+  get BeneficiaryBaseMismatchError() {
+    return i18next.t("invalidSelectionForBeneficiaries", "Invalid selection for beneficiaries.");
+  },
+  get SingleBeneficiaryForMergeError() {
+    return i18next.t(
+      "selectAtLeastOneValidBeneficiaryForMerge",
+      "Select at least one valid beneficiary for merge.",
+    );
+  },
 };
 
 /** The fields of the result unions of the mutations that the actions are interested in */
@@ -168,7 +176,11 @@ interface IActionOptions {
 }
 
 const beneficiaries = (count: number) =>
-  `${count} ${count === 1 ? "beneficiary" : "beneficiaries"}`;
+  i18next.t("countBeneficiaries", {
+    defaultValue_one: "{{count}} beneficiary",
+    defaultValue_other: "{{count}} beneficiaries",
+    count: count,
+  });
 
 interface ISelection {
   /** All beneficiaries matching the filters of the view are selected, not only the loaded ones */
@@ -260,21 +272,39 @@ export function useBeneficiariesActions({
             type: "info",
             message:
               updatedCount === 1
-                ? `A beneficiary was successfully ${doneText}`
-                : `${updatedCount} beneficiaries were successfully ${doneText}`,
+                ? i18next.t(
+                    "aBeneficiaryWasSuccessfullyDoneText",
+                    "A beneficiary was successfully {{doneText}}",
+                    { doneText },
+                  )
+                : i18next.t(
+                    "updatedCountBeneficiariesWere",
+                    "{{updatedCount}} beneficiaries were successfully {{doneText}}",
+                    { updatedCount, doneText },
+                  ),
           });
         }
         if (warnAboutInvalid && invalidCount > 0) {
           createToast({
             type: "warning",
-            message: `${beneficiaries(invalidCount)} could not be ${warnAboutInvalid}`,
+            message: i18next.t(
+              "beneficiariesCouldNotBeWarnAboutInvalid",
+              "{{beneficiaries}} could not be {{warnAboutInvalid}}",
+              { beneficiaries: beneficiaries(invalidCount), warnAboutInvalid },
+            ),
           });
         }
         if (result.tagErrorInfo?.length) {
-          createToast({ type: "warning", message: "Invalid tags specified" });
+          createToast({
+            type: "warning",
+            message: i18next.t("invalidTagsSpecified", "Invalid tags specified"),
+          });
         }
         if (result.serviceErrorInfo?.length) {
-          createToast({ type: "warning", message: "Invalid services specified" });
+          createToast({
+            type: "warning",
+            message: i18next.t("invalidServicesSpecified", "Invalid services specified"),
+          });
         }
         onDone();
       } finally {
@@ -327,7 +357,7 @@ export function useBeneficiariesActions({
               fetchPolicy: "no-cache",
             })
           ).data?.registerServicesForBeneficiaries,
-        { doneText: "signed up for services" },
+        { doneText: i18next.t("signedUpForServices", "signed up for services") },
       ),
     [client, execute],
   );
@@ -343,7 +373,7 @@ export function useBeneficiariesActions({
               fetchPolicy: "no-cache",
             })
           ).data?.mergeBeneficiariesIntoFamily,
-        { doneText: "merged into a family" },
+        { doneText: i18next.t("mergedIntoAFamily", "merged into a family") },
       ),
     [client, execute],
   );
@@ -359,7 +389,7 @@ export function useBeneficiariesActions({
               fetchPolicy: "no-cache",
             })
           ).data?.detachBeneficiariesFromFamily,
-        { doneText: "detached from their family" },
+        { doneText: i18next.t("detachedFromTheirFamily", "detached from their family") },
       ),
     [client, execute],
   );

@@ -4,6 +4,7 @@ import { IDropdownOption } from "components/Form/SelectField";
 import { ACTION_OPTIONS_FOR_BOXESVIEW_QUERY } from "views/Boxes/BoxesView";
 import { LOCATION_BASIC_FIELDS_FRAGMENT, TAG_BASIC_FIELDS_FRAGMENT } from "queries/fragments";
 import type { IFilterValue } from "@boxtribute/shared-components/statviz/components/filter/MultiSelectFilter";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export function locationToDropdownOptionTransformer(
   locations: FragmentOf<typeof LOCATION_BASIC_FIELDS_FRAGMENT>[],
@@ -16,7 +17,11 @@ export function locationToDropdownOptionTransformer(
       ?.sort((a, b) => Number(a?.seq) - Number(b?.seq))
       ?.map((location) => ({
         label: `${location.name}${
-          location.defaultBoxState !== "InStock" ? ` - Boxes are ${location.defaultBoxState}` : ""
+          location.defaultBoxState !== "InStock"
+            ? i18next.t("boxesAreDefaultBoxState", "- Boxes are {{defaultBoxState}}", {
+                defaultBoxState: location.defaultBoxState,
+              })
+            : ""
         }`,
         value: location.id,
         urlId: location.id,

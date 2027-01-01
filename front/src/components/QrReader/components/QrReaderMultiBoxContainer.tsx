@@ -26,8 +26,10 @@ import {
   NotInStockAlertText,
 } from "./AlertTexts";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 function QrReaderMultiBoxContainer() {
+  const { t } = useTranslation();
   const baseId = useAtomValue(selectedBaseIdAtom);
   const hasShipmentPermission = useHasPermission("view_shipments");
 
@@ -82,16 +84,18 @@ function QrReaderMultiBoxContainer() {
       if (moveBoxesResult.kind === IMoveBoxesResultKind.SUCCESS_WITH_BOXES_ALREADY_AT_TARGET) {
         const nrOfNonMovedBoxes = moveBoxesResult?.failedLabelIdentifiers?.length ?? 0;
         createToast({
-          message: `${
-            nrOfNonMovedBoxes === 1 ? "One box is" : `${nrOfNonMovedBoxes} boxes are`
-          } already in the selected location.`,
+          message: t("countBoxesAreAlreadyInTheSelected", {
+            defaultValue_one: "One box is already in the selected location.",
+            defaultValue_other: "{{count}} boxes are already in the selected location.",
+            count: nrOfNonMovedBoxes,
+          }),
           type: "warning",
         });
       } else {
         setFailedBoxesFromMoveBoxes(moveBoxesResult?.failedLabelIdentifiers ?? []);
       }
     },
-    [moveBoxes, createToast, scannedBoxesQueryResult.data?.scannedBoxes],
+    [moveBoxes, createToast, scannedBoxesQueryResult.data?.scannedBoxes, t],
   );
 
   const onAssignTags = useCallback(
@@ -188,21 +192,32 @@ function QrReaderMultiBoxContainer() {
   return (
     <Stack direction="column" spacing={2}>
       {optionsQueryResult.error && (
-        <AlertWithoutAction alertText="Could not fetch data for options! Please reload the page." />
+        <AlertWithoutAction
+          alertText={t(
+            "couldNotFetchDataForOptionsPleaseReload",
+            "Could not fetch data for options! Please reload the page.",
+          )}
+        />
       )}
       {multiBoxAction === IMultiBoxAction.assignShipment &&
         notInStockBoxes.length > 0 &&
         failedBoxesFromAssignToShipment.length === 0 && (
           <AlertWithAction
             alertText={<NotInStockAlertText notInStockBoxes={notInStockBoxes} />}
-            actionText="Click here to remove all non InStock boxes from the list."
+            actionText={t(
+              "clickHereToRemoveAllNonInstockBoxesFrom",
+              "Click here to remove all non InStock boxes from the list.",
+            )}
             onActionClick={removeNonInStockBoxesFromScannedBoxes}
           />
         )}
       {failedBoxesFromMoveBoxes.length > 0 && (
         <AlertWithAction
           alertText={<FailedBoxesFromMoveBoxesAlert failedBoxes={failedBoxesFromMoveBoxes} />}
-          actionText="Click here to remove all failed boxes from the list."
+          actionText={t(
+            "clickHereToRemoveAllFailedBoxesFromThe",
+            "Click here to remove all failed boxes from the list.",
+          )}
           onActionClick={() => {
             removeBoxesFromScannedBoxesByLabelIdentifier(failedBoxesFromMoveBoxes);
             setFailedBoxesFromMoveBoxes([]);
@@ -212,7 +227,10 @@ function QrReaderMultiBoxContainer() {
       {failedBoxesFromAssignTags.length > 0 && (
         <AlertWithAction
           alertText={<FailedBoxesFromAssignTagsAlert failedBoxes={failedBoxesFromAssignTags} />}
-          actionText="Click here to remove all failed boxes from the list."
+          actionText={t(
+            "clickHereToRemoveAllFailedBoxesFromThe",
+            "Click here to remove all failed boxes from the list.",
+          )}
           onActionClick={() => {
             removeBoxesFromScannedBoxesByLabelIdentifier(failedBoxesFromAssignTags);
             setFailedBoxesFromAssignTags([]);
@@ -225,7 +243,10 @@ function QrReaderMultiBoxContainer() {
           alertText={
             <FailedBoxesFromAssingToShipmentAlert failedBoxes={failedBoxesFromAssignToShipment} />
           }
-          actionText="Click here to remove all failed boxes from the list."
+          actionText={t(
+            "clickHereToRemoveAllFailedBoxesFromThe",
+            "Click here to remove all failed boxes from the list.",
+          )}
           onActionClick={() => {
             removeBoxesFromScannedBoxesByLabelIdentifier(
               failedBoxesFromAssignToShipment.map((box) => box.labelIdentifier),

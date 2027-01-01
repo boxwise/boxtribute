@@ -14,6 +14,7 @@ import { BOX_BY_LABEL_IDENTIFIER_AND_ALL_SHIPMENTS_QUERY } from "queries/queries
 import APILoadingIndicator from "components/APILoadingIndicator";
 import BoxEdit, { IBoxEditFormDataOutput } from "./components/BoxEdit";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 export const BOX_BY_LABEL_IDENTIFIER_AND_ALL_PRODUCTS_WITH_BASEID_QUERY = graphql(
   `
@@ -102,6 +103,7 @@ export const UPDATE_CONTENT_OF_BOX_MUTATION = graphql(`
 `);
 
 function BoxEditView() {
+  const { t } = useTranslation();
   // Basics
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
@@ -161,28 +163,34 @@ function BoxEditView() {
       .then((mutationResult) => {
         if (mutationResult?.errors) {
           triggerError({
-            message: "Could not update Box.",
+            message: t("couldNotUpdateBox", "Could not update Box."),
           });
         } else {
           createToast({
-            title: `Box ${labelIdentifier}`,
+            title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
             type: "success",
-            message: `Successfully modified with ${
-              allBoxAndFormData.data?.base?.products.find(
-                (p) => p.id === boxEditFormData.productId.value,
-              )?.name || boxEditFormData.productId.label
-            } (${boxEditFormData?.numberOfItems}x) in ${
-              allBoxAndFormData.data?.base?.locations.find(
-                (l) => l.id === boxEditFormData.locationId.value,
-              )?.name || boxEditFormData.locationId.label
-            }.`,
+            message: t(
+              "successfullyModifiedWithValVal2XInVal3",
+              "Successfully modified with {{val}} ({{val2}}x) in {{val3}}.",
+              {
+                val:
+                  allBoxAndFormData.data?.base?.products.find(
+                    (p) => p.id === boxEditFormData.productId.value,
+                  )?.name || boxEditFormData.productId.label,
+                val2: boxEditFormData?.numberOfItems,
+                val3:
+                  allBoxAndFormData.data?.base?.locations.find(
+                    (l) => l.id === boxEditFormData.locationId.value,
+                  )?.name || boxEditFormData.locationId.label,
+              },
+            ),
           });
           navigate(`/bases/${baseId}/boxes/${mutationResult.data?.updateBox?.labelIdentifier}`);
         }
       })
       .catch((error) => {
         triggerError({
-          message: "Could not update Box.",
+          message: t("couldNotUpdateBox", "Could not update Box."),
           statusCode: error.code,
         });
       });
@@ -202,7 +210,10 @@ function BoxEditView() {
       ...location,
       name:
         (location.defaultBoxState !== "InStock"
-          ? `${location.name} - Boxes are ${location.defaultBoxState}`
+          ? t("nameBoxesAreDefaultBoxState", "{{name}} - Boxes are {{defaultBoxState}}", {
+              name: location.name,
+              defaultBoxState: location.defaultBoxState,
+            })
           : location.name) ?? "",
     }))
     .sort((a, b) => Number(a?.seq) - Number(b?.seq));
@@ -212,20 +223,20 @@ function BoxEditView() {
     if (!allBoxAndFormData.loading) {
       if (allLocations === undefined) {
         triggerError({
-          message: "No locations are available!",
+          message: t("noLocationsAreAvailable", "No locations are available!"),
         });
       }
 
       if (productAndSizesData === undefined) {
         triggerError({
-          message: "No products are available!",
+          message: t("noProductsAreAvailable", "No products are available!"),
         });
       }
       if (boxData === undefined) {
-        triggerError({ message: "Could not fetch Box Data!" });
+        triggerError({ message: t("couldNotFetchBoxData", "Could not fetch Box Data!") });
       }
     }
-  }, [triggerError, allBoxAndFormData.loading, allLocations, productAndSizesData, boxData]);
+  }, [triggerError, allBoxAndFormData.loading, allLocations, productAndSizesData, boxData, t]);
 
   if (allBoxAndFormData.loading || updateContentOfBoxMutationState.loading) {
     return <APILoadingIndicator />;

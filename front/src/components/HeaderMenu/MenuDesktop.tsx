@@ -25,8 +25,10 @@ import {
   selectedBaseIdAtom,
 } from "stores/globalPreferenceStore";
 import { useWalkthrough } from "components/Walkthrough";
+import { useTranslation } from "react-i18next";
 
 function MenuDesktop({ menuItemsGroups }: IHeaderMenuProps) {
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { handleLogout } = useHandleLogout();
   const baseId = useAtomValue(selectedBaseIdAtom);
@@ -80,7 +82,7 @@ function MenuDesktop({ menuItemsGroups }: IHeaderMenuProps) {
                     pl={8}
                   >
                     {subMenu.name}&nbsp;
-                    {subMenu.beta && <sup style={{ marginTop: "0.5rem" }}>beta</sup>}
+                    {subMenu.beta && <sup style={{ marginTop: "0.5rem" }}>{t("beta", "beta")}</sup>}
                   </Box>
                 ))}
               </AccordionPanel>
@@ -88,7 +90,9 @@ function MenuDesktop({ menuItemsGroups }: IHeaderMenuProps) {
           ))}
         </Accordion>
         <Accordion marginTop={"auto"}>
-          <strong style={{ marginLeft: "1rem", textTransform: "uppercase" }}>Settings</strong>
+          <strong style={{ marginLeft: "1rem", textTransform: "uppercase" }}>
+            {t("settings", "Settings")}
+          </strong>
           <AccordionItem>
             <AccordionButton
               gap={3}
@@ -97,22 +101,23 @@ function MenuDesktop({ menuItemsGroups }: IHeaderMenuProps) {
                 cursor: currentOrganisationHasMoreThanOneBaseAvailable ? "pointer" : "inherit",
               }}
             >
-              <MenuIcon icon={"Base" as Icon} /> You are in: {baseName}
+              <MenuIcon icon={"Base" as Icon} />{" "}
+              {t("youAreInBaseName", "You are in: {{baseName}}", { baseName })}
             </AccordionButton>
           </AccordionItem>
           <AccordionItem>
             <AccordionButton gap={3} as={NavLink} to={ACCOUNT_SETTINGS_URL}>
-              <MenuIcon icon="Account" /> Account
+              <MenuIcon icon="Account" /> {t("account", "Account")}
             </AccordionButton>
           </AccordionItem>
           <AccordionItem id="desktop-walkthrough-open">
             <AccordionButton gap={3} color="red.500" onClick={goToPathSelection}>
-              <MenuIcon icon="Open walkthrough" /> Open walkthrough
+              <MenuIcon icon="Open walkthrough" /> {t("openWalkthrough", "Open walkthrough")}
             </AccordionButton>
           </AccordionItem>
           <AccordionItem>
             <AccordionButton gap={3} onClick={handleLogout}>
-              <MenuIcon icon="Logout" /> Logout
+              <MenuIcon icon="Logout" /> {t("logout", "Logout")}
             </AccordionButton>
           </AccordionItem>
         </Accordion>

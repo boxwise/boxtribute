@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useErrorHandling } from "./useErrorHandling";
 import { useNotification } from "./useNotification";
 import { FilterBoxInput } from "queries/types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export const UNASSIGN_TAGS_FROM_BOXES = graphql(`
   mutation UnassignTagsFromBoxes(
@@ -70,7 +71,10 @@ export const useUnassignTags = () => {
             setIsLoading(false);
             if (showToasts) {
               triggerError({
-                message: "You don't have the permissions to unassign tags from these boxes.",
+                message: i18next.t(
+                  "youDontHaveThePermissionsToUnassignTags",
+                  "You don't have the permissions to unassign tags from these boxes.",
+                ),
               });
             }
             return false;
@@ -85,22 +89,31 @@ export const useUnassignTags = () => {
           // unassign fails since one ore more tags causes an error
           if (tagErrorInfoArray && tagErrorInfoArray.length > 0 && showToasts) {
             triggerError({
-              message: `Could not unassign ${tagErrorInfoArray.length === 1 ? "one tag" : "multiple tags"} from boxes. Try again?`,
+              message: i18next.t("couldNotUnassignMultipleTagsFromBoxesTry", {
+                defaultValue_one: "Could not unassign one tag from boxes. Try again?",
+                defaultValue_other: "Could not unassign multiple tags from boxes. Try again?",
+                count: tagErrorInfoArray.length,
+              }),
             });
           }
 
           // unexpected graphQL error
           if (errors?.length && showToasts) {
             triggerError({
-              message: "Could not unassign tags from boxes. Try again?",
+              message: i18next.t(
+                "couldNotUnassignTagsFromBoxesTryAgain",
+                "Could not unassign tags from boxes. Try again?",
+              ),
             });
           }
 
           if (showToasts && successfulBoxes && successfulBoxes.length > 0) {
             createToast({
-              message: `${
-                successfulBoxes.length === 1 ? "A Box was" : `${successfulBoxes.length} Boxes were`
-              } successfully unassigned tags.`,
+              message: i18next.t("countBoxesWereSuccessfullyUnassignedTags", {
+                defaultValue_one: "A Box was successfully unassigned tags.",
+                defaultValue_other: "{{count}} Boxes were successfully unassigned tags.",
+                count: successfulBoxes.length,
+              }),
             });
           }
 
@@ -110,7 +123,12 @@ export const useUnassignTags = () => {
           setIsLoading(false);
           if (showToasts) {
             triggerError({
-              message: err + "Could not unassign tags from boxes. Try again?",
+              message:
+                err +
+                i18next.t(
+                  "couldNotUnassignTagsFromBoxesTryAgain",
+                  "Could not unassign tags from boxes. Try again?",
+                ),
             });
           }
           return false;

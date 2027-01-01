@@ -12,6 +12,7 @@ import type {
 } from "../../utils/dashboardFilters";
 import { genders } from "./constants";
 import { toFilterValues, toProductFilterValues } from "../../utils/dashboardFilters";
+import { useTranslation } from "react-i18next";
 
 interface MovementFiltersProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export function MovementFilters({
   onApply,
   direction,
 }: MovementFiltersProps) {
+  const { t } = useTranslation();
   const [staged, setStaged] = useState<MovementAppliedFilters>(appliedFilters);
 
   useEffect(() => {
@@ -56,7 +58,11 @@ export function MovementFilters({
     ...targets
       .filter((t) => t.deletedOn)
       .sort((a, b) => b.deletedOn!.getTime() - a.deletedOn!.getTime())
-      .map((t) => ({ value: t.id, label: `${t.name} [Archived]`, urlId: t.id })),
+      .map((tag) => ({
+        value: tag.id,
+        label: t("nameArchived", "{{name}} [Archived]", { name: tag.name }),
+        urlId: tag.id,
+      })),
   ];
 
   const handleApply = useCallback(() => {
@@ -91,10 +97,10 @@ export function MovementFilters({
     <VStack spacing={4} align="stretch">
       <SimpleGrid columns={1} spacing={4}>
         <Box>
-          <FormLabel mb={2}>Move date</FormLabel>
+          <FormLabel mb={2}>{t("moveDate", "Move date")}</FormLabel>
           <HStack>
             <Box>
-              <FormLabel fontSize="sm">From</FormLabel>
+              <FormLabel fontSize="sm">{t("from", "From")}</FormLabel>
               <Input
                 type="date"
                 size="md"
@@ -109,7 +115,7 @@ export function MovementFilters({
               />
             </Box>
             <Box>
-              <FormLabel fontSize="sm">To</FormLabel>
+              <FormLabel fontSize="sm">{t("to", "To")}</FormLabel>
               <Input
                 type="date"
                 size="md"
@@ -126,7 +132,7 @@ export function MovementFilters({
           </HStack>
         </Box>
         <MultiSelectFilter
-          fieldLabel="Product gender"
+          fieldLabel={t("productGender", "Product gender")}
           values={genders}
           filterId="mg-staged"
           filterValue={selectedGenderValues}
@@ -136,10 +142,10 @@ export function MovementFilters({
               genders: selected.map((s) => s.value),
             }))
           }
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel="Product"
+          fieldLabel={t("product", "Product")}
           values={productOptions}
           filterId="mp-staged"
           filterValue={selectedProductValues}
@@ -150,10 +156,10 @@ export function MovementFilters({
               products: products.filter((p) => selectedIds.includes(p.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel="Product category"
+          fieldLabel={t("productCategory", "Product category")}
           values={categoryOptions}
           filterId="mc-staged"
           filterValue={selectedCategoryValues}
@@ -164,10 +170,14 @@ export function MovementFilters({
               categories: categories.filter((c) => selectedIds.includes(c.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <MultiSelectFilter
-          fieldLabel={direction === "out" ? "Partner (Outgoing Location)" : "Partner"}
+          fieldLabel={
+            direction === "out"
+              ? t("partnerOutgoingLocation", "Partner (Outgoing Location)")
+              : t("partner", "Partner")
+          }
           values={targetOptions}
           filterId="mtar-staged"
           filterValue={selectedTargetValues}
@@ -178,10 +188,10 @@ export function MovementFilters({
               targets: targets.filter((t) => selectedIds.has(t.id)),
             }));
           }}
-          placeholder="All"
+          placeholder={t("all", "All")}
         />
         <Box>
-          <FormLabel mb={2}>Tags</FormLabel>
+          <FormLabel mb={2}>{t("tags", "Tags")}</FormLabel>
           <TabbedTagDropdown
             availableTags={tags}
             includedTags={staged.includedTags}
@@ -195,7 +205,7 @@ export function MovementFilters({
             onClearAll={() =>
               setStaged((prev) => ({ ...prev, includedTags: [], excludedTags: [] }))
             }
-            placeholder="Select tags"
+            placeholder={t("selectTags", "Select tags")}
           />
         </Box>
       </SimpleGrid>
@@ -207,7 +217,7 @@ export function MovementFilters({
             width="100%"
             data-testid="movement-filter-apply"
           >
-            Apply
+            {t("apply", "Apply")}
           </Button>
           <Button
             variant="outline"
@@ -215,7 +225,7 @@ export function MovementFilters({
             width="100%"
             data-testid="movement-filter-clear"
           >
-            Clear filters
+            {t("clearFilters", "Clear filters")}
           </Button>
         </VStack>
       </Box>

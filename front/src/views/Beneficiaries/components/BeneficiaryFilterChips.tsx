@@ -6,6 +6,7 @@ import {
   QUICK_FILTER_LABELS,
   countActiveFilters,
 } from "../beneficiariesViewUrlState";
+import { useTranslation } from "react-i18next";
 
 type FilterKey = keyof IBeneficiaryFilters;
 
@@ -31,6 +32,7 @@ export function BeneficiaryFilterChips({
   onRemoveFilter,
   onClearAllFilters,
 }: IBeneficiaryFilterChipsProps) {
+  const { t } = useTranslation();
   const chips = useMemo(() => {
     const tagLabel = (id: string) => tagOptions.find((tag) => tag.value === id)?.label ?? id;
     const result: IChip[] = [];
@@ -72,7 +74,7 @@ export function BeneficiaryFilterChips({
       result.push({
         key: "createdFrom",
         testId: "filter-chip-createdFrom",
-        label: `From ${filters.createdFrom}`,
+        label: t("fromCreatedFrom", "From {{createdFrom}}", { createdFrom: filters.createdFrom }),
         onRemove: () => onRemoveFilter("createdFrom"),
       });
     }
@@ -80,7 +82,7 @@ export function BeneficiaryFilterChips({
       result.push({
         key: "createdTo",
         testId: "filter-chip-createdTo",
-        label: `To ${filters.createdTo}`,
+        label: t("toCreatedTo", "To {{createdTo}}", { createdTo: filters.createdTo }),
         onRemove: () => onRemoveFilter("createdTo"),
       });
     }
@@ -93,7 +95,7 @@ export function BeneficiaryFilterChips({
       }),
     );
     return result;
-  }, [filters, tagOptions, onRemoveFilter]);
+  }, [filters, tagOptions, onRemoveFilter, t]);
 
   if (chips.length === 0) {
     return null;
@@ -116,7 +118,8 @@ export function BeneficiaryFilterChips({
         colorScheme="gray"
         data-testid="clear-all-filters-button"
       >
-        Clear filters ({countActiveFilters(filters)})
+        {t("clearFilters2", "Clear filters (")}
+        {countActiveFilters(filters)})
       </Button>
     </Flex>
   );

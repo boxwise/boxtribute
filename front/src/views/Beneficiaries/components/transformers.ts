@@ -13,6 +13,7 @@ import { AGE_RANGES } from "@boxtribute/shared-components/statviz/utils/dashboar
 import { getServerPagination } from "views/Boxes/components/transformers";
 import { isValidDateString } from "views/Boxes/boxesViewUrlState";
 import { BeneficiaryRow, IBeneficiaryTag } from "./types";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 type BeneficiaryRowOptions = NonNullable<BeneficiariesForBeneficiariesViewVariables["options"]>;
 export type FilterBeneficiaryInput = NonNullable<BeneficiaryRowOptions["filters"]>;
@@ -83,9 +84,13 @@ export const formatDisplayDate = (value: string | null | undefined): string => {
 /** Ages are given in days. */
 export const formatAge = (days: number | null | undefined): string => {
   if (days == null) return "";
-  if (days < 730) return `${Math.floor(days / 30.44)} mo`;
+  if (days < 730) return i18next.t("valMo", "{{val}} mo", { val: Math.floor(days / 30.44) });
   const years = Math.floor(days / 365.25);
-  return `${years} ${years === 1 ? "yr" : "yrs"}`;
+  return i18next.t("countYrs", {
+    defaultValue_one: "{{count}} yr",
+    defaultValue_other: "{{count}} yrs",
+    count: years,
+  });
 };
 
 /** Groups the rows of a page by family and orders them for the display of the last name sort:

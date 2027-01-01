@@ -1,5 +1,6 @@
 import { chakra, VStack } from "@chakra-ui/react";
 import { CellContext } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
 
 export function BaseOrgCell({ getValue }: CellContext<any, any>) {
   const value = getValue();
@@ -32,6 +33,17 @@ export function StateCell({ getValue }: CellContext<any, any>) {
 }
 
 export function BoxesCell({ getValue }: CellContext<any, any>) {
+  const { t } = useTranslation();
   const value = getValue();
-  return <chakra.span>{value ? (value === 1 ? "1 box" : `${value} boxes`) : ""}</chakra.span>;
+  return (
+    <chakra.span>
+      {value
+        ? t("countBoxes", {
+            defaultValue_one: "1 box",
+            defaultValue_other: "{{count}} boxes",
+            count: value,
+          })
+        : ""}
+    </chakra.span>
+  );
 }

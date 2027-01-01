@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { IDropdownOption } from "components/Form/SelectField";
 import { introspection_types } from "../../../../../graphql/generated/graphql-env";
+import i18next from "@boxtribute/shared-components/utils/i18n";
 
 export type Language = introspection_types["Language"]["enumValues"];
 export type HumanGender = introspection_types["HumanGender"]["enumValues"];
@@ -30,9 +31,24 @@ export const LANGUAGE_OPTIONS: IDropdownOption[] = Object.entries(LANGUAGE_NAMES
 );
 
 export const GENDER_OPTIONS: IDropdownOption[] = [
-  { value: "Male", label: "Male" },
-  { value: "Female", label: "Female" },
-  { value: "Diverse", label: "Diverse" },
+  {
+    value: "Male",
+    get label() {
+      return i18next.t("male", "Male");
+    },
+  },
+  {
+    value: "Female",
+    get label() {
+      return i18next.t("female", "Female");
+    },
+  },
+  {
+    value: "Diverse",
+    get label() {
+      return i18next.t("diverse", "Diverse");
+    },
+  },
 ];
 
 const REQUIRED_MESSAGE = "This field is required.";
@@ -105,7 +121,10 @@ export const BeneficiaryFormSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["familyHead"],
-        message: "Please select a family group or mark the person as head of household.",
+        message: i18next.t(
+          "pleaseSelectAFamilyGroupOrMarkThePerson",
+          "Please select a family group or mark the person as head of household.",
+        ),
       });
     }
   });

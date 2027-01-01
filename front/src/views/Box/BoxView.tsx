@@ -46,6 +46,7 @@ import AddItemsToBoxOverlay from "./components/AddItemsToBoxOverlay";
 import { useAtomValue } from "jotai";
 import { selectedBaseIdAtom } from "stores/globalPreferenceStore";
 import { BoxState } from "queries/types";
+import { useTranslation, Trans } from "react-i18next";
 
 export const UPDATE_NUMBER_OF_ITEMS_IN_BOX_MUTATION = graphql(
   `
@@ -202,6 +203,7 @@ export interface IChangeNumberOfItemsBoxData {
 }
 
 function BTBox() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
   const { createToast } = useNotification();
@@ -322,23 +324,35 @@ function BTBox() {
         .then((mutationResult) => {
           if (mutationResult?.errors) {
             triggerError({
-              message: `Error: Could not update the box status to ${newState}`,
+              message: t(
+                "errorCouldNotUpdateTheBoxStatusToNew",
+                "Error: Could not update the box status to {{newState}}",
+                { newState },
+              ),
             });
           } else {
             createToast({
-              title: `Box ${labelIdentifier}`,
+              title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
               type: "success",
-              message: `Successfully updated the box status to ${newState} `,
+              message: t(
+                "successfullyUpdatedTheBoxStatusToNew",
+                "Successfully updated the box status to {{newState}}",
+                { newState },
+              ),
             });
           }
         })
         .catch(() => {
           triggerError({
-            message: `Could not update the box status to ${newState}.`,
+            message: t(
+              "couldNotUpdateTheBoxStatusToNewState",
+              "Could not update the box status to {{newState}}.",
+              { newState },
+            ),
           });
         });
     },
-    [updateStateMutation, triggerError, createToast, labelIdentifier],
+    [updateStateMutation, triggerError, createToast, labelIdentifier, t],
   );
 
   const onSubmitTakeItemsFromBox = useCallback(
@@ -350,7 +364,11 @@ function BTBox() {
       ) {
         if (boxFormValues.numberOfItems > boxData?.numberOfItems) {
           triggerError({
-            message: `Could not remove more than ${boxData?.numberOfItems} items`,
+            message: t(
+              "couldNotRemoveMoreThanValItems",
+              "Could not remove more than {{val}} items",
+              { val: boxData?.numberOfItems },
+            ),
           });
         } else {
           updateNumberOfItemsMutation({
@@ -362,20 +380,29 @@ function BTBox() {
             .then((mutationResult) => {
               if (mutationResult?.errors) {
                 triggerError({
-                  message: "Error: Could not remove item from the box",
+                  message: t(
+                    "errorCouldNotRemoveItemFromTheBox",
+                    "Error: Could not remove item from the box",
+                  ),
                 });
               } else {
                 createToast({
-                  title: `Box ${boxData.labelIdentifier}`,
+                  title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", {
+                    labelIdentifier: boxData.labelIdentifier,
+                  }),
                   type: "success",
-                  message: `Successfully removed ${boxFormValues?.numberOfItems} items from box`,
+                  message: t(
+                    "successfullyRemovedValItemsFromBox",
+                    "Successfully removed {{val}} items from box",
+                    { val: boxFormValues?.numberOfItems },
+                  ),
                 });
                 onMinusClose();
               }
             })
             .catch(() => {
               triggerError({
-                message: "Could not remove items from the box.",
+                message: t("couldNotRemoveItemsFromTheBox", "Could not remove items from the box."),
               });
             });
         }
@@ -388,6 +415,7 @@ function BTBox() {
       createToast,
       boxData,
       labelIdentifier,
+      t,
     ],
   );
 
@@ -401,7 +429,7 @@ function BTBox() {
         // The number of items must be less than the maximum MySQL signed integer value
         if ((boxData.numberOfItems || 0) + boxFormValues.numberOfItems > 2147483647) {
           triggerError({
-            message: "The number should be smaller",
+            message: t("theNumberShouldBeSmaller", "The number should be smaller"),
           });
         } else {
           updateNumberOfItemsMutation({
@@ -413,26 +441,43 @@ function BTBox() {
             .then((mutationResult) => {
               if (mutationResult?.errors) {
                 triggerError({
-                  message: "Error: Could not add items to the box",
+                  message: t(
+                    "errorCouldNotAddItemsToTheBox",
+                    "Error: Could not add items to the box",
+                  ),
                 });
               } else {
                 createToast({
-                  title: `Box ${boxData.labelIdentifier}`,
+                  title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", {
+                    labelIdentifier: boxData.labelIdentifier,
+                  }),
                   type: "success",
-                  message: `Successfully added ${boxFormValues?.numberOfItems} items to box`,
+                  message: t(
+                    "successfullyAddedValItemsToBox",
+                    "Successfully added {{val}} items to box",
+                    { val: boxFormValues?.numberOfItems },
+                  ),
                 });
                 onPlusClose();
               }
             })
             .catch(() => {
               triggerError({
-                message: "Could not add items to the box.",
+                message: t("couldNotAddItemsToTheBox", "Could not add items to the box."),
               });
             });
         }
       }
     },
-    [labelIdentifier, boxData, triggerError, createToast, onPlusClose, updateNumberOfItemsMutation],
+    [
+      labelIdentifier,
+      boxData,
+      triggerError,
+      createToast,
+      onPlusClose,
+      updateNumberOfItemsMutation,
+      t,
+    ],
   );
 
   const onSubmitCreateBoxFromBox = useCallback(
@@ -445,7 +490,11 @@ function BTBox() {
       ) {
         if (boxFormValues.numberOfItems > boxData?.numberOfItems) {
           triggerError({
-            message: `Could not remove more than ${boxData?.numberOfItems} items`,
+            message: t(
+              "couldNotRemoveMoreThanValItems",
+              "Could not remove more than {{val}} items",
+              { val: boxData?.numberOfItems },
+            ),
           });
         } else {
           createBoxFromBoxMutation({
@@ -458,51 +507,78 @@ function BTBox() {
             .then((mutationResult) => {
               if (mutationResult?.errors) {
                 triggerError({
-                  message: "Could not create box from box",
+                  message: t("couldNotCreateBoxFromBox", "Could not create box from box"),
                 });
               } else {
                 const result = mutationResult?.data?.createBoxFromBox;
                 if (result?.__typename === "Box") {
                   createToast({
-                    title: `Box ${result.labelIdentifier}`,
+                    title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", {
+                      labelIdentifier: result.labelIdentifier,
+                    }),
                     type: "success",
                     message: (
                       <>
-                        Successfully created in {result.location?.name}.{" "}
-                        <Link href={`./${result.labelIdentifier}`} textDecoration="underline">
-                          View box
-                        </Link>
+                        {t("successfullyCreatedIn", "Successfully created in")}{" "}
+                        {result.location?.name}
+                        <Trans i18nKey="viewBox">
+                          .{" "}
+                          <Link href={`./${result.labelIdentifier}`} textDecoration="underline">
+                            View box
+                          </Link>
+                        </Trans>
                       </>
                     ),
                   });
                   onMinusClose();
                 } else {
-                  let errorMessage = "Could not create box from box";
+                  let errorMessage = t("couldNotCreateBoxFromBox", "Could not create box from box");
                   if (result) {
                     if (result.__typename === "DeletedLocationError" && "name" in result) {
-                      errorMessage = `Location ${result.name} has been deleted`;
+                      errorMessage = t(
+                        "locationNameHasBeenDeleted",
+                        "Location {{name}} has been deleted",
+                        { name: result.name },
+                      );
                     } else if (
                       result.__typename === "UnauthorizedForBaseError" ||
                       result.__typename === "InsufficientPermissionError"
                     ) {
-                      errorMessage = "You don't have the permission to create this box";
+                      errorMessage = t(
+                        "youDontHaveThePermissionToCreateThisBox",
+                        "You don't have the permission to create this box",
+                      );
                     } else if (
                       result.__typename === "ResourceDoesNotExistError" &&
                       "name" in result
                     ) {
-                      errorMessage = `${result.name} does not exist`;
+                      errorMessage = t("nameDoesNotExist", "{{name}} does not exist", {
+                        name: result.name,
+                      });
                     } else if (
                       result.__typename === "DeletedBoxError" &&
                       "labelIdentifier" in result
                     ) {
-                      errorMessage = `Box ${result.labelIdentifier} has been deleted`;
+                      errorMessage = t(
+                        "boxLabelIdentifierHasBeenDeleted",
+                        "Box {{labelIdentifier}} has been deleted",
+                        { labelIdentifier: result.labelIdentifier },
+                      );
                     } else if (result.__typename === "InvalidBoxStateError" && "state" in result) {
-                      errorMessage = `Box is in an invalid state (${result.state}) for this operation`;
+                      errorMessage = t(
+                        "boxIsInAnInvalidStateForThisOperation",
+                        "Box is in an invalid state ({{state}}) for this operation",
+                        { state: result.state },
+                      );
                     } else if (
                       result.__typename === "InvalidNumberOfItemsError" &&
                       "invalidNumberOfItems" in result
                     ) {
-                      errorMessage = `Invalid number of items (${result.invalidNumberOfItems}) for this operation`;
+                      errorMessage = t(
+                        "invalidNumberOfItemsInvalidNumberOfItems",
+                        "Invalid number of items ({{invalidNumberOfItems}}) for this operation",
+                        { invalidNumberOfItems: result.invalidNumberOfItems },
+                      );
                     }
                   }
                   triggerError({
@@ -513,13 +589,21 @@ function BTBox() {
             })
             .catch(() => {
               triggerError({
-                message: "Could not create box from box.",
+                message: t("couldNotCreateBoxFromBox2", "Could not create box from box."),
               });
             });
         }
       }
     },
-    [labelIdentifier, boxData, triggerError, createToast, onMinusClose, createBoxFromBoxMutation],
+    [
+      labelIdentifier,
+      boxData,
+      triggerError,
+      createToast,
+      onMinusClose,
+      createBoxFromBoxMutation,
+      t,
+    ],
   );
 
   const onMoveBoxToLocationClick = useCallback(
@@ -533,43 +617,49 @@ function BTBox() {
         .then((mutationResult) => {
           if (mutationResult?.errors) {
             triggerError({
-              message: "Error: Box could not be moved!",
+              message: t("errorBoxCouldNotBeMoved", "Error: Box could not be moved!"),
             });
           } else {
             createToast({
-              title: `Box ${labelIdentifier}`,
+              title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
               type: "success",
-              message: "Successfully moved the box",
+              message: t("successfullyMovedTheBox", "Successfully moved the box"),
             });
           }
         })
         .catch(() => {
           triggerError({
-            message: "Box could not be moved!",
+            message: t("boxCouldNotBeMoved", "Box could not be moved!"),
           });
         });
     },
-    [updateBoxLocation, triggerError, createToast, labelIdentifier],
+    [updateBoxLocation, triggerError, createToast, labelIdentifier, t],
   );
 
   const onCreateQrCodeClick = useCallback(async () => {
     // Check if box, location, or product is deleted
     if (boxData?.deletedOn) {
       triggerError({
-        message: "Cannot create QR code: Box is deleted",
+        message: t("cannotCreateQrCodeBoxIsDeleted", "Cannot create QR code: Box is deleted"),
       });
       return;
     }
     if (boxData?.product?.deletedOn) {
       triggerError({
-        message: "Cannot create QR code: Box product is deleted",
+        message: t(
+          "cannotCreateQrCodeBoxProductIsDeleted",
+          "Cannot create QR code: Box product is deleted",
+        ),
       });
       return;
     }
 
     if (boxData?.location && "deletedOn" in boxData.location && boxData.location.deletedOn) {
       triggerError({
-        message: "Cannot create QR code: Box location is deleted",
+        message: t(
+          "cannotCreateQrCodeBoxLocationIsDeleted",
+          "Cannot create QR code: Box location is deleted",
+        ),
       });
       return;
     }
@@ -582,23 +672,25 @@ function BTBox() {
       .then((mutationResult) => {
         if (mutationResult?.errors) {
           triggerError({
-            message: "Error: Could not create QR code",
+            message: t("errorCouldNotCreateQrCode", "Error: Could not create QR code"),
           });
         } else {
           createToast({
-            title: `Box ${labelIdentifier}`,
+            title: t("boxLabelIdentifier", "Box {{labelIdentifier}}", { labelIdentifier }),
             type: "success",
-            message:
+            message: t(
+              "aQrCodeLabelWasSuccessfullyCreatedToShow",
               "A QR code label was successfully created. To show a printable PDF, please click the QR code icon next to the box number.",
+            ),
           });
         }
       })
       .catch(() => {
         triggerError({
-          message: "Could not create QR code",
+          message: t("couldNotCreateQrCode", "Could not create QR code"),
         });
       });
-  }, [createQrCodeMutation, triggerError, createToast, labelIdentifier, boxData]);
+  }, [createQrCodeMutation, triggerError, createToast, labelIdentifier, boxData, t]);
 
   type requestType = "assign" | "unassign" | "reassign";
 
@@ -606,22 +698,33 @@ function BTBox() {
     (shipmentId: string, kind: IAssignBoxToShipmentResultKind, type: requestType) => {
       if (kind === IAssignBoxToShipmentResultKind.WRONG_SHIPMENT_STATE) {
         triggerError({
-          message: "The shipment is not in the Preparing state.",
+          message: t(
+            "theShipmentIsNotInThePreparingState",
+            "The shipment is not in the Preparing state.",
+          ),
           status: "error",
         });
       } else if (kind === IAssignBoxToShipmentResultKind.NOT_AUTHORIZED) {
         triggerError({
-          message: `You don't have the permissions to ${type} boxes to this shipment.`,
+          message: t(
+            "youDontHaveThePermissionsToTypeBoxesTo",
+            "You don't have the permissions to {{type}} boxes to this shipment.",
+            { type },
+          ),
           status: "error",
         });
       } else {
         triggerError({
-          message: `Could not ${type} the box from the shipment ${shipmentId}. Try again?`,
+          message: t(
+            "couldNotTypeTheBoxFromTheShipmentIdTry",
+            "Could not {{type}} the box from the shipment {{shipmentId}}. Try again?",
+            { type, shipmentId },
+          ),
           status: "error",
         });
       }
     },
-    [triggerError],
+    [triggerError, t],
   );
 
   const onAssignBoxesToShipment = useCallback(
@@ -643,14 +746,18 @@ function BTBox() {
           handleAssignBoxToShipmentError(shipmentId, assignedBoxResult.kind, "assign");
         } else {
           createToast({
-            message: `Box has been successfully assigned to the shipment ${shipmentId}.`,
+            message: t(
+              "boxHasBeenSuccessfullyAssignedToThe",
+              "Box has been successfully assigned to the shipment {{shipmentId}}.",
+              { shipmentId },
+            ),
             status: "success",
           });
           allData.refetch();
         }
       }
     },
-    [allData, assignBoxesToShipment, boxData, createToast, handleAssignBoxToShipmentError],
+    [allData, assignBoxesToShipment, boxData, createToast, handleAssignBoxToShipmentError, t],
   );
 
   const onUnassignBoxesToShipment = useCallback(
@@ -669,13 +776,17 @@ function BTBox() {
         handleAssignBoxToShipmentError(shipmentId, unassigmentResult.kind, "unassign");
       } else {
         createToast({
-          message: `Box has been successfully unassigned from the shipment ${shipmentId}`,
+          message: t(
+            "boxHasBeenSuccessfullyUnassignedFromThe",
+            "Box has been successfully unassigned from the shipment {{shipmentId}}",
+            { shipmentId },
+          ),
           status: "success",
         });
         allData.refetch();
       }
     },
-    [allData, unassignBoxesFromShipments, boxData, createToast, handleAssignBoxToShipmentError],
+    [allData, unassignBoxesFromShipments, boxData, createToast, handleAssignBoxToShipmentError, t],
   );
 
   const shipmentOptions: IDropdownOption[] = useMemo(() => {
@@ -703,19 +814,26 @@ function BTBox() {
     return (
       <Alert status="error" data-testid="ErrorAlert">
         <AlertIcon />
-        Could not fetch Box Data! Please try reloading the page.
+        {t(
+          "couldNotFetchBoxDataPleaseTryReloading",
+          "Could not fetch Box Data! Please try reloading the page.",
+        )}
       </Alert>
     );
   }
   if (allData.loading) {
     return <BoxViewSkeleton data-testid="loader" />;
   }
-  const alertMessageForLegacyLocation = `To edit this box, please move it to an InStock
-    warehouse location. Boxtribute no longer supports LOST and SCRAP locations.`;
+  const alertMessageForLegacyLocation = t(
+    "toEditThisBoxPleaseMoveItToAnInstock",
+    "To edit this box, please move it to an InStock\n    warehouse location. Boxtribute no longer supports LOST and SCRAP locations.",
+  );
 
-  const alertMessageForBoxWithLostScrapState = `To edit or move this box, remove the ${
-    boxData?.state === "Lost" ? "Lost" : "Scrap"
-  } status.`;
+  const alertMessageForBoxWithLostScrapState = t(
+    "toEditOrMoveThisBoxRemoveTheValStatus",
+    "To edit or move this box, remove the {{val}} status.",
+    { val: boxData?.state === "Lost" ? t("lost", "Lost") : t("scrap", "Scrap") },
+  );
 
   const location =
     boxData?.state === "Receiving" ? boxData?.shipmentDetail?.sourceLocation : boxData?.location;
@@ -743,16 +861,19 @@ function BTBox() {
           <AlertIcon />
           <Box>
             <AlertTitle>
-              This box was deleted on{" "}
-              {new Date(boxData.deletedOn).toLocaleString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
+              {t("thisBoxWasDeletedOnVal", "This box was deleted on {{val}}", {
+                val: new Date(boxData.deletedOn).toLocaleString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }),
               })}
             </AlertTitle>
             <AlertDescription>
-              Details displayed show historical information of the box prior to deletion. New
-              actions cannot be performed on the box.
+              {t(
+                "detailsDisplayedShowHistorical",
+                "Details displayed show historical information of the box prior to deletion. New actions cannot be performed on the box.",
+              )}
             </AlertDescription>
           </Box>
         </Alert>
@@ -767,7 +888,7 @@ function BTBox() {
           >
             <AlertIcon />
             <Box>
-              <AlertTitle>Note</AlertTitle>
+              <AlertTitle>{t("note", "Note")}</AlertTitle>
               <AlertDescription>
                 {boxInLegacyLocation
                   ? alertMessageForLegacyLocation
@@ -793,9 +914,12 @@ function BTBox() {
             gap={[2, 0]}
           >
             <Box>
-              <AlertTitle>Missing Label</AlertTitle>
+              <AlertTitle>{t("missingLabel", "Missing Label")}</AlertTitle>
               <AlertDescription>
-                This box does not yet have a QR code label associated with it.
+                {t(
+                  "thisBoxDoesNotYetHaveAQrCodeLabel",
+                  "This box does not yet have a QR code label associated with it.",
+                )}
               </AlertDescription>
             </Box>
             <Button
@@ -806,7 +930,7 @@ function BTBox() {
               data-testid="create-label-button"
               minW={["auto", "120px"]}
             >
-              Create label
+              {t("createLabel", "Create label")}
             </Button>
           </Flex>
         </Alert>

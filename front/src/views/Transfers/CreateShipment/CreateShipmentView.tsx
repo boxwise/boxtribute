@@ -19,6 +19,7 @@ import CreateShipment, {
 } from "./components/CreateShipment";
 import { useLoadAndSetGlobalPreferences } from "hooks/useLoadAndSetGlobalPreferences";
 import { organisationAtom, selectedBaseIdAtom } from "stores/globalPreferenceStore";
+import { useTranslation } from "react-i18next";
 
 export const ALL_ACCEPTED_TRANSFER_AGREEMENTS_QUERY = graphql(
   `
@@ -70,6 +71,7 @@ interface IAcceptedTransferAgreementsPartnerData extends IOrganisationBaseData {
 }
 
 function CreateShipmentView() {
+  const { t } = useTranslation();
   // Basics
   const navigate = useNavigate();
   const { triggerError } = useErrorHandling();
@@ -211,7 +213,10 @@ function CreateShipmentView() {
 
       if (agreementIds.length === 0 && createShipmentFormData.shipmentTarget === "partners") {
         triggerError({
-          message: "Error while trying to create a new shipment",
+          message: t(
+            "errorWhileTryingToCreateANewShipment",
+            "Error while trying to create a new shipment",
+          ),
         });
       } else {
         createShipmentMutation({
@@ -225,14 +230,20 @@ function CreateShipmentView() {
           .then((mutationResult) => {
             if (mutationResult.errors) {
               triggerError({
-                message: "Error while trying to create a new shipment!",
+                message: t(
+                  "errorWhileTryingToCreateANewShipment2",
+                  "Error while trying to create a new shipment!",
+                ),
               });
             } else {
               const shipmentId = mutationResult.data?.createShipment?.id;
               createToast({
-                title: `Transfer Shipment ${shipmentId}`,
+                title: t("transferShipmentId", "Transfer Shipment {{shipmentId}}", { shipmentId }),
                 type: "success",
-                message: "Successfully created a new shipment",
+                message: t(
+                  "successfullyCreatedANewShipment",
+                  "Successfully created a new shipment",
+                ),
               });
 
               navigate(`/bases/${baseId}/transfers/shipments/${shipmentId}`);
@@ -240,7 +251,10 @@ function CreateShipmentView() {
           })
           .catch((err) => {
             triggerError({
-              message: "Error while trying to create a new shipment!",
+              message: t(
+                "errorWhileTryingToCreateANewShipment2",
+                "Error while trying to create a new shipment!",
+              ),
               statusCode: err.code,
             });
           });
@@ -253,6 +267,7 @@ function CreateShipmentView() {
       baseId,
       createToast,
       navigate,
+      t,
     ],
   );
 
@@ -268,13 +283,19 @@ function CreateShipmentView() {
     return (
       <Alert status="error">
         <AlertIcon />
-        Could not fetch Organisation and Base data! Please try reloading the page.
+        {t(
+          "couldNotFetchOrganisationAndBaseData",
+          "Could not fetch Organisation and Base data! Please try reloading the page.",
+        )}
       </Alert>
     );
 
   return (
     <>
-      <MobileBreadcrumbButton label="Back to Manage Shipments" linkPath=".." />
+      <MobileBreadcrumbButton
+        label={t("backToManageShipments", "Back to Manage Shipments")}
+        linkPath=".."
+      />
       <Center>
         <CreateShipment
           isLoading={createShipmentMutationState.loading}
