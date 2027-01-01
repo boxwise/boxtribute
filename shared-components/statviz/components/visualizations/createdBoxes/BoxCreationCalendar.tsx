@@ -6,7 +6,7 @@ import { format, parseISO } from "date-fns";
 import { CreatedBoxes as CreatedBoxesType, CreatedBoxesResult } from "../../../../../graphql/types";
 import CalendarChart from "../../nivo/CalendarChart";
 import VisHeader from "../../VisHeader";
-import NoDataCard from "../../NoDataCard";
+import { NO_DATA_MESSAGE } from "../../NoDataCard";
 import getOnExport from "../../../utils/chartExport";
 import {
   BoxesOrItemsCount,
@@ -70,10 +70,6 @@ export default function BoxCreationCalendar({
 
   const heading = `${boxesOrItems === "boxesCount" ? "Box" : "Item"} Creation over Time`;
 
-  if (calendarData.length === 0) {
-    return <NoDataCard header={heading} />;
-  }
-
   const chartProps = {
     data: calendarData,
     from,
@@ -117,7 +113,11 @@ export default function BoxCreationCalendar({
             width="auto"
           />
         </Wrap>
-        <CalendarChart {...chartProps} />
+        {calendarData.length === 0 ? (
+          <Text>{NO_DATA_MESSAGE}</Text>
+        ) : (
+          <CalendarChart {...chartProps} />
+        )}
       </CardBody>
     </Card>
   );

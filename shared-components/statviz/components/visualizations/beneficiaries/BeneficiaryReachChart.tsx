@@ -12,7 +12,7 @@ import {
 import { filterByTags } from "../../../utils/filterByTags";
 import { date2String } from "../../../../utils/helpers";
 import BarChart from "../../nivo/BarChart";
-import NoDataCard from "../../NoDataCard";
+import { NO_DATA_MESSAGE } from "../../NoDataCard";
 import VisHeader from "../../VisHeader";
 import getOnExport from "../../../utils/chartExport";
 import { BeneficiaryReachData } from "../../../../../graphql/types";
@@ -202,10 +202,6 @@ export default function BeneficiaryReachChart({
 
   const colors = useMemo(() => keys.map((k) => colorMap[k] ?? "#cccccc"), [keys, colorMap]);
 
-  if (chartData.length === 0 || keys.length === 0) {
-    return <NoDataCard header={heading} />;
-  }
-
   const chartProps = {
     data: chartData,
     keys,
@@ -271,7 +267,11 @@ export default function BeneficiaryReachChart({
             <option value="gender">Gender</option>
           </Select>
         </HStack>
-        <BarChart {...chartProps} />
+        {chartData.length === 0 || keys.length === 0 ? (
+          <Text>{NO_DATA_MESSAGE}</Text>
+        ) : (
+          <BarChart {...chartProps} />
+        )}
       </CardBody>
     </Card>
   );
