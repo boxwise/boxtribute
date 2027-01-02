@@ -64,10 +64,12 @@ def pagination_parameters(pagination_input):
     after_value = pagination_input.get("after")
     first = pagination_input.get("first")
     if after_value is not None or first is not None:
-        return Cursor(after_value), first or limit
+        return Cursor(after_value), limit if first is None else first
 
-    return Cursor(pagination_input.get("before"), forwards=False), pagination_input.get(
-        "last", limit
+    last = pagination_input.get("last")
+    return (
+        Cursor(pagination_input.get("before"), forwards=False),
+        limit if last is None else last,
     )
 
 
@@ -134,6 +136,15 @@ def _generate_page_info(*conditions, elements, cursor, limit, **kwargs):
     has_next_previous_page = cursor.has_next_previous_page(
         *conditions, elements=elements, **kwargs
     )
+    if limit == 0:
+        if cursor.forwards:
+            info.has_previous_page = has_next_previous_page
+            info.has_next_page = True
+        else:
+            info.has_next_page = has_next_previous_page
+            info.has_previous_page = True
+        return info
+
     if cursor.forwards:
         info.has_previous_page = has_next_previous_page
         info.start_cursor = _encode_id(elements[0])
