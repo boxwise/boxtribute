@@ -17,7 +17,7 @@ export const useScannedBoxesActions = () => {
         },
         // @ts-expect-error TODO: this is a client only query, fix type hint/inference.
         (data: IScannedBoxesData) => {
-          const existingBoxRefs = data?.scannedBoxes;
+          const existingBoxRefs = data?.scannedBoxes ?? [];
 
           const alreadyExists = existingBoxRefs.some(
             (ref) => ref.labelIdentifier === box?.labelIdentifier,
@@ -29,7 +29,7 @@ export const useScannedBoxesActions = () => {
               type: "info",
             });
 
-            return existingBoxRefs;
+            return data;
           }
           // execute rest only if Box is not in the scannedBoxes already
           createToast({
