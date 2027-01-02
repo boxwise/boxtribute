@@ -74,6 +74,7 @@ export default function useShareableLink({
           type: "error",
           message: "Failed to copy to clipboard.",
         });
+        return;
       }
       createToast({
         type: "success",
